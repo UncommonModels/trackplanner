@@ -1,0 +1,37 @@
+---
+layout: default
+title: Source and licences
+description: Licence, source code and third-party notices for WebTrackCAD.
+---
+<h1>Source and licences</h1>
+<p>WebTrackCAD is a modified version of <a href="https://sourceforge.net/projects/xtrkcad-fork/">XTrackCAD</a> 5.3.1 HS1,
+Copyright &copy; Dave Bullis, Sillub Technology, Bob Blackwell, Martin Fischer, Adam Richards and the other XTrackCAD contributors. Browser port
+Copyright &copy; 2026 {{ site.org }}. It is an independent port: the XTrackCAD project did not make it and does not endorse or support it.</p>
+<p>It is free software. You may use, study, share and change it under the
+<a href="#gpl">GNU General Public License, version 2</a>. It comes with <strong>absolutely no warranty</strong>, to the extent permitted by law.</p>
+
+<h2 id="source">Get the source</h2>
+<p>The complete source of the program running on this site is published at
+<a href="{{ site.source_url }}">{{ site.source_url | remove: 'https://' }}</a>: the unmodified XTrackCAD 5.3.1 HS1, libzip 1.11.4 and Mini-XML 3.3.1
+archives, the browser port and the build scripts. The README in the same repository explains how to build it.</p>
+
+<h2>What was changed</h2>
+<p>Since 25 December 2026, {{ site.org }} has replaced XTrackCAD's GTK user interface library with one for browsers, compiled the
+program to WebAssembly and converted the toolbar icons. XTrackCAD's own source files are compiled unmodified.</p>
+
+<p>Some icons are by the Tango Desktop Project.</p>
+
+<h2>Licence texts</h2>
+<p>XTrackCAD's files allow version 2 or any later version of the GPL, except for a few lines taken from the Linux kernel
+(Copyright &copy; 1991, 1992 Linus Torvalds), which allow version 2 only. The program as a whole is therefore under version 2.</p>
+<details id="gpl"><summary>GNU General Public License, version 2</summary><pre>{% capture t %}{% include licenses/gpl-2.0.txt %}{% endcapture %}{{ t | escape }}</pre></details>
+<details><summary>cJSON (MIT)</summary><pre>{% capture t %}{% include licenses/cjson.txt %}{% endcapture %}{{ t | escape }}</pre></details>
+<details><summary>libzip (BSD)</summary><pre>{% capture t %}{% include licenses/libzip.txt %}{% endcapture %}{{ t | escape }}</pre></details>
+<details><summary>Mini-XML (Apache 2.0 with GPLv2 exception)</summary><pre>{% capture t %}{% include licenses/mxml.txt %}{% endcapture %}{{ t | escape }}</pre></details>
+<details><summary>utlist (BSD)</summary><pre>{% capture t %}{% include licenses/utlist.txt %}{% endcapture %}{{ t | escape }}</pre></details>
+<details><summary>zlib</summary><pre>{% capture t %}{% include licenses/zlib.txt %}{% endcapture %}{{ t | escape }}</pre></details>
+<details><summary>musl libc (MIT)</summary><pre>{% capture t %}{% include licenses/musl.txt %}{% endcapture %}{{ t | escape }}</pre></details>
+<details><summary>Emscripten (MIT / NCSA)</summary><pre>{% capture t %}{% include licenses/emscripten.txt %}{% endcapture %}{{ t | escape }}</pre></details>
+<details><summary>levenshtein (MIT)</summary><pre>Copyright (c) 2015 Titus Wormer &lt;tituswormer@gmail.com&gt;
+
+{% include licenses/mit.txt %}</pre></details>

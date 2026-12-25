@@ -1,0 +1,16 @@
+---
+layout: app
+---
+<main id="xtc" aria-label="XTrackCAD"
+  data-assets="{{ '/assets/' | relative_url }}" data-guide="{{ '/guide.html' | relative_url }}">
+  <div id="xtc-splash">
+    <h1>WebTrackCAD</h1>
+    <p class="lead"><strong>XTrackCAD compiled to WebAssembly, running in your browser.</strong><br>An unofficial port by {{ site.org }}, not affiliated with or endorsed by the XTrackCAD project.</p>
+    <p id="xtc-status" role="status">Loading XTrackCAD…</p>
+    <noscript><p>The planner needs JavaScript and WebAssembly.</p></noscript>
+    <p class="legal">Based on XTrackCAD 5.3.1, &copy; Dave Bullis, Sillub Technology, Bob Blackwell, Martin Fischer, Adam Richards and contributors; browser port &copy; 2026 {{ site.org }}.
+      Free software under the GNU GPL version 2, with absolutely no warranty.
+      <a href="{{ '/licenses.html' | relative_url }}" target="_blank" rel="noopener">Source and licences</a></p>
+  </div>
+</main>
+<script type="module" src="{{ '/assets/js/xtc/boot.js' | relative_url }}"></script>
