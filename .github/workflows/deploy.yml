@@ -1,0 +1,73 @@
+# Compiles XTrackCAD to WebAssembly from src/, builds the Jekyll site around it and deploys to GitHub Pages.
+# Pull requests are built but not deployed. If any step fails, the site stays as it was.
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  EMSCRIPTEN_VERSION: 7.0.5
+  EMSDK_COMMIT: 8a318c8b9a41a21936328f0fdff3498d46b7b518
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Restore Emscripten
+        id: emsdk
+        uses: actions/cache@v6
+        with:
+          path: ~/emsdk
+          key: emsdk-${{ runner.os }}-${{ env.EMSCRIPTEN_VERSION }}-${{ env.EMSDK_COMMIT }}
+
+      - name: Install Emscripten
+        if: steps.emsdk.outputs.cache-hit != 'true'
+        run: |
+          git init -q ~/emsdk && cd ~/emsdk
+          git fetch -q --depth 1 https://github.com/emscripten-core/emsdk.git "$EMSDK_COMMIT"
+          git checkout -q FETCH_HEAD
+          ./emsdk install "$EMSCRIPTEN_VERSION"
+          ./emsdk activate "$EMSCRIPTEN_VERSION"
+
+      - name: Compile XTrackCAD
+        run: EMSDK=~/emsdk sh src/port/build.sh
+
+      - name: Check the compiled program
+        run: |
+          cd assets/xtrkcad
+          test -s xtrkcad.js && test -n "$(ls icons)" && gzip -t share.data.gz
+          node -e 'WebAssembly.compile(require("fs").readFileSync("xtrkcad.wasm")).catch((e) => { console.error(e); process.exit(1); })'
+          sha256sum xtrkcad.wasm xtrkcad.js share.data.gz
+
+      - name: Build the site
+        uses: actions/jekyll-build-pages@v1
+
+      - name: Check the site
+        run: test -s _site/index.html && test -s _site/assets/xtrkcad/xtrkcad.wasm && test ! -e _site/src
+
+      - uses: actions/upload-pages-artifact@v5
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -78,7 +78,7 @@ $(LIBZIP): $(ROOT)/third_party/libzip-1.11.4.tar.gz
 	  $(foreach o,BZIP2 LZMA ZSTD OPENSSL GNUTLS MBEDTLS COMMONCRYPTO,-DENABLE_$(o)=OFF) \
 	  $(foreach o,TOOLS REGRESS EXAMPLES DOC OSSFUZZ,-DBUILD_$(o)=OFF) \
 	  -DZLIB_INCLUDE_DIR=$$S/include -DZLIB_LIBRARY=$$S/lib/wasm32-emscripten/libz.a > /dev/null
-	cmake --build $(SRC)/libzip/build
+	cd $(SRC)/libzip && cmake --build build  # "cd" forces a shell: older makes trip over the emscripten/cmake directory on PATH
 	touch $@
 
 # ---- stage 2: compile and link

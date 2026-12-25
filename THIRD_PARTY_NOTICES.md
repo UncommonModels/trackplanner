@@ -25,8 +25,8 @@ There is **no warranty**, to the extent permitted by law.
 
 The complete source of the compiled program in `assets/xtrkcad/` is in [`src/`](src/): the
 unmodified upstream archives with checksums, the browser port and the build scripts. The site's
-licences page links to it. **Commit a new build together with the source it was built from**, and keep
-this repository public for as long as the site is.
+licences page links to it. Every deployment is compiled from the
+commit it is deployed from. **Keep this repository public** for as long as the site is.
 
 ## Libraries compiled into the program
 

@@ -7,3 +7,5 @@ _site/
 vendor/
 # Intermediate files of the WebAssembly build
 src/port/build/
+# The compiled program: built by GitHub Actions, or locally with src/port/build.sh
+assets/xtrkcad/
