@@ -1,0 +1,23 @@
+[
+ {
+  "id": "kato-n-passing-track",
+  "file": "kato-n-passing-track.trackplan.json",
+  "image": "kato-n-passing-track.svg",
+  "title": "Kato N oval with a passing track",
+  "text": "1650 × 850 mm. Two trains can pass; a goods siding inside the oval. Shows sections and isolated joints."
+ },
+ {
+  "id": "kato-n-figure-eight",
+  "file": "kato-n-figure-eight.trackplan.json",
+  "image": "kato-n-figure-eight.svg",
+  "title": "Kato N figure eight with a bridge",
+  "text": "1500 × 780 mm. One line crossing over itself on calculated grades. Good for the 3D view and the height profile."
+ },
+ {
+  "id": "piko-a-double-oval",
+  "file": "piko-a-double-oval.trackplan.json",
+  "image": "piko-a-double-oval.svg",
+  "title": "Piko A double-track oval",
+  "text": "2300 × 1250 mm in H0. Two ovals joined by crossovers in both directions, with a siding at the front."
+ }
+]

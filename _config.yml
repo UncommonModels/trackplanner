@@ -1,0 +1,21 @@
+# The product name. Change it here only; every page and the planner itself read it.
+title: Track Planner
+description: Plan model railroad layouts in the browser with real track pieces.
+url: "https://www.uncommonmodels.com"
+baseurl: "/trackplanner"
+
+org_site: "https://www.uncommonmodels.com"
+brand_css: "https://www.uncommonmodels.com/css/brand.css"
+brand_fonts: "https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&family=League+Spartan:wght@100..900&display=swap"
+
+markdown: kramdown
+exclude:
+  - docs
+  - tests
+  - README.md
+  - THIRD_PARTY_NOTICES.md
+  - preview.sh
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor

@@ -1,0 +1,27 @@
+{
+  "id": "kato-unitram",
+  "name": "Kato Unitram N street track",
+  "scale": "N",
+  "gauge": 9,
+  "family": "kato-n",
+  "spacing": 25,
+  "roadbedWidth": 62,
+  "manufacturer": "Kato",
+  "fitTolerance": 1.0,
+  "source": "Kato USA track catalogue, October 2026, and Kato plan sheets",
+  "parts": [
+    {"number": "40-014", "name": "TWS186", "kind": "doubleStraight", "length": 186, "spacing": 25},
+    {"number": "40-014-E", "name": "TWS186 (E version)", "kind": "doubleStraight", "length": 186, "spacing": 25},
+    {"number": "40-024", "name": "TWS124", "kind": "doubleStraight", "length": 124, "spacing": 25},
+    {"number": "40-024-E", "name": "TWS124 (E version)", "kind": "doubleStraight", "length": 124, "spacing": 25},
+    {"number": "40-033", "name": "TWS62", "kind": "doubleStraight", "length": 62, "spacing": 25},
+    {"number": "40-033-E", "name": "TWS62 (E version)", "kind": "doubleStraight", "length": 62, "spacing": 25},
+    {"number": "40-025", "name": "TWA124PC, spacing 25 to 33", "kind": "widening", "separate": true, "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0, 0, 0], "path": [["arc", 962.0, -3.6952205319891918], ["arc", 962.0, 3.6952205319891918]]}, {"id": "second", "from": "C", "to": "D", "start": [0, 25, 0], "path": [["arc", 962.0, 3.6952205319891918], ["arc", 962.0, -3.6952205319891918]]}], "status": "derived", "note": "End positions published; the curve between them is derived"},
+    {"number": "40-103", "name": "TWR180L street curve left", "kind": "doubleCurve", "separate": true, "radius": 182.85, "innerRadius": 177.15, "angle": 45, "mirror": "40-104", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0, 0, 0], "path": [["line", 46.65], ["arc", 182.85, 45]]}, {"id": "second", "from": "C", "to": "D", "start": [0, 25, 0], "path": [["line", 27.35], ["arc", 177.15, 45]]}], "status": "derived", "note": "Radii and straight leads derived from the published spacings"},
+    {"number": "40-103-E", "name": "TWR180L street curve left (E version)", "kind": "doubleCurve", "separate": true, "radius": 182.85, "innerRadius": 177.15, "angle": 45, "mirror": "40-104-E", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0, 0, 0], "path": [["line", 46.65], ["arc", 182.85, 45]]}, {"id": "second", "from": "C", "to": "D", "start": [0, 25, 0], "path": [["line", 27.35], ["arc", 177.15, 45]]}], "status": "derived", "note": "Radii and straight leads derived from the published spacings"},
+    {"number": "40-104", "name": "TWR180R street curve right", "kind": "doubleCurve", "separate": true, "radius": 182.85, "innerRadius": 177.15, "angle": 45, "mirror": "40-103", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0, 0, 0], "path": [["line", 27.35], ["arc", 177.15, -45]]}, {"id": "second", "from": "C", "to": "D", "start": [0, 25, 0], "path": [["line", 46.65], ["arc", 182.85, -45]]}], "status": "derived", "note": "Radii and straight leads derived from the published spacings"},
+    {"number": "40-104-E", "name": "TWR180R street curve right (E version)", "kind": "doubleCurve", "separate": true, "radius": 182.85, "innerRadius": 177.15, "angle": 45, "mirror": "40-103-E", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0, 0, 0], "path": [["line", 27.35], ["arc", 177.15, -45]]}, {"id": "second", "from": "C", "to": "D", "start": [0, 25, 0], "path": [["line", 46.65], ["arc", 182.85, -45]]}], "status": "derived", "note": "Radii and straight leads derived from the published spacings"},
+    {"number": "40-301", "name": "TW-X90 street crossing", "kind": "doubleCrossing", "crossings": [["main", "cross"], ["main", "cross2"], ["second", "cross"], ["second", "cross2"]], "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0, 0, 0], "path": [["line", 62]]}, {"id": "second", "from": "C", "to": "D", "start": [0, 25, 0], "path": [["line", 62]]}, {"id": "cross", "from": "E", "to": "F", "start": [18.5, -18.5, 90], "path": [["line", 62]]}, {"id": "cross2", "from": "G", "to": "H", "start": [43.5, -18.5, 90], "path": [["line", 62]]}], "status": "derived", "note": "Length and spacing published; the centring is derived"},
+    {"number": "40-301-E", "name": "TW-X90 street crossing (E version)", "kind": "doubleCrossing", "crossings": [["main", "cross"], ["main", "cross2"], ["second", "cross"], ["second", "cross2"]], "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0, 0, 0], "path": [["line", 62]]}, {"id": "second", "from": "C", "to": "D", "start": [0, 25, 0], "path": [["line", 62]]}, {"id": "cross", "from": "E", "to": "F", "start": [18.5, -18.5, 90], "path": [["line", 62]]}, {"id": "cross2", "from": "G", "to": "H", "start": [43.5, -18.5, 90], "path": [["line", 62]]}], "status": "derived", "note": "Length and spacing published; the centring is derived"}
+  ]
+}

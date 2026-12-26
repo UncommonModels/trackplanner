@@ -1,0 +1,12 @@
+{
+  "id": "atlas-n-80",
+  "name": "Atlas N code 80",
+  "manufacturer": "Atlas",
+  "scale": "N",
+  "gauge": 9,
+  "source": "Atlas catalogue pages",
+  "note": "Only the 5 in straight has complete published dimensions",
+  "parts": [
+    {"number": "2501", "name": "5 in straight", "kind": "straight", "length": 127}
+  ]
+}
