@@ -113,6 +113,42 @@ Section numbers refer to `spec-modules.md`.
 - Vehicles are generic: an 18 m locomotive and 24 m cars at the plan's scale, shorter on narrow gauge.
 - One train at a time.
 
+## Atlas, Micro-Trains, Micro Engineering
+
+- `track-data-more.md` is loaded completely; its section 3 replaces section 6 of `track-data.md`. Atlas HO is three libraries (code 83, code 100, True-Track), because the rail height belongs to the library. True-Track is code 83 track, so it shares a family with the code 83 line. The other lines are families of their own and join each other only with *Allow mixed track*.
+- Rail heights (`code`) are known only for these lines. A joint between two different ones gives an advice in the list of warnings, and one message when it is first made. Track without a known height gives no note.
+- Rows marked `der` and `ret` carry the sign ≈. `mir` rows do not: they are the maker's own figures, read on another site.
+- Atlas branch ends use the exact inch values (0.625, 0.645, 0.665), not the rounded millimetres. The curve is the drawing curve of the document. `checkRadius: null` keeps it out of the radius warnings; Micro Engineering uses its published 24.8 in.
+- 2520 is loaded with 30°, as the document advises, but marked ≈ with the reason.
+- The leading M of newer Atlas packing is only an alias where the document names the number (M0521).
+- The minimum radius for Atlas flex is not published, so there is none.
+
+## Generic and custom turnouts
+
+- Generic and own parts belong to the family `*` and join all track of their gauge, with no need for *Allow mixed track*: they stand in for pieces of any maker. The gauge is the nominal one of the scale; NMRA's working gauge is used only inside the formulas.
+- British OO (`00`) uses the HO rows. NMRA's OO rows are for the new scale "OO (US)" with 19.05 mm gauge. They never fit 16.5 mm track.
+- HOn3 is not offered: the planner has no such scale, and the document keeps it out of the ready-made table.
+- Frog numbers between two rows are interpolated and labelled as an estimate. Outside the tables, and for scales without one, the lead is 1.9 × gauge × frog number, toe and heel 0.2 and 0.25 of gauge × frog number: our own, in proportion to the published rows, and said so in the form. Without this the 22.5° Atlas wye would have no generic stand-in.
+- A wye gets no closure radius from the tables, because its two branches share the turn. The drawn radius counts there.
+- The arcs of a curved turnout end behind the frog heel, rounded up to half a degree. The offset is a straight before the outer curve; before the inner one the two tracks would first cross.
+- Slips, crossovers and crossings are given by angle and lengths only, so the tab for measured ends is off for them.
+- A crossover whose branches would overlap is drawn trimmed and says by how much (V-13).
+- A part without a number is listed by its name.
+- The id of an own part follows from its contents. A changed part is therefore a new one, and an old plan never picks up a newer shape by accident. *Update* exchanges it in the plan, keeps the joints and marks those that no longer fit.
+- *Insert turnout*: the click marks the frog. The turnout slides along where it would not fit, and moves up to the joint rather than leave less than 5 mm. In a curve the radius of the second track follows from the frog number. Outside a curve a branch that would have to bend the other way is refused.
+- Turnouts made by that tool live in the plan and appear under *Only in this plan* until they are kept.
+
+## Ribbon and library list
+
+- The Libraries tab holds only what is open, own and generic libraries. All others are in a list grouped by scale, also behind the + in the palette. Open libraries that do not fit in the ribbon are counted in a link to that list, so the tab never scrolls.
+- Any other tab wider than the window gets an arrow at each end, and the wheel scrolls it.
+- A scale name in the search of that list means the scale; 00 and H0 find each other because they share a gauge.
+- Closing a library is now remembered, as opening one was.
+
+## Panels
+
+- While someone types, a rebuild of a panel carries text, cursor and selection over to the new field. Text meant for another selection is dropped.
+
 ## Left out
 
 - Groups of non-track objects, curved surface edges, a signal symbol, platforms that follow a track, following a train in 3D while walking, room walls as a separate kind (a line with a height does it).

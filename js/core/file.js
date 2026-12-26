@@ -1,6 +1,7 @@
 // Reading and writing plan files. Anything read is untrusted: every field that the
 // program relies on is checked, and text is only ever shown as text.
 import { GROUNDS, PROFILES } from './terrain.js';
+import { isInput } from './turnouts.js';
 import { FORMAT, FORMAT_VERSION, COLLECTIONS, STYLES, defaultSettings, SCALES } from './doc.js';
 
 export const EXTENSION = '.trackplan.json';
@@ -40,6 +41,7 @@ function checkPart(p) {
     && p.routes.every((r) => obj(r) && str(r.id) && Object.hasOwn(p.ends, r.from) && Object.hasOwn(p.ends, r.to) && checkSegs(r.segs))
     && (p.kind !== 'flex' || pos(p.stockLength)) && (p.dead === undefined || Array.isArray(p.dead))
     && (p.roadbedWidth === undefined || pos(p.roadbedWidth)) && (p.nominal === undefined || str(p.nominal))
+    && (p.checkRadius === undefined || p.checkRadius === null || pos(p.checkRadius)) && (p.code === undefined || pos(p.code)) && ['origin', 'maker', 'note'].every((k) => p[k] === undefined || str(p[k])) && (p.input === undefined || isInput(p.input))
     && (p.minRadii === undefined || (Array.isArray(p.minRadii) && p.minRadii.length === 3 && p.minRadii.every(num)));
 }
 const OBJECTS = {

@@ -3,7 +3,7 @@ import { terrainWarnings } from './terrain.js';
 import { formatLength, formatFine } from './units.js';
 import { boxesMeet, segmentCross, pointInPolygon, wrap180, dist } from './geom.js';
 import { flattenChain, nearestOnChain, poseOnChain } from './path.js';
-import { geomOf, partOf, residual, isMisfit, maxLength, links, SCALES, layerOf } from './doc.js';
+import { geomOf, partOf, radiusOf, railStep, residual, isMisfit, maxLength, links, SCALES, layerOf } from './doc.js';
 import { heightsOf, gradeOf } from './heights.js';
 
 const polyCache = new WeakMap();
@@ -97,8 +97,8 @@ export function warningsOf(doc, unit = 'mm') {
   const shown = (p) => layerOf(doc, p)?.visible !== false;
   for (const p of doc.pieces) {
     const part = partOf(doc, p), g = geomOf(doc, p), mid = poseOnChain(g.routes[0].segs, g.routes[0].len / 2);
-    const lvl = radiusLevel(S, part, g.minR);
-    if (lvl) add('radius', lvl === 3 ? 'warning' : 'advice', `${name(p)}: radius ${len(g.minR, 0)} is ${lvl === 3 ? 'too tight' : lvl === 2 ? 'tight' : 'below the comfortable limit'}`, [p], mid.x, mid.y);
+    const R = radiusOf(doc, p), lvl = radiusLevel(S, part, R);
+    if (lvl) add('radius', lvl === 3 ? 'warning' : 'advice', `${name(p)}: radius ${len(R, 0)} is ${lvl === 3 ? 'too tight' : lvl === 2 ? 'tight' : 'below the comfortable limit'}`, [p], mid.x, mid.y);
     if (isOverLong(S, p, part, g.len)) add('length', 'warning', `${name(p)}: ${len(g.len)} is longer than one length of track (${len(maxLength(S, part))})`, [p], mid.x, mid.y);
     let steep = 0;
     for (const r of g.routes) { const v = Math.abs(gradeOf(doc, p, r)); if (v > steep) steep = v; }
@@ -115,6 +115,8 @@ export function warningsOf(doc, unit = 'mm') {
   out.push(...terrainWarnings(doc, { len, name }));
   const byId = new Map(doc.pieces.map((p) => [p.id, p]));
   for (const j of doc.joints) {
+    const [pa, pb] = [byId.get(j.a[0]), byId.get(j.b[0])], step = railStep(partOf(doc, pa), partOf(doc, pb));
+    if (step) { const e = geomOf(doc, pa).ends[j.a[1]]; add('rail', 'advice', `Rail heights differ, code ${step[0]} and code ${step[1]}: ${name(pa)} and ${name(pb)} need a transition joiner`, [pa, pb], e.x, e.y); }
     const r = residual(doc, j);
     if (!isMisfit(r)) continue;
     const e = geomOf(doc, byId.get(j.a[0])).ends[j.a[1]];

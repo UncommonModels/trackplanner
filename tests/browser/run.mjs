@@ -721,6 +721,94 @@ test('Every enabled command runs without an error, for each kind of selection', 
   }
   console.log(`   ${runs} runs`);
 });
+/** Holds back animation frames and short timers, so that a test decides when a panel is rebuilt. */
+const hold = (p) => p.evaluate(() => {
+  const w = window, raf = w.requestAnimationFrame, st = w.setTimeout;
+  w.held = [];
+  w.requestAnimationFrame = (f) => w.held.push(f);
+  w.setTimeout = (f, ms, ...a) => (ms === 60 ? w.held.push(f) : st.call(w, f, ms, ...a));
+  w.release = () => { const all = w.held; w.held = []; for (const f of all) f(performance.now()); };
+  w.unhold = () => { w.requestAnimationFrame = raf; w.setTimeout = st; w.release(); };
+});
+test('Text typed before a panel is rebuilt is kept', async () => {
+  const p = await open();
+  await p.plan([[S, 600, 600, 270]]);
+  await p.mouse.click(...await p.at(720, 600));
+  await p.waitForSelector('#inspector [aria-label="X"]');
+  await p.waitForTimeout(100);
+  await hold(p);
+  const now = () => p.evaluate(() => { const e = document.activeElement; return [e.getAttribute('aria-label'), e.value, e.selectionStart, e.selectionEnd, e.classList.contains('bad')]; });
+  const at = () => p.state(({ app }) => app.doc.pieces[0].at.map((v) => +v.toFixed(3))), rel = () => p.evaluate(() => window.release());
+  const box = (l) => `#inspector [aria-label="${l}"]`;
+  // Edit X, tab on, type into Y; only then does the frame run.
+  await p.fill(box('X'), '300'); await p.keyboard.press('Tab');
+  await p.keyboard.type('456'); await p.keyboard.press('ArrowLeft');
+  const old = await p.$(box('Y'));
+  await rel();
+  assert.ok(!await old.evaluate((e) => e.isConnected), 'the panel was really rebuilt');
+  assert.deepEqual(await now(), ['Y', '456', 2, 2, false]);
+  assert.deepEqual(await at(), [300, 600], 'nothing is accepted before the field is left');
+  // Leaving the field accepts it once, and does not undo the edit of X.
+  const undo = (await p.counts()).undo;
+  await p.keyboard.press('Tab');
+  assert.deepEqual(await at(), [300, 456]);
+  assert.equal((await p.counts()).undo, undo + 1);
+  await rel();
+  assert.deepEqual((await now()).slice(0, 2), ['Direction', '90']);
+  // Enter accepts carried-over text too, once; more typing after the rebuild counts as well.
+  await p.fill(box('X'), '310'); await p.keyboard.press('Tab'); await p.keyboard.type('50'); await rel(); await p.keyboard.type('0');
+  await p.keyboard.press('Enter');
+  assert.deepEqual(await at(), [310, 500]);
+  assert.equal((await p.counts()).undo, undo + 3);
+  await rel();
+  // Edits in two fields before any rebuild: neither is lost.
+  await p.fill(box('X'), '320'); await p.keyboard.press('Tab'); await p.keyboard.type('520'); await p.keyboard.press('Tab');
+  assert.deepEqual(await at(), [320, 520]);
+  await rel();
+  // Wrong text stays, red; Escape brings the value back.
+  await p.fill(box('X'), '330'); await p.keyboard.press('Tab'); await p.keyboard.type('abc'); await rel();
+  assert.deepEqual(await now(), ['Y', 'abc', 3, 3, true]);
+  await p.keyboard.press('Escape');
+  assert.deepEqual((await now()).slice(0, 2), ['Y', '520']);
+  // A part of the text stays selected.
+  await p.locator(box('Y')).evaluate((e) => e.setSelectionRange(1, 2)); await p.state(({ app }) => app.emit('doc')); await rel();
+  assert.deepEqual((await now()).slice(0, 4), ['Y', '520', 1, 2]);
+  // The label is ordinary text.
+  await p.fill(box('Label'), 'Main'); await p.state(({ app }) => app.emit('doc')); await rel();
+  assert.equal((await now())[1], 'Main');
+  const n = (await p.counts()).undo;
+  await p.keyboard.press('Enter');
+  assert.equal(await p.state(({ app }) => app.doc.pieces[0].label), 'Main');
+  assert.equal((await p.counts()).undo, n + 1);
+  await rel();
+  // Text meant for one piece never lands in another.
+  await p.locator(box('Y')).focus(); await p.keyboard.type('999');
+  await p.state(({ app }) => app.clearSelection()); await rel();
+  assert.deepEqual(await at(), [330, 520]);
+  await p.evaluate(() => window.unhold());
+  assert.deepEqual(p.problems, []);
+});
+test('Typing in the set-up and module panels survives a rebuild', async () => {
+  const p = await open();
+  await p.click('#tab-modules');
+  await p.click('[data-cmd=newSetup]');
+  await p.locator('dialog select').selectOption('t-trak');
+  await p.click('dialog button.primary');
+  await p.waitForSelector('.part[data-part^="module:"]');
+  await p.locator('.part').first().click();
+  await p.waitForSelector('#results [aria-label="Walkway"]');
+  await p.waitForTimeout(150);
+  await hold(p);
+  const w = p.locator('#results [aria-label="Walkway"]');
+  await w.click(); await p.keyboard.press('Control+a'); await p.keyboard.type('1 m');
+  await p.state(({ app }) => app.emit('doc'));
+  await p.evaluate(() => window.release());
+  assert.equal(await w.inputValue(), '1 m');
+  await p.keyboard.press('Tab');
+  assert.equal(await p.state(({ app }) => app.doc.setup.walkway), 1000);
+  await p.evaluate(() => window.unhold());
+  assert.deepEqual(p.problems, []);
+});
 test('Inspector edits, table with contents, drawing, trees, layer menu', async () => {
   const p = await open();
   await p.plan([[S, 600, 600, 270]]);
@@ -1044,6 +1132,345 @@ test('MD9 templates: preview, SVG, DXF, print; data sheet', async () => {
   assert.match(await p.evaluate(() => window.printed), /Free-Trak 2026.12.25/);
   assert.equal(await p.state(({ app }) => app.doc.module.owner), 'Club');
   assert.deepEqual(p.problems, []);
+});
+// ---- generic and custom turnouts ----
+const dlg = (l) => `dialog [aria-label="${l}"]`;
+const openForm = async (p) => { await p.cmd('insert', 'customTurnout'); await p.waitForSelector('dialog .tview svg'); };
+test('CT1 custom turnout: number and angle follow each other, refusals name the field', async () => {
+  const p = await open();
+  await openForm(p);
+  assert.equal(await p.inputValue(dlg('Angle')), '9.527');
+  await p.fill(dlg('Angle'), '9.5');
+  assert.equal(await p.inputValue(dlg('Frog number')), '6.02');
+  await p.fill(dlg('Frog number'), '4');
+  assert.equal(await p.inputValue(dlg('Angle')), '14.25');
+  // Published values and our defaults are told apart.
+  const src = await p.locator('dialog .sources').innerText();
+  assert.match(src, /NMRA RP-12\.36:.*lead, closure radius/); assert.match(src, /Defaults of this planner: front tail, track spacing/);
+  await p.click('dialog .more-sizes summary');
+  await p.fill(dlg('Overall length'), '1 in');
+  assert.ok(await p.locator(dlg('Overall length')).evaluate((e) => e.classList.contains('flag')));
+  assert.match(await p.locator('dialog .checks-list').innerText(), /Not possible: The branch would leave the track outside/);
+  assert.ok(await p.locator('dialog footer .primary').isDisabled());
+  await p.click('dialog button[aria-label="Default for Overall length"]');
+  assert.ok(await p.locator('dialog footer .primary').isEnabled());
+  // Every type gives a shape, or says what is still missing.
+  for (const t of ['right', 'wye', 'threeway', 'crossing', 'singleSlip', 'doubleSlip', 'singleCrossover', 'doubleCrossover', 'left']) { await p.selectOption(dlg('Type'), t); assert.equal(await p.locator('dialog .tview .preview svg').count(), 1, t); }
+  await p.selectOption(dlg('Type'), 'curved');
+  assert.match(await p.locator('dialog .checks-list').innerText(), /Type the inner radius/);
+  await p.fill(dlg('Outer radius'), '21.25 in'); await p.fill(dlg('Inner radius'), '15 in');
+  assert.match(await p.locator('dialog .facts').innerText(), /#8\.62, 6\.638°/);
+  await p.fill(dlg('Inner radius'), '22 in');
+  assert.match(await p.locator('dialog .checks-list').innerText(), /inner radius must be smaller/);
+  await p.keyboard.press('Escape');
+  assert.deepEqual(p.problems, []);
+});
+test('CT2 a part from measured ends is placed, kept, reloaded, changed and flipped', async () => {
+  const p = await open();
+  await p.plan([['atlas-n-55/2002', 400, 600, 270]], { scale: 'N' });
+  await p.state(({ app }) => app.select({ kind: 'end', id: app.doc.pieces[0].id, end: 'B' }));
+  await openForm(p);
+  await p.click('#tt-ends');
+  for (const [l, v] of [['Straight end, along', '6"'], ['Branch end, along', '6"'], ['Branch end, sideways', '5/8 in'], ['Branch end, angle', '11.42']]) await p.fill(dlg(l), v);
+  assert.match(await p.locator('dialog .checks-list').innerText(), /looks like a #5\.0/);
+  await p.fill(dlg('Name'), 'Yard ladder left'); await p.fill(dlg('Maker'), 'Workbench'); await p.fill(dlg('Part number'), 'W-5L');
+  await p.click('dialog footer .primary');
+  await p.waitForFunction(() => document.querySelector('#app').planner.app.doc.pieces.length === 2);
+  let s = await p.state(({ app, D }) => { const q = app.doc.pieces[1], part = D.partOf(app.doc, q); return { joints: app.doc.joints.length, id: q.part, name: part.name, number: part.number, system: part.system, status: part.status, C: part.ends.C, input: part.input.mode, mirror: part.mirror }; });
+  assert.deepEqual([s.joints, s.name, s.number, s.system, s.status, s.input], [1, 'Yard ladder left', 'W-5L', 'Workbench', 'user', 'ends']);
+  assert.ok(Math.abs(s.C[0] - 152.4) < 1e-6 && Math.abs(s.C[1] - 15.875) < 1e-6 && Math.abs(s.C[2] - 11.42) < 1e-9);
+  // Both hands are on the shelf; flipping uses the other one.
+  assert.deepEqual(await p.locator('#lib-list .part .nm').allInnerTexts(), ['Yard ladder left', 'Yard ladder right']);
+  await p.state(({ app }) => app.select({ kind: 'piece', id: app.doc.pieces[1].id }));
+  await p.click('#tab-track'); await p.click('[data-cmd=flip]');
+  assert.equal(await p.state(({ app, D }) => D.partOf(app.doc, app.doc.pieces[1]).name), 'Yard ladder right');
+  await p.key('Control+z');
+  // The plan carries the part: a clean browser gets it back, joined and editable (T-23).
+  const file = await p.save(() => p.key('Control+s'));
+  const q = await open();
+  assert.equal(await q.state(({ app }) => app.libs.get('my').parts.length), 0);
+  const [chooser] = await Promise.all([q.waitForEvent('filechooser'), q.key('Control+o')]);
+  await chooser.setFiles({ name: file.name, mimeType: 'application/json', buffer: Buffer.from(file.text) });
+  await q.waitForFunction(() => document.querySelector('#app').planner.app.doc.pieces.length === 2);
+  assert.equal((await q.counts()).joints, 1);
+  await q.state(({ app }) => app.select({ kind: 'piece', id: app.doc.pieces[1].id }));
+  await q.click('#tab-track'); await q.click('[data-cmd=flip]');
+  assert.equal(await q.state(({ app, D }) => D.partOf(app.doc, app.doc.pieces[1]).input.type), 'right');
+  await q.key('Control+z');
+  await q.state(({ app }) => app.select({ kind: 'piece', id: app.doc.pieces[1].id }));
+  await q.click('#inspector button:has-text("Change turnout")');
+  assert.equal(await q.inputValue(dlg('Name')), 'Yard ladder left');
+  await q.fill(dlg('Straight end, along'), '170 mm');
+  await q.click('dialog footer .primary');
+  await q.waitForFunction(() => { const { app, D } = document.querySelector('#app').planner; return Math.abs(D.partOf(app.doc, app.doc.pieces[1]).length - 170) < 1e-9; });
+  assert.equal((await q.counts()).joints, 1, 'nothing joined to the moved end, so no question');
+  // Kept in the first browser after a reload.
+  await p.reload(); await p.waitForSelector('body.ready');
+  assert.equal(await p.state(({ app }) => app.libs.get('my').parts.length), 2);
+  assert.deepEqual([...p.problems, ...q.problems], []);
+});
+test('CT3 changing a joined part warns and marks the joint; parts go out and in as a file', async () => {
+  const p = await open();
+  await p.plan([['generic-nmra/N #6 L', 600, 600, 270]], { scale: 'N' });
+  await p.state(({ app, D }) => { const t = app.doc.pieces[0]; app.commit('t', D.attachPart(app.doc, app.findPart('generic-nmra/N #6 L'), 'A', { id: t.id, end: 'B' }).doc); app.select({ kind: 'piece', id: t.id }); });
+  await p.state(({ app, D }) => { const [t] = app.doc.pieces; app.commit('one kind', { ...app.doc, pieces: app.doc.pieces.map((q) => (q.id === t.id ? q : { ...q })) }); return D.openEnds(app.doc).length; });
+  await p.click('#inspector button:has-text("Change turnout")');
+  await p.fill(dlg('Frog number'), '8');
+  assert.match(await p.locator('dialog footer .primary').innerText(), /Update 2 placed/);
+  await p.click('dialog footer .primary');
+  await p.waitForSelector('dialog:has-text("misfit")');
+  await p.click('dialog footer .primary');
+  await p.waitForFunction(() => { const { app, D } = document.querySelector('#app').planner; return D.partOf(app.doc, app.doc.pieces[0]).id.startsWith('my/'); });
+  assert.ok(await p.state(({ app, D }) => app.doc.joints.length === 1 && D.isMisfit(D.residual(app.doc, app.doc.joints[0]))));
+  await p.click('#tab-libraries');
+  const file = await p.save(() => p.click('[data-cmd=exportParts]'));
+  assert.equal(JSON.parse(file.text).parts.length, 1);
+  const q = await open();
+  await q.click('#tab-libraries');
+  for (const [text, want] of [[file.text, 1], ['{"format":"track-planner-parts","parts":[{"input":{"type":"left","scale":"N","lead":"<b>"}}]}', 0]]) {
+    const [c] = await Promise.all([q.waitForEvent('filechooser'), q.click('[data-cmd=importParts]')]);
+    await c.setFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+    await q.waitForFunction((n) => document.querySelector('#toast').textContent.startsWith(`${n} part`), want);
+  }
+  assert.equal(await q.locator('#lib-list .part').count(), 1);
+  // Delete it again from the shelf.
+  await q.click('#lib-list .pwrap .more'); await q.click('.menu button:has-text("Delete")'); await q.click('dialog footer .primary');
+  await q.waitForFunction(() => document.querySelectorAll('#lib-list .part').length === 0);
+  assert.deepEqual([...p.problems, ...q.problems], []);
+});
+test('CT4 insert a turnout into flex and curves with the pointer; refusal gives the reason (T-24)', async () => {
+  const p = await open();
+  await p.plan([['atlas-n-55/2002', 300, 300, 270]], { scale: 'N' });
+  await p.state(({ app, D, view }) => {
+    const f = app.findPart('atlas-n-55/2000'), put = (d, y, segs) => D.addPiece(d, f, { x: 300, y, h: 270 }, { shape: { segs } }).doc;
+    app.commit('t', put(put(app.doc, 500, [{ t: 'line', len: 700 }]), 1000, [{ t: 'arc', r: 500, a: 80 }])); view.fitPlan();
+  });
+  await p.cmd('insert', 'insertTurnout');
+  await p.waitForSelector('#tool-bar input');
+  await p.fill('#tool-bar input', '8');
+  await p.mouse.click(...await p.at(370, 299));
+  assert.match(await p.locator('#toast').innerText(), /needs 7\.965 in|needs 202\.3/);
+  await p.fill('#tool-bar input', '6');
+  const h = await p.at(650, 497);
+  await p.mouse.move(h[0] - 5, h[1]); await p.mouse.move(...h);
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/insert-${name}.png` });
+  await p.mouse.click(...h);
+  let s = await p.state(({ app, D }) => ({ n: app.doc.pieces.length, j: app.doc.joints.length, part: app.pieces[0].part, bad: app.doc.joints.filter((j) => D.isMisfit(D.residual(app.doc, j))).length }));
+  assert.deepEqual(s, { n: 5, j: 2, part: 'generic-nmra/N #6 L', bad: 0 });
+  await p.key('Control+z');
+  assert.equal((await p.counts()).pieces, 3);
+  // The other direction, on the other side.
+  await p.key('r');
+  await p.mouse.click(...await p.at(650, 503));
+  assert.equal(await p.state(({ app }) => app.pieces[0].part), 'generic-nmra/N #6 L', 'left again, seen from the other end');
+  const inside = await p.state(({ app, D }) => { const c = app.doc.pieces.find((q) => q.shape?.segs[0].t === 'arc'), g = D.geomOf(app.doc, c).routes[0], w = g.segs[0], a = Math.atan2(w.y1 - w.cy, w.x1 - w.cx) - 0.7; return [w.cx + (w.r - 3) * Math.cos(a), w.cy + (w.r - 3) * Math.sin(a)]; });
+  await p.mouse.click(...await p.at(...inside));
+  s = await p.state(({ app, D }) => ({ kind: D.partOf(app.doc, app.pieces[0]).kind, id: app.pieces[0].part, open: D.openEnds(app.doc).length, tight: Math.min(...D.partOf(app.doc, app.pieces[0]).routes.map((r) => r.segs[0].r)) }));
+  assert.equal(s.kind, 'curvedTurnout'); assert.match(s.id, /^my\//); assert.ok(s.tight < 500);
+  await p.key('Escape');
+  assert.ok(await p.locator('#tool-bar').isHidden());
+  assert.deepEqual(p.problems, []);
+});
+test('CT5 a search for a piece the maker left out offers a generic one', async () => {
+  const p = await open(), find = async (l, q) => { await p.state(({ app }, i) => app.openLibrary(i), l); await p.fill('#lib-search', q); };
+  await find('atlas-n-55', '30° crossing');
+  assert.match(await p.locator('.stand-ins').innerText(), /2042.*30° crossing/s);
+  await p.click('.stand-in button');
+  assert.equal(await p.inputValue(dlg('Angle')), '30');
+  assert.match(await p.locator('dialog .info').first().innerText(), /Stands in for Atlas N code 55 2042/);
+  assert.match(await p.inputValue(dlg('Name')), /^Generic/);
+  await p.click('dialog footer .primary');
+  await p.waitForFunction(() => document.querySelector('#app').planner.app.doc.pieces.length === 1);
+  await find('atlas-n-55', '2058'); await p.click('.stand-in button');
+  assert.match(await p.locator('dialog .facts').innerText(), /#8\.62/);
+  await p.keyboard.press('Escape');
+  await find('atlas-n-55', 'wye'); assert.equal(await p.locator('.stand-in button').count(), 2);
+  await find('atlas-n-55', '#5'); assert.equal(await p.locator('.stand-in').count(), 0);
+  // A maker without such a piece, and without a list of what is missing.
+  await find('micro-trains-z', 'wye'); await p.click('.stand-in button');
+  assert.equal(await p.inputValue(dlg('Scale')), 'Z');
+  await p.keyboard.press('Escape');
+  // Kato has crossings, so none is suggested there.
+  await find('kato-n', 'crossing'); assert.equal(await p.locator('.stand-in').count(), 0);
+  // 'micro' finds both makers on the Libraries tab.
+  await p.click('#tab-libraries');
+  await p.click('[data-cmd=browseLibraries]'); await p.fill('dialog input[type=search]', 'micro');
+  assert.equal(await p.locator('dialog .lib-row:visible').count(), 3);
+  await p.click('dialog footer .primary');
+  // Generic turnouts follow the scale of the plan; American OO is never offered for British OO.
+  await p.fill('#lib-search', '');
+  for (const [scale, re] of [['N', /^N #/], ['00', /^HO #/], ['OO (US)', /^American OO #/]]) {
+    await p.plan([], { scale }); await p.state(({ app }) => app.openLibrary('generic-nmra'));
+    const all = await p.locator('#lib-list .part .num').allInnerTexts();
+    assert.equal(all.length, 14); assert.ok(all.every((t) => re.test(t)), all[0]);
+  }
+  assert.deepEqual(p.problems, []);
+});
+test('CT6 parts from numbers draw in the plan, in 3D, on paper and in SVG', async () => {
+  const p = await open({ w: 1920, h: 1080 });
+  await p.state(async ({ app, D, view }) => {
+    const { rowToPart, makeRow } = await import(new URL('js/app/own-parts.js', document.baseURI).href).catch(() => import('/trackplanner/js/app/own-parts.js'));
+    let d = D.newDoc({ scale: 'N', workArea: [1200, 900] }), i = 0;
+    await app.openLibrary('atlas-n-55');
+    for (const type of ['left', 'right', 'wye', 'curved', 'threeway', 'crossing', 'singleSlip', 'doubleSlip', 'singleCrossover', 'doubleCrossover']) {
+      const part = rowToPart(makeRow({ input: { type, scale: 'N', mode: 'frog', switch: 'curved', ...(type === 'curved' ? { innerRadius: 381, outerRadius: 539.75 } : { frogNumber: 6 }) } }));
+      const r = D.addPiece(d, part, { x: 180 + (i % 2) * 560, y: 120 + (i >> 1) * 165, h: 270 }); d = r.doc; i++;
+      for (const e of Object.keys(part.ends)) d = D.attachPart(d, app.findPart('atlas-n-55/2004'), 'A', { id: r.piece.id, end: e }).doc;
+    }
+    app.load(d); view.fitPlan();
+  });
+  const n = await p.state(({ app }) => app.doc.pieces.length);
+  assert.equal(n, 10 + 6 * 3 - 0 - 6 * 3 + (3 + 3 + 3 + 3 + 4 + 4 + 4 + 4 + 4 + 4));
+  await p.waitForTimeout(150);
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/types-2d-${name}.png` });
+  await p.click('#tab-file');
+  const svg = await p.save(async () => { await p.click('[data-cmd=svg]'); await p.click('dialog footer .primary'); });
+  assert.equal((svg.text.match(/data-part=/g) || []).length, n); assert.ok(!/NaN|undefined/.test(svg.text));
+  if (process.env.SHOTS) (await import('node:fs')).writeFileSync(`${process.env.SHOTS}/types.svg`, svg.text);
+  await p.evaluate(() => { window.print = () => { window.printed = document.querySelector('#print-root').querySelectorAll('[data-part]').length; }; });
+  await p.click('[data-cmd=print]'); await p.selectOption('dialog select', 'fit'); await p.click('dialog footer .primary');
+  await p.waitForFunction(() => window.printed > 0);
+  assert.equal(await p.evaluate(() => window.printed), n);
+  if (process.env.SHOTS) (await import('node:fs')).writeFileSync(`${process.env.SHOTS}/types-print.html`, await p.evaluate(() => document.querySelector('#print-root').innerHTML));
+  await p.evaluate(() => dispatchEvent(new Event('afterprint')));
+  await p.click('#mode-3d'); await p.waitForSelector('#view3d canvas'); await p.waitForTimeout(700);
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/types-3d-${name}.png` });
+  assert.deepEqual(p.problems.filter((t) => !/GPU stall|WEBGL|WebGL|GL Driver/i.test(t)), []);
+});
+test('CT7 a single part prints full size', async () => {
+  const p = await open();
+  await openForm(p);
+  await p.evaluate(() => { window.print = () => { window.printed = [...document.querySelectorAll('#print-root svg.plan')].map((s) => [s.getAttribute('width'), s.getAttribute('viewBox')]); }; });
+  await p.click('dialog footer button:has-text("Print full size")');
+  await p.waitForSelector('dialog.print');
+  await p.click('dialog.print footer .primary');
+  await p.waitForFunction(() => window.printed);
+  const [w, box] = (await p.evaluate(() => window.printed))[0];
+  assert.ok(Math.abs(parseFloat(w) - parseFloat(box.split(' ')[2])) < 0.01, `${w} for ${box}`);
+  assert.equal(await p.state(({ app }) => app.doc.pieces.length), 0, 'the plan itself is untouched');
+  await p.keyboard.press('Escape');
+  assert.deepEqual(p.problems, []);
+});
+test('Rails of different height join with a note', async () => {
+  const p = await open();
+  await p.plan([['atlas-n-55/2002', 600, 600, 270]], { scale: 'N', settings: { mixedTrack: true } });
+  await p.state(async ({ app }) => { await app.openLibrary('atlas-n-80'); app.select({ kind: 'end', id: app.doc.pieces[0].id, end: 'B' }); });
+  await p.add('atlas-n-80/2501', ['Shift']);
+  await p.waitForFunction(() => /Code 55 and code 80 rail.*transition joiner.*fit tolerance/.test(document.querySelector('#toast').textContent));
+  assert.equal((await p.counts()).joints, 1);
+  assert.deepEqual(p.problems, []);
+});
+// ---- everything within reach at every width ----
+const WIDTHS = [1100, 1366, 1920];
+const onScreen = (loc) => loc.evaluate((el) => { const e = el.closest('label') || el, r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && (t === e || e.contains(t)); });
+test('LB1 every library can be found and opened at 1100, 1366 and 1920 px', async () => {
+  for (const w of WIDTHS) {
+    const p = await open({ w, h: 768 }), ids = await p.state(({ app }) => ['my', ...app.libraryIndex.map((l) => l.id)]);
+    const fits = () => p.$eval('#ribbon', (r) => r.scrollWidth <= r.clientWidth + 1);
+    await p.click('#tab-libraries');
+    assert.ok(await onScreen(p.locator('[data-cmd=browseLibraries]'))); assert.ok(await onScreen(p.locator('#lib-add')));
+    for (const id of ['my', 'generic', 'generic-nmra']) assert.ok(await onScreen(p.locator(`.libbtn[data-lib=${id}]`)), id);
+    await p.click('#lib-add');
+    assert.equal(await p.locator('dialog .lib-row').count(), ids.length);
+    const box = p.locator('dialog .lib-all');
+    assert.ok(await box.evaluate((e) => e.scrollWidth <= e.clientWidth));
+    for (const id of ids) {
+      const t = p.locator(`dialog input[value="${id}"]`);
+      assert.ok(await onScreen(t), `${id} at ${w}`);
+      if (!await t.isChecked()) await t.click();
+      await p.waitForFunction((x) => document.querySelector('#app').planner.app.openLibs.includes(x), id);
+      assert.ok(await fits(), `${id} at ${w}`);
+    }
+    await p.click('dialog footer .primary');
+    // All open: the tab still fits, and what does not is named and one click away.
+    assert.ok(await fits()); assert.ok(await p.locator('#ribbon-on').isHidden());
+    const seen = await p.locator('.libbtn.front:visible').count(), more = p.locator('.libmore');
+    if (seen < ids.length - 3) { assert.equal(await more.innerText(), `${ids.length - 3 - seen} more open`); assert.ok(await onScreen(more)); }
+    assert.ok(await onScreen(p.locator('.lib-tab.on button').first()), 'the tab in front is in sight');
+    // Closing is remembered too.
+    await p.click('[data-cmd=browseLibraries]'); await p.click('dialog input[value=kato-ho]'); await p.keyboard.press('Escape');
+    await p.reload(); await p.waitForSelector('body.ready');
+    assert.equal(await p.state(({ app }) => app.openLibs.includes('kato-ho')), false);
+    assert.equal(await p.state(({ app }) => app.openLibs.length), ids.length - 1);
+    assert.deepEqual(p.problems, []);
+    await p.close();
+  }
+});
+test('LB2 the library list works by keyboard and finds maker, scale and code', async () => {
+  const p = await open(), names = () => p.locator('dialog .lib-row:visible .nm').allInnerTexts();
+  await p.focus('#lib-add'); await p.keyboard.press('Enter');
+  await p.waitForSelector('dialog');
+  assert.equal(await p.evaluate(() => document.activeElement.type), 'search');
+  for (const [q, n, re] of [['marklin', 1, /Märklin/], ['code 55', 3, /code 55/], ['micro', 3, /Micro/], ['atlas ho', 3, /Atlas HO/], ['atlas n', 3, /Atlas N/], ['O lionel', 1, /FasTrack O/], ['H0 peco', 1, /OO\/HO/]]) {
+    await p.fill('dialog input[type=search]', q);
+    const got = await names(); assert.equal(got.length, n, `${q}: ${got}`); assert.ok(got.every((t) => re.test(t)), q);
+  }
+  await p.fill('dialog input[type=search]', 'zzz');
+  assert.match(await p.locator('.lib-status').innerText(), /No library matches/);
+  // Enter opens a single match, arrows and Space work in the list, Escape leaves.
+  await p.fill('dialog input[type=search]', 'american flyer'); await p.keyboard.press('Enter');
+  await p.waitForFunction(() => document.querySelector('#app').planner.app.activeLib === 'lionel-flyer');
+  assert.match(await p.locator('.lib-status').innerText(), /American Flyer FasTrack S is open/);
+  await p.fill('dialog input[type=search]', 'code 55');
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Space');
+  await p.waitForFunction(() => document.querySelector('#app').planner.app.activeLib === 'micro-engineering-n-55');
+  await p.keyboard.press('Space');
+  assert.equal(await p.state(({ app }) => app.openLibs.includes('micro-engineering-n-55')), false);
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('dialog').count(), 0);
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'lib-add');
+  // From the ribbon, which is redrawn meanwhile, focus comes back as well.
+  await p.click('#tab-libraries'); await p.focus('[data-cmd=browseLibraries]'); await p.keyboard.press('Enter');
+  await p.fill('dialog input[type=search]', 'unitram'); await p.keyboard.press('Enter');
+  await p.waitForFunction(() => document.querySelector('#app').planner.app.activeLib === 'kato-unitram');
+  // In a search field Escape clears the text first, as in the palette.
+  await p.keyboard.press('Escape');
+  if (await p.locator('dialog').count()) await p.keyboard.press('Escape');
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.cmd), 'browseLibraries');
+  // With nothing open the palette itself offers the list.
+  await p.state(({ app }) => { for (const id of [...app.openLibs]) app.closeLibrary(id); });
+  await p.click('#lib-list button:has-text("Browse libraries")');
+  assert.equal(await p.locator('dialog .lib-row input:checked').count(), 0);
+  await p.keyboard.press('Escape');
+  assert.deepEqual(p.problems, []);
+});
+test('LB3 every ribbon command is on screen or behind a visible arrow', async () => {
+  for (const w of [800, ...WIDTHS]) {
+    const p = await open({ w, h: 768 });
+    let arrows = 0;
+    const sweep = async (where) => {
+      for (const id of await p.$$eval('#tabs .tab', (l) => l.map((t) => t.id))) {
+        await p.click(`#${id}`);
+        const all = p.locator('#ribbon .rgroup :is(button, input, select):visible'), n = await all.count(), left = new Set(Array.from({ length: n }, (_, i) => i)), on = p.locator('#ribbon-on');
+        assert.ok(n > 0);
+        for (let turn = 0; turn < 8; turn++) {
+          for (const i of [...left]) if (await onScreen(all.nth(i))) left.delete(i);
+          if (!left.size) break;
+          assert.ok(await onScreen(on) && await on.isEnabled(), `${where} ${id} at ${w}: ${left.size} out of reach`);
+          const x = await p.$eval('#ribbon', (r) => r.scrollLeft);
+          await on.click(); arrows++;
+          await p.waitForFunction((was) => { const r = document.querySelector('#ribbon'), same = window.lastX === r.scrollLeft; window.lastX = r.scrollLeft; return same && r.scrollLeft > was; }, x, { polling: 80 });
+        }
+        assert.equal(left.size, 0, `${where} ${id} at ${w}`);
+        if (id === 'tab-insert' && w >= 1366) assert.ok(await on.isHidden(), 'Insert fits');
+        if (await on.isVisible()) {
+          // The wheel works as well, both ways.
+          const r = await p.locator('#ribbon').boundingBox();
+          await p.mouse.move(r.x + r.width / 2, r.y + 20);
+          await p.mouse.wheel(0, -5000); await p.waitForFunction(() => document.querySelector('#ribbon').scrollLeft === 0 && document.querySelector('#ribbon-back').disabled);
+          await p.mouse.wheel(0, 60); await p.waitForFunction(() => document.querySelector('#ribbon').scrollLeft > 0);
+          await p.waitForFunction(() => !document.querySelector('#ribbon-back').disabled);
+        }
+      }
+    };
+    await sweep('plan');
+    await p.plan([['kato-n/20-000', 600, 600, 270]], { scale: 'N' });
+    await p.state(({ app }) => app.select({ kind: 'piece', id: app.doc.pieces[0].id }));
+    await sweep('track selected');
+    if (w <= 1100) assert.ok(arrows > 0, 'arrows were needed');
+    assert.deepEqual(p.problems, []);
+    await p.close();
+  }
 });
 test('Every enabled command runs in a module and in a set-up', async () => {
   const p = await open();

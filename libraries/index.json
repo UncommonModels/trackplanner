@@ -10,6 +10,16 @@
   {"id": "maerklin-c", "file": "maerklin-c.json", "name": "Märklin C-Track", "manufacturer": "Märklin", "scale": "H0", "parts": 37},
   {"id": "peco-setrack-00", "file": "peco-setrack-00.json", "name": "Peco Setrack OO/HO code 100", "manufacturer": "Peco", "scale": "00", "parts": 18},
   {"id": "peco-setrack-n", "file": "peco-setrack-n.json", "name": "Peco Setrack N code 80", "manufacturer": "Peco", "scale": "N", "parts": 12},
-  {"id": "atlas-n-80", "file": "atlas-n-80.json", "name": "Atlas N code 80", "manufacturer": "Atlas", "scale": "N", "parts": 1},
-  {"id": "generic", "file": "generic.json", "name": "Generic flex track", "manufacturer": "Generic", "scale": "Any scale", "parts": 14}
+  {"id": "atlas-n-55", "file": "atlas-n-55.json", "name": "Atlas N code 55", "manufacturer": "Atlas", "scale": "N", "unit": "inch", "parts": 37},
+  {"id": "atlas-n-65", "file": "atlas-n-65.json", "name": "Atlas N True-Track code 65", "manufacturer": "Atlas", "scale": "N", "unit": "inch", "parts": 17},
+  {"id": "atlas-n-80", "file": "atlas-n-80.json", "name": "Atlas N code 80", "manufacturer": "Atlas", "scale": "N", "unit": "inch", "parts": 15},
+  {"id": "atlas-ho-83", "file": "atlas-ho-83.json", "name": "Atlas HO code 83", "manufacturer": "Atlas", "scale": "H0", "unit": "inch", "parts": 23},
+  {"id": "atlas-ho-100", "file": "atlas-ho-100.json", "name": "Atlas HO code 100", "manufacturer": "Atlas", "scale": "H0", "unit": "inch", "parts": 16},
+  {"id": "atlas-ho-true", "file": "atlas-ho-true.json", "name": "Atlas HO True-Track code 83", "manufacturer": "Atlas", "scale": "H0", "unit": "inch", "parts": 13},
+  {"id": "micro-trains-z", "file": "micro-trains-z.json", "name": "Micro-Trains Micro-Track Z", "manufacturer": "Micro-Trains Line", "scale": "Z", "parts": 12},
+  {"id": "atlas-z-55", "file": "atlas-z-55.json", "name": "Atlas Z code 55", "manufacturer": "Atlas", "scale": "Z", "unit": "inch", "parts": 2},
+  {"id": "micro-engineering-n-55", "file": "micro-engineering-n-55.json", "name": "Micro Engineering N code 55", "manufacturer": "Micro Engineering", "scale": "N", "unit": "inch", "parts": 7},
+  {"id": "micro-engineering-n-70", "file": "micro-engineering-n-70.json", "name": "Micro Engineering N code 70", "manufacturer": "Micro Engineering", "scale": "N", "unit": "inch", "parts": 5},
+  {"id": "generic", "file": "generic.json", "name": "Generic flex track", "manufacturer": "Generic", "scale": "Any scale", "parts": 14},
+  {"id": "generic-nmra", "file": "generic-nmra.json", "name": "Generic turnouts, NMRA RP-12", "manufacturer": "Generic", "scale": "Any scale", "parts": 98}
 ]

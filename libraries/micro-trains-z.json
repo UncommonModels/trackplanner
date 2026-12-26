@@ -1,0 +1,26 @@
+{
+  "id": "micro-trains-z",
+  "name": "Micro-Trains Micro-Track Z",
+  "manufacturer": "Micro-Trains Line",
+  "scale": "Z",
+  "gauge": 6.5,
+  "code": 55,
+  "fitTolerance": 1,
+  "spacing": 25,
+  "source": "Micro-Trains product guide 2021, page 9; see docs/track-data-more.md",
+  "note": "Code 55 track on roadbed, now sold as Micro-Trains by Atlas. The maker offers no crossings, wyes, slips or curved turnouts. Track spacing of 25 mm is derived",
+  "parts": [
+    {"number": "990 40 902", "aliases": ["99040902"], "name": "110 mm straight", "kind": "straight", "length": 110},
+    {"number": "990 40 917", "aliases": ["99040917"], "name": "220 mm straight", "kind": "straight", "length": 220},
+    {"number": "990 40 905", "aliases": ["99040905"], "name": "110 mm straight with clip and wire", "kind": "straight", "length": 110},
+    {"number": "990 40 906", "aliases": ["99040906"], "name": "110 mm straight with uncoupler", "kind": "straight", "length": 110},
+    {"number": "990 40 903", "aliases": ["99040903"], "name": "R195, 30°", "kind": "curve", "radius": 195, "angle": 30},
+    {"number": "990 40 904", "aliases": ["99040904"], "name": "R195, 45°", "kind": "curve", "radius": 195, "angle": 45},
+    {"number": "R195-13", "name": "R195, 13°", "kind": "curve", "radius": 195, "angle": 13, "note": "Pictured by the maker without a number"},
+    {"number": "990 40 913", "aliases": ["99040913"], "name": "R220, 45°", "kind": "curve", "radius": 220, "angle": 45},
+    {"number": "990 40 912", "aliases": ["99040912"], "name": "R490, 13°", "kind": "curve", "radius": 490, "angle": 13},
+    {"number": "990 40 910", "name": "13° turnout left", "kind": "turnout", "side": "left", "mirror": "990 40 911", "aliases": ["99040910", "990 40 914", "99040914"], "length": 110, "lead": 0, "radius": 490, "angle": 13, "status": "derived", "note": "Angle published by the maker, length and radius from a magazine review"},
+    {"number": "990 40 911", "name": "13° turnout right", "kind": "turnout", "side": "right", "mirror": "990 40 910", "aliases": ["99040911", "990 40 915", "99040915"], "length": 110, "lead": 0, "radius": 490, "angle": 13, "status": "derived", "note": "Angle published by the maker, length and radius from a magazine review"},
+    {"number": "990 40 901", "aliases": ["99040901"], "name": "Flex track, no roadbed", "kind": "flex", "stockLength": 317.5, "defaultLength": 117}
+  ]
+}

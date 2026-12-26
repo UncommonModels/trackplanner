@@ -21,6 +21,13 @@
   "text": "1650 × 900 mm. A hill with a tunnel, a river and a bridge. Look at it in the 3D view."
  },
  {
+  "id": "atlas-n-55-double-oval",
+  "file": "atlas-n-55-double-oval.trackplan.json",
+  "image": "atlas-n-55-double-oval.svg",
+  "title": "Atlas N code 55 double-track oval",
+  "text": "60 × 36 inches. Two ovals 1 1/4 in apart, a #5 crossover in each direction and a spur."
+ },
+ {
   "id": "piko-a-double-oval",
   "file": "piko-a-double-oval.trackplan.json",
   "image": "piko-a-double-oval.svg",

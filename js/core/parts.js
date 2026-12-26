@@ -2,6 +2,7 @@
 // ends with positions, and routes made of line and arc segments between them.
 import { formatExact } from './units.js';
 import { sind, cosd, tand, compose, solveFrame, wrap180, RAD } from './geom.js';
+import { bendTo, turnoutRow } from './turnouts.js';
 import { mirrorSeg, chainEnd, chainLength, chainMinRadius, placeChain } from './path.js';
 
 export const KIND_GROUPS = [
@@ -24,6 +25,8 @@ export const KIND_NAMES = {
 
 const line = (len) => ({ t: 'line', len });
 const arc = (r, a) => ({ t: 'arc', r, a });
+const asSegs = (path) => path.map(([k, a, b]) => (k === 'arc' ? arc(a, b) : line(a)));
+const drawTangent = (r) => (r.drawRadius ? r.drawRadius * tand(r.angle / 2) : r.branch[1] / sind(r.angle));
 const tidy = (segs) => segs.filter((g) => g.t !== 'line' || g.len > 1e-9);
 const START = [0, 0, 180];
 const endOf = (segs, from = START) => {
@@ -43,7 +46,8 @@ const SHAPES = {
   },
   turnout(r) {
     const sg = r.side === 'right' ? -1 : 1;
-    const branch = tidy([line(r.lead || 0), arc(r.radius, sg * r.angle), line(r.tail || 0)]);
+    // Where only the end of the branch is known, the curve is drawn to meet it.
+    const branch = r.branch ? asSegs(bendTo(r.branch[0], sg * r.branch[1], sg * r.angle, drawTangent(r)).path) : tidy([line(r.lead || 0), arc(r.radius, sg * r.angle), line(r.tail || 0)]);
     return fan([['B', 'through', [line(r.length)]], ['C', r.side, branch]]);
   },
   wye: (r) => fan([
@@ -102,7 +106,7 @@ const SHAPES = {
 function spelledOut(tracks) {
   const ends = {};
   const routes = tracks.map((t) => {
-    const segs = t.path.map(([k, a, b]) => (k === 'arc' ? arc(a, b) : line(a)));
+    const segs = asSegs(t.path);
     if (t.start) ends[t.from] = [t.start[0], t.start[1], wrap180(t.start[2] + 180)];
     ends[t.to] ||= endOf(segs, ends[t.from]);
     return route(t.id, t.from, t.to, t.leg || 'through', segs);
@@ -145,12 +149,12 @@ function slip(r, both) {
 
 /** Full part definition from a library row. */
 export function expandPart(data, lib) {
-  const row = lib.spacing && !data.spacing ? { ...data, spacing: lib.spacing } : data;
+  const full = data.input ? turnoutRow(data) : data, row = lib.spacing && !full.spacing ? { ...full, spacing: lib.spacing } : full;
   if (!KIND_NAMES[row.kind] || !(row.tracks || SHAPES[row.kind])) throw new Error(`Unknown track kind: ${row.kind}`);
   const shape = row.tracks ? spelledOut(row.tracks) : SHAPES[row.kind](row);
   const part = {
     id: `${lib.id}/${row.number}`, number: row.number, name: row.name || KIND_NAMES[row.kind],
-    kind: row.kind, library: lib.id, system: lib.name, scale: lib.scale, gauge: row.gauge || lib.gauge,
+    kind: row.kind, library: lib.id, system: lib.name, scale: row.scale || lib.scale, gauge: row.gauge || lib.gauge,
     family: lib.family || lib.id, status: row.status || 'published',
     ends: shape.ends, routes: shape.routes,
   };
@@ -160,9 +164,10 @@ export function expandPart(data, lib) {
   if (shape.crossings || row.crossings) part.crossings = row.crossings || shape.crossings;
   if (row.side) part.side = row.side;
   if (row.mirror) part.mirror = `${lib.id}/${row.mirror}`;
-  for (const k of ['stockLength', 'minRadius', 'minLength', 'maxLength', 'radius', 'innerRadius', 'angle', 'note', 'generic', 'group', 'pack', 'style', 'superseded', 'bridge', 'housing', 'nominal', 'aliases']) {
+  for (const k of ['stockLength', 'minRadius', 'minLength', 'maxLength', 'radius', 'innerRadius', 'angle', 'note', 'generic', 'group', 'pack', 'style', 'superseded', 'bridge', 'housing', 'nominal', 'aliases', 'checkRadius', 'code', 'input', 'origin', 'maker']) {
     if (row[k] !== undefined) part[k] = row[k];
   }
+  if (lib.code && !part.code) part.code = lib.code;
   if (row.roadbedWidth || lib.roadbedWidth) part.roadbedWidth = row.roadbedWidth || lib.roadbedWidth;
   if (row.spacing) part.spacing = row.spacing;
   // Third rail in the middle, and radius limits of a system that is built for tighter curves.
@@ -176,6 +181,9 @@ export function expandLibrary(lib) {
   const parts = lib.parts.map((r) => expandPart(r, lib));
   return { ...lib, parts, byId: new Map(parts.map((p) => [p.id, p])) };
 }
+
+/** Number and name; parts without a number are listed by their name alone. */
+export const fullName = (part) => (part.number === part.name ? part.name : `${part.number} ${part.name}`);
 
 export const CUTTABLE = new Set(['straight', 'curve', 'flex']);
 export const isPlain = (part) => part.routes.length === 1 && !part.dead;

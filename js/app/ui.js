@@ -121,7 +121,7 @@ export class UI {
           const head = by.input.checked ? `${r.layer}: ${r.system}` : r.system, out = [];
           if (head !== last) { last = head; out.push(h('tr', { class: 'head' }, h('th', { colSpan: 7, scope: 'rowgroup' }, head))); }
           out.push(h('tr', { class: 'click', title: 'Show these pieces on the plan', onclick: () => { d.finish(null); app.select([...new Set(r.ids.map((id) => D.pieceOf(app.flat, id).of || id))].map((id) => ({ kind: 'piece', id }))); const b = this.view.selectionBox(); if (boxOk(b)) this.view.fitBox(b, 80); } },
-            h('td', null, h('button', { type: 'button', class: 'link' }, r.number)), h('td', null, r.name), h('td', { class: 'num strong' }, r.count), h('td', { class: 'num' }, r.placed), h('td', { class: 'num' }, this.len(r.each)), h('td', { class: 'num' }, this.len(r.total)), h('td', null, packNote(r.part) || (r.part.kind === 'flex' ? `${r.stock} by length` : ''))));
+            h('td', null, h('button', { type: 'button', class: 'link' }, r.number)), h('td', null, r.name === r.number ? '' : r.name), h('td', { class: 'num strong' }, r.count), h('td', { class: 'num' }, r.placed), h('td', { class: 'num' }, this.len(r.each)), h('td', { class: 'num' }, this.len(r.total)), h('td', null, packNote(r.part) || (r.part.kind === 'flex' ? `${r.stock} by length` : ''))));
           return out;
         }))));
       foot.replaceChildren(`${count(list.pieces, 'piece')}, ${count(list.turnouts, 'turnout or slip', 'turnouts and slips')}, ${this.len(list.length)} of track.`, ...(list.packs.length ? [h('br'), `Packs to buy for pieces without an order number of their own: ${list.packs.map((k) => `${k.count} × ${k.number} (for ${k.of.join(', ')})`).join('; ')}.`] : []));

@@ -174,10 +174,11 @@ export class App extends EventTarget {
     const lib = await this.loadLibrary(id);
     if (!this.openLibs.includes(id)) this.openLibs.push(id);
     if (show) this.activeLib = id;
-    try { localStorage.setItem('track-planner-libs', JSON.stringify({ open: this.openLibs, active: this.activeLib })); } catch { /* storage may be blocked */ }
+    this.keepLibraries();
     this.emit('libs');
     return lib;
   }
+  keepLibraries() { try { localStorage.setItem('track-planner-libs', JSON.stringify({ open: this.openLibs, active: this.activeLib })); } catch { /* storage may be blocked */ } }
   libraryOf(part) { for (const l of this.libs.values()) if (l.byId.get(part.id)) return l; return null; }
   /** Offer a larger fit tolerance for a library that needs one: once per plan, also after a reload. */
   suggestTolerance(lib) {
@@ -196,6 +197,7 @@ export class App extends EventTarget {
   closeLibrary(id) {
     this.openLibs = this.openLibs.filter((x) => x !== id);
     if (this.activeLib === id) this.activeLib = this.openLibs[0] || null;
+    this.keepLibraries();
     this.emit('libs');
   }
   findPart(id) {

@@ -22,7 +22,7 @@ const ek = (id, end) => `${id}|${end}`;
 export const endKey = ek;
 
 export const SCALES = {
-  Z: [220, 6.5], N: [160, 9], TT: [120, 12], H0: [87, 16.5], '00': [76.2, 16.5], S: [64, 22.5],
+  Z: [220, 6.5], N: [160, 9], TT: [120, 12], H0: [87, 16.5], '00': [76.2, 16.5], 'OO (US)': [76.2, 19.05], S: [64, 22.5],
   0: [45, 32], O: [48, 31.75], 1: [32, 45], II: [22.5, 64], H0m: [87, 12], H0e: [87, 9], H0i: [87, 6.5], HOn2: [87.1, 7], Nn3: [160, 6.5],
 };
 /** NEM 111 permitted minima, rounded as the specification quotes them. */
@@ -177,6 +177,13 @@ const moduleRules = (a, b) => a.kind === 'module' || b.kind === 'module';
 /** Like partsFit, for two given ends: module ends have rules of their own. */
 export const endsFit = (settings, a, endA, b, endB) => (moduleRules(a, b) ? !!endA && !!endB && mate(a, endA, b, endB).ok : partsFit(settings, a, b));
 const railsOf = (part) => part.rails || 2;
+/**
+ * Radius that counts for warnings. Where a maker publishes only the end of a branch the drawn
+ * curve is ours, so the part names the real radius, or null when nobody has published one.
+ */
+export const radiusOf = (doc, piece) => { const part = partOf(doc, piece); return part.checkRadius === undefined ? geomOf(doc, piece).minR : part.checkRadius ?? Infinity; };
+/** Rail heights of two parts when both are known and differ: they need a transition joiner. */
+export const railStep = (a, b) => (a.code && b.code && a.code !== b.code ? [a.code, b.code].sort((x, y) => x - y) : null);
 /** Three-rail track never joins two-rail track, whatever the settings say. */
 export const partsFit = (settings, a, b) => a.gauge === b.gauge && railsOf(a) === railsOf(b) && (a.family === b.family || a.family === '*' || b.family === '*' || !!settings.mixedTrack);
 

@@ -1,0 +1,39 @@
+{
+  "id": "atlas-n-65",
+  "name": "Atlas N True-Track code 65",
+  "manufacturer": "Atlas",
+  "scale": "N",
+  "gauge": 9,
+  "code": 65,
+  "unit": "inch",
+  "fitTolerance": 1.5,
+  "spacing": 38.1,
+  "source": "Atlas order form 2024, product pages and catalogue 2016; see docs/track-data-more.md",
+  "note": "Track on roadbed. A number with G is the same piece in grey ballast. Track spacing of 1 1/2\" is derived from the radii",
+  "parts": [
+    {"number": "2403", "name": "10\" straight", "kind": "straight", "length": 254.0, "aliases": ["G2403"]},
+    {"number": "2401", "name": "6\" straight", "kind": "straight", "length": 152.4, "aliases": ["G2401"]},
+    {"number": "2404", "name": "2\" straight", "kind": "straight", "length": 50.8, "aliases": ["G2404"]},
+    {"number": "2405", "name": "1\" straight", "kind": "straight", "length": 25.4, "aliases": ["G2405"]},
+    {"number": "2402", "name": "6\" rerailer", "kind": "straight", "length": 152.4, "aliases": ["G2402"]},
+    {"number": "2406", "name": "6\" terminal track with equipment shed", "kind": "straight", "length": 152.4, "aliases": ["G2406"]},
+    {"number": "2425", "name": "2\" straight with bumper, yellow", "kind": "buffer", "length": 50.8, "aliases": ["G2425"]},
+    {"number": "2426", "name": "2\" straight with bumper, brown", "kind": "buffer", "length": 50.8, "aliases": ["G2426"]},
+    {"number": "2410", "name": "11\"", "kind": "curve", "radius": 279.4, "angle": 22.5, "aliases": ["G2410"]},
+    {"number": "2411", "name": "11\" half", "kind": "curve", "radius": 279.4, "angle": 11.25, "status": "derived", "note": "Angle derived: half of the full section", "aliases": ["G2411"]},
+    {"number": "2412", "name": "12.5\"", "kind": "curve", "radius": 317.5, "angle": 22.5, "aliases": ["G2412"]},
+    {"number": "2413", "name": "12.5\" half", "kind": "curve", "radius": 317.5, "angle": 11.25, "status": "derived", "note": "Angle derived: half of the full section", "aliases": ["G2413"]},
+    {"number": "2414", "name": "14\"", "kind": "curve", "radius": 355.6, "angle": 22.5, "aliases": ["G2414"]},
+    {"number": "2416", "name": "15.5\"", "kind": "curve", "radius": 393.7, "angle": 22.5, "aliases": ["G2416"]},
+    {"number": "2495", "name": "17\"", "kind": "curve", "radius": 431.8, "angle": 22.5, "aliases": ["G2495"]},
+    {"number": "2430", "name": "12.5\" turnout left", "kind": "turnout", "side": "left", "mirror": "2431", "length": 152.4, "lead": 25.4, "radius": 317.5, "angle": 22.5, "status": "derived", "note": "Lead of 1\" and angle derived", "aliases": ["G2430"]},
+    {"number": "2431", "name": "12.5\" turnout right", "kind": "turnout", "side": "right", "mirror": "2430", "length": 152.4, "lead": 25.4, "radius": 317.5, "angle": 22.5, "status": "derived", "note": "Lead of 1\" and angle derived", "aliases": ["G2431"]}
+  ],
+  "omitted": [
+    {"numbers": ["2420", "G2420"], "name": "90° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 90}},
+    {"numbers": ["2432", "2433", "G2432", "G2433"], "name": "return curves for #5", "why": "dimensions not published"},
+    {"numbers": ["2498", "G2498"], "name": "2\" bevelled sections for #5", "why": "use not described"},
+    {"numbers": ["2493", "G2493"], "name": "#5 turnout left", "why": "length not published", "input": {"type": "left", "frogNumber": 5}},
+    {"numbers": ["2494", "G2494"], "name": "#5 turnout right", "why": "length not published", "input": {"type": "right", "frogNumber": 5}}
+  ]
+}
