@@ -14,12 +14,20 @@ layout: planner
     <button type="button" id="help" class="btn-tp flat" title="Help and keys (?)" aria-label="Help"></button>
   </header>
   <div id="tabs" role="tablist" aria-label="Commands"></div>
-  <div id="ribbon" role="tabpanel"></div>
+  <div id="ribbon-row">
+    <button type="button" id="ribbon-back" class="rmore" tabindex="-1" aria-label="More commands to the left" title="More commands to the left" hidden></button>
+    <div id="ribbon" role="tabpanel"></div>
+    <button type="button" id="ribbon-on" class="rmore" tabindex="-1" aria-label="More commands to the right" title="More commands to the right" hidden></button>
+  </div>
   <div id="module-bar" role="region" aria-label="Module opened from a set-up" hidden></div>
+  <div id="tool-bar" role="toolbar" aria-label="Insert turnout" hidden></div>
   <div id="train-bar" role="toolbar" aria-label="Train" hidden></div>
   <div id="main">
     <aside id="left" aria-label="Track palette">
-      <div id="lib-tabs" role="tablist" aria-label="Open track libraries"></div>
+      <div id="lib-head">
+        <div id="lib-tabs" role="tablist" aria-label="Open track libraries"></div>
+        <button type="button" id="lib-add" title="Browse libraries" aria-label="Browse libraries"></button>
+      </div>
       <div class="searchbox"><input id="lib-search" type="search" placeholder="Number, name, length, radius" aria-label="Search this library" autocomplete="off"></div>
       <div id="lib-list"></div>
     </aside>

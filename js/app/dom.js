@@ -82,7 +82,9 @@ export const alertBox = (title, lines) =>
 export const field = (label, control, hint) => h('label', { class: 'field' }, h('span', { class: 'field-label' }, label), control, hint ? h('span', { class: 'hint' }, hint) : null);
 
 /** Text box that only reports valid values; red when wrong, amber while incomplete. */
-function valueBox(read, write, value, onchange, { live = false, disabled = false, label } = {}) {
+function valueBox(reader, writer, value, onchange, { live = false, disabled = false, label, blank = false } = {}) {
+  // An empty field may stand for "not given".
+  const read = (t) => (blank && !t.trim() ? { ok: true, value: null } : reader(t)), write = (v) => (blank && (v === null || v === undefined) ? '' : writer(v));
   // The text is rounded, so an untouched field must not feed its own rounding back.
   let good = value;
   const el = h('input', { type: 'text', class: 'num', value: write(value), disabled, 'aria-label': label, autocomplete: 'off', spellcheck: 'false' });
@@ -94,10 +96,10 @@ function valueBox(read, write, value, onchange, { live = false, disabled = false
     el.setAttribute('aria-invalid', String(!r.ok));
     return r;
   };
-  const take = (r) => { const v = r.mm ?? r.value; if (v !== good) { good = v; onchange?.(v); } };
+  const take = (r) => { const v = r.mm ?? r.value ?? null; if (v !== good) { good = v; onchange?.(v); } };
   el.addEventListener('input', () => { const r = check(); if (r.ok && live) take(r); });
   // What was typed in another unit is shown converted once the field is left.
-  el.addEventListener('change', () => { const r = check(); if (r.ok) { el.value = write(r.mm ?? r.value); take(r); } });
+  el.addEventListener('change', () => { const r = check(); if (r.ok) { el.value = write(r.mm ?? r.value ?? null); take(r); } });
   el.addEventListener('blur', () => { if (!check().ok) { el.value = write(good); check(); } });
   el.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && el.value !== write(good)) { el.value = write(good); check(); e.stopPropagation(); e.preventDefault(); }
@@ -126,6 +128,48 @@ export function checkBox(label, value, onchange, attrs = {}) {
   const row = h('label', { class: 'check' }, el, h('span', null, label));
   row.input = el;
   return row;
+}
+
+/**
+ * Lets a panel be rebuilt while someone types in it. The returned function replaces the contents
+ * and hands focus, cursor, selection and text not yet accepted to the field of the same name.
+ * `subject` says what the panel is about; text meant for another subject is dropped.
+ */
+export function steadyPanel(root, subject = () => '') {
+  let unsaved = null, about = null, composing = false, waiting = null;
+  const isText = (el) => /^(INPUT|TEXTAREA)$/.test(el.tagName) && !/^(checkbox|radio|color|range|file)$/.test(el.type);
+  const alike = (el) => { const label = el.getAttribute('aria-label'); return label ? [...root.querySelectorAll(`[aria-label="${CSS.escape(label)}"]`)] : []; };
+  const accept = (el) => { if (unsaved === el) el.dispatchEvent(new Event('change', { bubbles: true })); };
+  root.addEventListener('input', (e) => { if (isText(e.target)) unsaved = e.target; });
+  root.addEventListener('change', (e) => { if (unsaved === e.target && e.target.getAttribute('aria-invalid') !== 'true') unsaved = null; });
+  root.addEventListener('focusout', (e) => { if (unsaved === e.target) unsaved = null; });
+  root.addEventListener('compositionstart', () => { composing = true; });
+  root.addEventListener('compositionend', () => { composing = false; const run = waiting; waiting = null; if (run) queueMicrotask(run); });
+  const replace = (...kids) => {
+    if (composing) { waiting = () => replace(...kids); return; }
+    const old = root.contains(document.activeElement) ? document.activeElement : null, now = subject(), same = now === about;
+    const nth = old ? alike(old).indexOf(old) : -1, draft = old && old === unsaved && same ? old.value : null, was = old && isText(old) ? { text: old.value, a: old.selectionStart, b: old.selectionEnd, dir: old.selectionDirection } : null;
+    // A field that is taken away reports a change or a blur in some browsers; it no longer counts.
+    if (old) for (const type of ['change', 'blur', 'focusout']) old.addEventListener(type, (e) => e.stopImmediatePropagation(), true);
+    unsaved = null;
+    about = now;
+    root.replaceChildren(...kids);
+    const el = nth < 0 ? null : alike(old)[nth];
+    if (!el || el.disabled) return;
+    el.focus({ preventScroll: true });
+    if (!was || !isText(el)) return;
+    if (draft !== null && !el.readOnly) {
+      el.value = draft;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      // Text set by a script gives no change event of its own when the field is left.
+      el.addEventListener('blur', () => accept(el));
+      let sent = null;
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && unsaved === el) { sent = el.value; accept(el); } });
+      el.addEventListener('change', (e) => { if (e.isTrusted && el.value === sent) e.stopImmediatePropagation(); else if (e.isTrusted) sent = null; }, true);
+    }
+    if (was.a === 0 && was.b === was.text.length && was.b) el.select(); else el.setSelectionRange(Math.min(was.a, el.value.length), Math.min(was.b, el.value.length), was.dir);
+  };
+  return replace;
 }
 
 // ---- menus ----------------------------------------------------------------

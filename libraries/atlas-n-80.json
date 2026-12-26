@@ -4,9 +4,39 @@
   "manufacturer": "Atlas",
   "scale": "N",
   "gauge": 9,
-  "source": "Atlas catalogue pages",
-  "note": "Only the 5 in straight has complete published dimensions",
+  "code": 80,
+  "unit": "inch",
+  "fitTolerance": 2,
+  "source": "Atlas order form 2024, product pages and catalogue 2016; see docs/track-data-more.md",
+  "note": "Track without roadbed. The 14.25° turnouts and 15° curves differ by design",
   "parts": [
-    {"number": "2501", "name": "5 in straight", "kind": "straight", "length": 127}
+    {"number": "2501", "name": "5\" straight", "kind": "straight", "length": 127.0, "aliases": ["2513"]},
+    {"number": "2509/2.5", "name": "2 1/2\" from assortment 2509", "kind": "straight", "length": 63.5},
+    {"number": "2509/1.25", "name": "1 1/4\" from assortment 2509", "kind": "straight", "length": 31.75},
+    {"number": "2509/0.625", "name": "5/8\" from assortment 2509", "kind": "straight", "length": 15.875},
+    {"number": "2510", "name": "9 3/4\"", "kind": "curve", "radius": 247.65, "angle": 30, "aliases": ["2514"]},
+    {"number": "2511", "name": "9 3/4\" half", "kind": "curve", "radius": 247.65, "angle": 15, "status": "derived", "note": "Angle derived: half of the full section"},
+    {"number": "2520", "name": "11\"", "kind": "curve", "radius": 279.4, "angle": 30, "aliases": ["2515"], "status": "derived", "note": "Sources of the maker disagree: 12 to a circle here, 16 in the order form of 2024. Measure before you rely on it"},
+    {"number": "2521", "name": "11\" half", "kind": "curve", "radius": 279.4, "angle": 15, "status": "derived", "note": "Angle derived: half of the full section"},
+    {"number": "2525", "name": "17\"", "kind": "curve", "radius": 431.8, "angle": 22.5},
+    {"number": "2526", "name": "19\"", "kind": "curve", "radius": 482.6, "angle": 15, "aliases": ["2516"]},
+    {"number": "2700", "name": "Standard turnout left", "kind": "turnout", "side": "left", "mirror": "2701", "aliases": ["2702", "2750"], "length": 127, "angle": 14.25, "branch": [127, 16.383], "drawRadius": 223.52, "checkRadius": null, "status": "derived", "note": "Length and angle from the maker's catalogue; the end of the branch is derived, the maker does not publish it. The curve is only drawn to fit"},
+    {"number": "2701", "name": "Standard turnout right", "kind": "turnout", "side": "right", "mirror": "2700", "aliases": ["2703", "2751"], "length": 127, "angle": 14.25, "branch": [127, 16.383], "drawRadius": 223.52, "checkRadius": null, "status": "derived", "note": "Length and angle from the maker's catalogue; the end of the branch is derived, the maker does not publish it. The curve is only drawn to fit"},
+    {"number": "2704", "name": "#6 turnout left", "kind": "turnout", "side": "left", "mirror": "2705", "aliases": ["2706", "2752"], "length": 158.75, "angle": 9.53, "branch": [158.75, 16.891], "drawRadius": 531.72, "checkRadius": null, "status": "derived", "note": "Length and angle from the maker's catalogue; the end of the branch is derived, the maker does not publish it. The curve is only drawn to fit"},
+    {"number": "2705", "name": "#6 turnout right", "kind": "turnout", "side": "right", "mirror": "2704", "aliases": ["2707", "2753"], "length": 158.75, "angle": 9.53, "branch": [158.75, 16.891], "drawRadius": 531.72, "checkRadius": null, "status": "derived", "note": "Length and angle from the maker's catalogue; the end of the branch is derived, the maker does not publish it. The curve is only drawn to fit"},
+    {"number": "2500", "name": "Super-Flex", "kind": "flex", "stockLength": 749.3, "defaultLength": 162}
+  ],
+  "omitted": [
+    {"numbers": ["2564"], "name": "15° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 15}},
+    {"numbers": ["2565"], "name": "20° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 20}},
+    {"numbers": ["2566"], "name": "30° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 30}},
+    {"numbers": ["2567"], "name": "45° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 45}},
+    {"numbers": ["2568"], "name": "60° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 60}},
+    {"numbers": ["2569"], "name": "90° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 90}},
+    {"numbers": ["2717", "2719", "2755"], "name": "#8 turnout left", "why": "length not published", "input": {"type": "left", "frogNumber": 8}},
+    {"numbers": ["2718", "2720", "2756"], "name": "#8 turnout right", "why": "length not published", "input": {"type": "right", "frogNumber": 8}},
+    {"numbers": ["2708", "2709", "2754"], "name": "Standard wye", "why": "neither length nor angle published", "input": {"type": "wye"}},
+    {"numbers": ["2532", "2517"], "name": "rerailer", "why": "length not published"},
+    {"numbers": ["2536"], "name": "bumper", "why": "length not published"}
   ]
 }

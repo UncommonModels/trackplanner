@@ -17,9 +17,9 @@ test('M2: every end of every library piece follows the formulas of section 4.3',
     for (const r of raw.parts) {
       const p = L.byId.get(`${meta.id}/${r.number}`), s = r.side === 'right' ? -1 : 1, th = (r.angle || 0) * rad;
       const arc = (R, sg = s, x = 0, a = 0, t = 0) => [x + a + R * Math.sin(th) + t * Math.cos(th), sg * (R * (1 - Math.cos(th)) + t * Math.sin(th)), sg * r.angle];
-      const want = r.tracks ? null : {
+      const want = r.tracks || r.input ? null : {
         straight: () => ({ B: [r.length, 0, 0] }), expansion: () => ({ B: [r.length, 0, 0] }), buffer: () => ({ S: [r.length, 0, 0] }),
-        curve: () => ({ B: arc(r.radius, 1) }), turnout: () => ({ B: [r.length, 0, 0], C: arc(r.radius, s, 0, r.lead || 0, r.tail || 0) }),
+        curve: () => ({ B: arc(r.radius, 1) }), turnout: () => ({ B: [r.length, 0, 0], C: r.branch ? [r.branch[0], s * r.branch[1], s * r.angle] : arc(r.radius, s, 0, r.lead || 0, r.tail || 0) }),
         wye: () => ({ B: arc(r.radius, 1, 0, r.lead || 0, r.tail || 0), C: arc(r.radius, -1, 0, r.lead || 0, r.tail || 0) }),
         threeway: () => ({ B: [r.length, 0, 0], C: arc(r.radius, 1), D: arc(r.radius, -1) }),
         curvedTurnout: () => ({ B: arc(r.radius, s, r.offset), C: arc(r.radius) }),

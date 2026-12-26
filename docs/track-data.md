@@ -197,6 +197,8 @@ Same source and caveat as section 4; status `mir`.
 
 ## 6. Atlas code 80, N: thin, do not load yet
 
+Replaced by section 3 of `track-data-more.md`.
+
 Source: Atlas catalogue pages, https://princeton.edu/~mae412/HANDOUTS/atlas-n-code80%20(1).pdf . Published facts, for reference:
 
 - 2501 straight 5 in (127.0). 2509 assortment 2½, 1¼, ⅝ in (63.5, 31.75, 15.9).

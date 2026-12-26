@@ -7,14 +7,15 @@ import { planSvg, n4 } from '../export/svg.js';
 const NS = 'http://www.w3.org/2000/svg';
 const parse = (text) => document.importNode(new DOMParser().parseFromString(text, 'image/svg+xml').documentElement, true);
 
-export async function printDialog(ui) {
-  const { app } = ui, doc = app.flat, off = new Set();
+/** `one`: print this plan instead of the open one, as for a single part. */
+export async function printDialog(ui, one = null) {
+  const { app } = ui, doc = one || app.flat, off = new Set();
   const show = () => draw(), u = app.unit, big = isImperial(u) ? 101.6 : 100;
   const scale = selectBox([['1', '1:1, true size'], ['0.5', '1:2'], ['0.2', '1:5'], ['0.1', '1:10'], ['0.05', '1:20'], ['fit', 'Fit on one page'], ['own', 'Other']], '1', () => { own.parentElement.hidden = scale.value !== 'own'; off.clear(); show(); });
   const own = numberBox(4, () => show(), { min: 0.2, max: 200, live: true, label: 'Scale 1 to' }), paper = selectBox([...Object.keys(PAPERS).map((p) => [p, p]), ['own', 'Other size']], 'A4', () => { pw.parentElement.hidden = pt.parentElement.hidden = paper.value !== 'own'; off.clear(); show(); });
   const pw = lengthBox(210, u, () => show(), { min: 60, max: 2000, live: true, label: 'Paper width' }), pt = lengthBox(297, u, () => show(), { min: 60, max: 3000, live: true, label: 'Paper height' });
   const side = selectBox([['p', 'Portrait'], ['l', 'Landscape']], 'p', () => { off.clear(); show(); }), margin = lengthBox(10, u, () => show(), { min: 0, max: 50, live: true, label: 'Margin' }), overlap = lengthBox(10, u, () => show(), { min: 0, max: 60, live: true, label: 'Overlap' });
-  const sel = checkBox('Selected track only', false, show, { disabled: !app.pieceIds.length }), skip = checkBox('Leave out empty pages', true, show), crosses = checkBox('Alignment crosses', true), grid = checkBox(`Grid of ${formatExact(big, u === 'inch' ? 'frac' : u)}`, false), land = checkBox('Hills and water', true, () => { drawPlan(); draw(); }, { disabled: !doc.terrain.length }), labels = checkBox('Part numbers', true);
+  const sel = checkBox('Selected track only', false, show, { disabled: !!one || !app.pieceIds.length }), skip = checkBox('Leave out empty pages', true, show), crosses = checkBox('Alignment crosses', true), grid = checkBox(`Grid of ${formatExact(big, u === 'inch' ? 'frac' : u)}`, false), land = checkBox('Hills and water', true, () => { drawPlan(); draw(); }, { disabled: !doc.terrain.length }), labels = checkBox('Part numbers', true);
   const F = [field('Scale', scale), field('1 to', own), field('Paper', paper), field('Paper width', pw), field('Paper height', pt), field('Orientation', side), field('Margin', margin), field('Overlap', overlap)];
   own.parentElement.hidden = pw.parentElement.hidden = pt.parentElement.hidden = true;
   const box = h('div', { class: 'preview' }), info = h('p', { class: 'info' });

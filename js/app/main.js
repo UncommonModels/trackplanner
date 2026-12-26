@@ -7,6 +7,8 @@ import { Actions } from './actions.js';
 import { UI } from './ui.js';
 import { Files } from './files.js';
 import { makeCommands } from './commands.js';
+import { OwnParts } from './own-parts.js';
+import { Turnouts } from './turnout-form.js';
 import { Ribbon } from './ribbon.js';
 import { Palette } from './palette.js';
 import { Inspector, Layers, Overview, Status } from './panels.js';
@@ -18,6 +20,20 @@ import { icon } from './icons.js';
 
 const root = $('#app'), config = { name: root.dataset.name, guide: root.dataset.guide, libraries: new URL(root.dataset.libraries, location.href), modules: new URL(root.dataset.modules, location.href), examples: new URL(root.dataset.examples, location.href) };
 const app = new App(config), view = new View(app, $('#plan')), act = new Actions(app, view), input = new Input(app, view, act), ui = new UI(app, view, act), files = new Files(app, ui, view);
+let steps = new Set(), stepsOf = null;
+// Track of different rail heights may be joined, but not with an ordinary joiner: say so once per pair.
+app.on('doc load', () => {
+  const d = app.doc, found = new Map(), fresh = stepsOf !== d.meta.id;
+  for (const j of d.joints) { const [a, b] = [j.a, j.b].map(([id]) => D.partOf(d, D.pieceOf(d, id))), s = D.railStep(a, b); if (s) found.set(s.join(), s); }
+  const news = [...found].filter(([k]) => !steps.has(k));
+  if (fresh) { steps = new Set(); stepsOf = d.meta.id; }
+  for (const [k] of found) steps.add(k);
+  if (fresh || !news.length) return;
+  const text = `Code ${news[0][1][0]} and code ${news[0][1][1]} rail differ in height. This joint needs a transition joiner.`;
+  // Adding the piece may bring up a message of its own right after this; keep both.
+  setTimeout(() => { const box = $('#toast'); if (/show/.test(box.className)) box.prepend(`${text} `); else app.say(text); });
+});
+const own = new OwnParts(app), turnouts = new Turnouts(app, view, act, ui, own);
 const train = new TrainMode(app, view, (v) => act.len(v));
 let threeD = null;
 Object.assign(app, { input, view });
@@ -43,12 +59,12 @@ ui.toggle3d = async () => {
 };
 const modules = new Modules(app, view, act, ui, files);
 act.modules = ui.modules = modules;
-const commands = makeCommands({ app, view, act, ui, files, modules });
+const commands = makeCommands({ app, view, act, ui, files, modules, turnouts });
 act.commands = commands;
 root.planner.commands = commands;
 
 new Ribbon(app, commands);
-new Palette(app, input, act, modules);
+new Palette(app, input, act, modules, turnouts);
 new RulesPanel(app, view, modules);
 new ResultsPanel(app, view, modules);
 new Inspector(app, act, commands);
@@ -175,7 +191,7 @@ async function start() {
   const scale = app.libraryIndex.find((l) => l.id === active)?.scale;
   // The empty plan starts in the scale of the library in front.
   app.load(D.newDoc({ scale: scale && scale in D.SCALES ? scale : 'N', app: config.name }));
-  for (const id of open) if (app.libraryIndex.some((l) => l.id === id)) await app.openLibrary(id, { show: id === active });
+  for (const id of open) if (id === 'my' || app.libraryIndex.some((l) => l.id === id)) await app.openLibrary(id, { show: id === active });
   view.fitPlan();
   document.body.classList.add('ready');
   const wanted = new URLSearchParams(location.search).get('example');

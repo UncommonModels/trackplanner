@@ -1,6 +1,6 @@
 # Track Planner
 
-A model railroad track planner that runs in the browser: real track pieces, snapping, flex track, heights, hills and water, module standards (Free-Trak, T-TRAK, Free-mo, Free-moN), 3D view, trains, true-size printing and OMRIF export. It is a static Jekyll site with plain CSS and native ES modules. There is no build step, no third-party code and no server part.
+A model railroad track planner that runs in the browser: real track pieces, generic and custom turnouts, snapping, flex track, heights, hills and water, module standards (Free-Trak, T-TRAK, Free-mo, Free-moN), 3D view, trains, true-size printing and OMRIF export. It is a static Jekyll site with plain CSS and native ES modules. There is no build step, no third-party code and no server part.
 
 The name is a working title. Change `title` in `_config.yml` and it changes everywhere.
 
@@ -48,6 +48,8 @@ A plan document is never changed in place: every operation returns a new one tha
 
 Terrain lives in `js/core/terrain.js`: hills, lakes and rivers are outlines and lines with heights, and every height, contour and warning is calculated from them. `js/view3d/land.js` turns them into a surface.
 
+Turnouts from numbers live in `js/core/turnouts.js`: `design(input)` turns a short input (type, scale, frog number, or measured ends) into a library row, the checks and the origin of every value. `nmra.js` has the NMRA tables, `insert.js` puts a turnout into existing track. A part keeps its `input`, so it can be edited later, and the plan file stores the part itself in `partDefs`; the file format did not change for this.
+
 `js/app/commands.js` holds every command once. Ribbon, menus and keys refer to it.
 
 ## Adding a track library
@@ -74,6 +76,8 @@ Terrain lives in `js/core/terrain.js`: hills, lakes and rivers are outlines and 
 3. Run the tests. They load every library in the index.
 
 No code changes are needed. `kind` is one of the names in `KIND_NAMES` in `js/core/parts.js`. Optional fields: `lead` and `tail` for turnouts whose curve does not start at the toe, `group` for a heading of its own in the palette, `family` to let several libraries join each other, `spacing` for double track, `roadbedWidth`, `pack` for pieces sold only in assortments, `"rails": 3` for three-rail track, `nominal` for a size as the maker names it, `minRadii` for a system with limits of its own, `note`, and `"status": "derived"` for values that the maker does not publish. A shape that no kind covers can spell out its routes with `tracks`; see the Unitram pieces.
+
+For a turnout of which only the end of the branch is known, give `branch: [x, y]` with `angle` instead of `radius`; the curve is then drawn to fit. `checkRadius` is the published radius for warnings, or `null` when there is none. `code` is the rail height in thousandths of an inch. `omitted` lists pieces left out, with an `input` for the generic piece that can stand in for each.
 
 Use published dimensions and name the source. Leave out what you cannot confirm.
 

@@ -1,0 +1,20 @@
+{
+  "id": "atlas-z-55",
+  "name": "Atlas Z code 55",
+  "manufacturer": "Atlas",
+  "scale": "Z",
+  "gauge": 6.5,
+  "code": 55,
+  "unit": "inch",
+  "fitTolerance": 1.5,
+  "source": "Atlas order form 2024, product pages and catalogue 2016; see docs/track-data-more.md",
+  "note": "Track without roadbed",
+  "parts": [
+    {"number": "2813", "name": "19° crossing", "kind": "crossing", "length": 78, "angle": 19, "status": "derived", "note": "78 mm is published for one track; that both are equal is assumed"},
+    {"number": "2810", "name": "Super-Flex, Z", "kind": "flex", "stockLength": 609.6, "defaultLength": 117}
+  ],
+  "omitted": [
+    {"numbers": ["2811"], "name": "#6 turnout left", "why": "branch end not published", "input": {"type": "left", "frogNumber": 6}},
+    {"numbers": ["2812"], "name": "#6 turnout right", "why": "branch end not published", "input": {"type": "right", "frogNumber": 6}}
+  ]
+}

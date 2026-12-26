@@ -1,9 +1,9 @@
 // The docked panels: inspector, layers, overview map and status bar.
 import * as D from '../core/doc.js';
 import * as H from '../core/heights.js';
-import { h, $, field, lengthBox, numberBox, selectBox, checkBox, showMenu, confirmBox, button } from './dom.js';
+import { h, $, field, lengthBox, numberBox, selectBox, checkBox, showMenu, confirmBox, button, steadyPanel } from './dom.js';
 import { icon } from './icons.js';
-import { describePart, KIND_NAMES } from '../core/parts.js';
+import { describePart, fullName, KIND_NAMES } from '../core/parts.js';
 import { packNote } from '../core/partslist.js';
 import { formatArea, formatFine } from '../core/units.js';
 import { areaOf, boxOf } from '../core/shapes.js';
@@ -24,9 +24,13 @@ export const STYLE_NAMES = { normal: 'Normal', hidden: 'Tunnel (hidden)', bridge
 const row = (label, value, title) => h('div', { class: 'row' }, h('span', { class: 'field-label' }, label), h('span', { class: 'value', title: title || '' }, value));
 const LENGTH_ALL = (doc, pieces) => pieces.reduce((n, p) => { const g = D.geomOf(doc, p); return n + (D.partOf(doc, p).separate ? g.routes.reduce((a, r) => a + r.len, 0) : g.len); }, 0);
 
+/** What is to be said about how sure the dimensions of a part are. */
+export const sureness = (p) => (p.input ? p.input.mode === 'ends' ? '. Measured by you' : '. Not a product: a generic piece for planning' : p.status === 'derived' ? '. Dimensions not confirmed by the maker' : '');
+
 export class Inspector {
   constructor(app, actions, commands) {
     Object.assign(this, { app, act: actions, cmd: commands, el: $('#inspector') });
+    this.replace = steadyPanel(this.el, () => `${app.doc.meta.id} ${[...app.sel.keys()]} ${this.end}`);
     app.on('selection doc load unit', () => this.later());
     app.on('inspect', () => { this.el.closest('details').open = true; this.el.querySelector('input, select')?.focus(); });
   }
@@ -34,8 +38,6 @@ export class Inspector {
   len(v) { return this.app.len(v); }
   size(a, b) { return this.app.size(a, b); }
   build() {
-    // Rebuilding would take the text cursor away from a field that is still being edited.
-    const focus = this.el.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
     const { app } = this, ps = app.pieces, os = app.objects, pts = this.act.points();
     let kids;
     if (pts.length === 1 && !os.length) kids = this.point(pts[0]);
@@ -43,16 +45,15 @@ export class Inspector {
     else if (os.length === 1 && !ps.length) kids = this.object(os[0]);
     else if (ps.length + os.length + pts.length === 0) kids = this.plan();
     else kids = this.many(ps, os, pts);
-    this.el.replaceChildren(...kids.flat().filter(Boolean));
-    if (focus) this.el.querySelector(`[aria-label="${CSS.escape(focus)}"]`)?.focus();
+    this.replace(...kids.flat().filter(Boolean));
   }
   plan() {
-    const { app } = this, d = app.doc, flat = app.flat, kind = app.planKind, m = d.module, profile = m && profileOf(m.standard, m.class), name = h('input', { type: 'text', value: d.meta.title, 'aria-label': 'Plan name', maxLength: 120, placeholder: 'Untitled plan', onchange: () => app.commit('Rename plan', { ...d, meta: { ...d.meta, title: name.value.trim() } }) });
+    const { app } = this, d = app.doc, flat = app.flat, kind = app.planKind, m = d.module, profile = m && profileOf(m.standard, m.class), name = h('input', { type: 'text', value: d.meta.title, 'aria-label': 'Plan name', maxLength: 120, placeholder: 'Untitled plan', onchange: () => app.commit('Rename plan', { ...app.doc, meta: { ...app.doc.meta, title: name.value.trim() } }) });
     const len = LENGTH_ALL(flat, flat.pieces), n = this.act.warnings().filter((w) => w.level !== 'advice').length;
     return [h('h3', null, { plan: 'This plan', module: 'This module', setup: 'This set-up' }[kind]), field('Name', name), kind === 'module' ? row('Standard', `${profile?.name || m.standard}${profile?.className ? ` ${profile.className}` : ''} ${m.standardVersion}`) : null, kind === 'setup' ? row('Modules', String(modulesOf(d).length)) : null, row('Scale', `${d.settings.scale}  1:${D.SCALES[d.settings.scale][0]}`), kind === 'setup' ? null : row('Work area', this.size(...d.settings.workArea)), row('Track', `${count(flat.pieces.length, 'piece')}, ${this.len(len)}`), row(kind === 'setup' ? 'Open module ends' : 'Open ends', String(D.openEnds(d).length)), row('Warnings', String(n)), h('p', { class: 'tip' }, kind === 'setup' ? 'Click a module in the palette to place it. Shift+click attaches it to the selected end. Double-click a module on the plan to open it.' : 'Click a piece in the palette to place it. Shift+click attaches it to the selected open end.')];
   }
   pose(id, end) {
-    const { app } = this, e = D.endPose(app.doc, id, end), off = !!D.blockedBy(app.doc, D.connected(app.doc, [id])) || app.readOnly, set = (c) => this.act.setPose(id, end, { ...e, ...c });
+    const { app } = this, e = D.endPose(app.doc, id, end), off = !!D.blockedBy(app.doc, D.connected(app.doc, [id])) || app.readOnly, set = (c) => this.act.setPose(id, end, { ...D.endPose(app.doc, id, end), ...c });
     return [
       field('X', lengthBox(e.x, app.unit, (v) => set({ x: v }), { disabled: off, label: 'X' })),
       field('Y', lengthBox(fromPlanY(app.doc, e.y), app.unit, (v) => set({ y: toPlanY(app.doc, v) }), { disabled: off, label: 'Y' })),
@@ -80,12 +81,13 @@ export class Inspector {
     const { app } = this, doc = app.doc, part = D.partOf(doc, p), g = D.geomOf(doc, p), ends = D.usableEnds(doc, p);
     if (!ends.includes(this.end)) this.end = ends[0];
     const label = h('input', { type: 'text', value: p.label || '', maxLength: 60, 'aria-label': 'Label', disabled: app.readOnly, onchange: () => app.commit('Label', D.updatePieces(app.doc, [p.id], { label: label.value.trim() })) });
-    const max = part.kind === 'flex' && D.maxLength(doc.settings, part), limit = Number.isFinite(g.minR) ? this.len(g.minR) : 'straight', secs = doc.sections;
+    const max = part.kind === 'flex' && D.maxLength(doc.settings, part), R = D.radiusOf(doc, p), limit = part.checkRadius === null ? 'not published' : Number.isFinite(R) ? this.len(R) : 'straight', secs = doc.sections;
     const now = p.sections || {}, same = part.routes.every((r) => now[r.id] === now[part.routes[0].id]);
     const secBox = (r) => selectBox([['', 'none'], ...secs.map((s) => [s.id, s.name])], (r ? now[r.id] : same ? now[part.routes[0].id] : '') || '', (v) => this.act.assignSection(app.doc, v || null, [p.id], 'Assign section', r?.id || null), { 'aria-label': r ? `Section of route ${r.id}` : 'Section', disabled: app.readOnly });
     return [
-      h('h3', null, `${part.number}  ${part.name}`),
-      h('p', { class: 'tip' }, `${part.system}. ${KIND_NAMES[part.kind]}, ${describePart(part, app.unit)}${p.cut ? ', cut to length' : ''}${packNote(part) ? `; ${packNote(part)}` : ''}${part.status === 'derived' ? '. Dimensions not confirmed by the maker' : ''}${part.note ? `. ${part.note}` : ''}`),
+      h('h3', null, fullName(part)),
+      h('p', { class: 'tip' }, `${part.system}. ${KIND_NAMES[part.kind]}, ${describePart(part, app.unit)}${p.cut ? ', cut to length' : ''}${packNote(part) ? `; ${packNote(part)}` : ''}${sureness(part)}${part.note ? `. ${part.note}` : ''}`),
+      part.origin ? h('p', { class: 'tip origin' }, `${part.origin}.`) : null, part.input ? button({ label: 'Change turnout', icon: 'edit', disabled: app.readOnly, onclick: () => this.cmd.changeTurnout.run() }) : null,
       field('Label', label),
       row('Length', max ? `${this.len(g.len)} (${g.len > max ? `${this.len(g.len - max)} too long` : `${this.len(max - g.len)} left`})` : this.len(g.len)),
       row('Smallest radius', limit),
@@ -131,18 +133,18 @@ export class Inspector {
       h('h3', null, 'Selection'), ps.length ? row('Track', `${count(ps.length, 'piece')}, ${this.len(LENGTH_ALL(app.doc, ps))}`) : null, os.length ? row('Objects', String(os.length)) : null, pts.length ? row('Joints and ends', String(pts.length)) : null,
       ps.length || os.length ? this.layer() : null,
       ps.length && app.doc.sections.length ? field('Section', selectBox([['?', 'choose'], ['', 'none'], ...app.doc.sections.map((s) => [s.id, s.name])], '?', (v) => v !== '?' && this.act.assignSection(app.doc, v || null, app.pieceIds), { 'aria-label': 'Section' })) : null,
-      h('ul', { class: 'plain' }, [...by].slice(0, 30).map(([p, n]) => h('li', null, `${n} × ${p.number} ${p.name}`))),
+      h('ul', { class: 'plain' }, [...by].slice(0, 30).map(([p, n]) => h('li', null, `${n} × ${fullName(p)}`))),
     ];
   }
   terrain(o, set, len, off, b) {
-    const { app } = this, u = app.unit, S = shapeOf(o), pts = (i, c) => o.points.map((p, k) => (k === i ? p.map((v, q) => c[q] ?? v) : p)), act = this.act;
+    const { app } = this, u = app.unit, S = shapeOf(o), live = () => D.findObject(app.doc, o.id).obj, pts = (i, c) => live().points.map((p, k) => (k === i ? p.map((v, q) => c[q] ?? v) : p)), act = this.act;
     const pick = (label, key, list) => field(label, selectBox(list, o[key], (v) => set(label, { [key]: v }), { 'aria-label': label, disabled: off })), curve = checkBox(o.kind === 'river' ? 'Smooth course' : 'Smooth outline', o.smooth, (v) => set('Outline', { smooth: v }), { disabled: off });
     const cell = (label, v, fn, opts = {}) => lengthBox(v, u, fn, { disabled: off, label, min: -5000, max: 5000, ...opts });
     if (o.kind === 'hill') {
       const flat = !o.z && !o.marks?.length;
       return [row('Size', this.size(b.x2 - b.x1, b.y2 - b.y1)), pick('Surface', 'ground', Object.entries(GROUNDS).map(([k, [n]]) => [k, n])), field('Height', lengthBox(o.z, u, (v) => set('Height', { z: v }), { disabled: off, label: 'Height', min: DEEPEST, max: 5000 }), o.z < 0 ? null : 'Less than 0 makes a valley'),
         ...(flat ? [] : [field('Flat top', lengthBox(o.flat || 0, u, (v) => set('Flat top', { flat: v }), { disabled: off, label: 'Flat top', min: 0 }), `Up to ${this.len(S.radius * 2)} across`), pick('Slope', 'profile', Object.entries(PROFILES))]), curve,
-        ...(o.marks?.length ? [h('h3', null, 'Height points'), h('div', { class: 'marks' }, o.marks.map((m, i) => h('div', { class: 'pair' }, cell(`Height of point ${i + 1}`, m[2], (v) => set('Height point', { marks: o.marks.map((q, k) => (k === i ? [q[0], q[1], v] : q)) })), button({ label: `Delete point ${i + 1}`, icon: 'trash', iconOnly: true, cls: 'flat', disabled: off, onclick: () => { const rest = o.marks.filter((_, k) => k !== i); set('Delete height point', { marks: rest.length ? rest : undefined }); } }))))] : []),
+        ...(o.marks?.length ? [h('h3', null, 'Height points'), h('div', { class: 'marks' }, o.marks.map((m, i) => h('div', { class: 'pair' }, cell(`Height of point ${i + 1}`, m[2], (v) => set('Height point', { marks: live().marks.map((q, k) => (k === i ? [q[0], q[1], v] : q)) })), button({ label: `Delete point ${i + 1}`, icon: 'trash', iconOnly: true, cls: 'flat', disabled: off, onclick: () => { const rest = live().marks.filter((_, k) => k !== i); set('Delete height point', { marks: rest.length ? rest : undefined }); } }))))] : []),
         flat ? null : button({ label: 'Add height point', icon: 'plus', disabled: off, onclick: () => act.addMark(o.id) }), h('p', { class: 'tip' }, 'Heights count from the table top. Where hills overlap the highest counts, for valleys the deepest.')].filter(Boolean);
     }
     const common = [len('Depth', 'depth', 8, 0), len('Bank width', 'bank', 0, 0), curve];
@@ -331,7 +333,7 @@ export class Status {
     if (part.kind === 'lane') return `Track ${laneOf(id)} at the end of this module`;
     if (part.kind === 'module') return `${p.label ? `${p.label}: ` : ''}${part.name}, ${part.system}, ${this.app.size(...part.size)}. Double-click to open`;
     const g = D.geomOf(app.doc, p), H0 = H.heightsOf(app.doc), ends = D.usableEnds(app.doc, p).slice(0, 4);
-    return `${p.label ? `${p.label}: ` : ''}${part.system} ${part.number} ${part.name}, ${part.kind === 'flex' ? `${this.len(g.len)}, smallest radius ${Number.isFinite(g.minR) ? this.len(g.minR) : 'straight'}` : describePart(part, app.unit)}; heights ${ends.map((e) => this.len(H0.z(id, e))).join(' / ')}; grade ${gradeText(H.maxGradeOf(app.doc, p), app.doc.settings)}${p.glued ? '; glued' : ''}`;
+    return `${p.label ? `${p.label}: ` : ''}${part.system} ${fullName(part)}, ${part.kind === 'flex' ? `${this.len(g.len)}, smallest radius ${Number.isFinite(g.minR) ? this.len(g.minR) : 'straight'}` : describePart(part, app.unit)}; heights ${ends.map((e) => this.len(H0.z(id, e))).join(' / ')}; grade ${gradeText(H.maxGradeOf(app.doc, p), app.doc.settings)}${p.glued ? '; glued' : ''}`;
   }
   /** How far the ends of a nearly closed loop are apart. */
   gap() {

@@ -1,13 +1,14 @@
 // Every command once: name, icon, tooltip, shortcut and when it applies. Ribbon, menus and
 // keys all refer to these, so a command behaves the same wherever it is started.
 import * as D from '../core/doc.js';
+import { browseLibraries } from './library-browser.js';
 import { heightsOf } from '../core/heights.js';
 
 /** A set-up moves whole modules, so whatever works on single pieces is off there. */
-const NOT_IN_SETUP = new Set(['hillRound', 'hillOval', 'hillDraw', 'ground', 'pond', 'lake', 'river', 'cut', 'copy', 'paste', 'flip', 'cutTool', 'cutLen', 'merge', 'divide', 'parallel', 'helix', 'flexStraight', 'flexCurve', 'flexEase', 'join', 'connect', 'reconnect', 'isolate', 'section', 'sections', 'height', 'raise', 'slope', 'smooth', 'clearHeight', 'lockHeight', 'profile', 'run', 'style-normal', 'style-hidden', 'style-bridge', 'style-embankment', 'turnLast']);
+const NOT_IN_SETUP = new Set(['customTurnout', 'insertTurnout', 'changeTurnout', 'hillRound', 'hillOval', 'hillDraw', 'ground', 'pond', 'lake', 'river', 'cut', 'copy', 'paste', 'flip', 'cutTool', 'cutLen', 'merge', 'divide', 'parallel', 'helix', 'flexStraight', 'flexCurve', 'flexEase', 'join', 'connect', 'reconnect', 'isolate', 'section', 'sections', 'height', 'raise', 'slope', 'smooth', 'clearHeight', 'lockHeight', 'profile', 'run', 'style-normal', 'style-hidden', 'style-bridge', 'style-embankment', 'turnLast']);
 
 export function makeCommands(ctx) {
-  const { app, view, act, ui, files, modules } = ctx, C = {};
+  const { app, view, act, ui, files, modules, turnouts } = ctx, C = {};
   const need = {
     any: () => app.sel.size > 0 || 'Select something first',
     track: () => app.pieceIds.length > 0 || 'Select track first',
@@ -115,6 +116,12 @@ export function makeCommands(ctx) {
     add(`style-${id}`, label, icon, () => act.setStyle(id), { can: need.track, tip, on: () => app.pieceIds.length > 0 && app.pieces.every((p) => p.style === id) });
   }
   add('label', 'Label', 'label', () => act.setLabel(), { can: need.one, tip: 'Give this piece a name' });
+  add('customTurnout', 'Custom turnout', 'turnoutadd', () => turnouts.open(), { tip: 'Make a turnout, crossing, slip or crossover from a frog number or from measured ends' });
+  add('insertTurnout', 'Insert turnout', 'turnoutin', () => turnouts.insertTool(), { tip: 'Put a turnout into straight, curved or flex track that is already there' });
+  add('changeTurnout', 'Change turnout', 'edit', () => turnouts.edit(app.pieces[0].part), { can: () => (app.pieceIds.length === 1 && !!D.partOf(app.doc, app.pieces[0]).input) || 'Select one generic or custom turnout', tip: 'Change the shape of a generic or custom turnout' });
+  add('browseLibraries', 'Browse libraries', 'search', () => browseLibraries(app, '[data-cmd=browseLibraries]'), { changes: false, tip: 'All track libraries by scale: search, open and close' });
+  add('exportParts', 'Export my parts', 'save', () => turnouts.exportParts(), { changes: false, tip: 'Save the parts of your own as a file' });
+  add('importParts', 'Import parts', 'open', () => turnouts.importParts(), { changes: false, tip: 'Read parts of your own from a file' });
   add('cutTool', 'Cut at point', 'knife', () => act.cutTool(), { tip: 'Click plain track where it should be cut' });
   add('cutLen', 'Cut...', 'knife', () => act.cutDialog(), { can: need.cuttable, tip: 'Cut at an exact length' });
   add('merge', 'Join pieces', 'merge', () => act.merge(), { can: need.pair, tip: 'Make one piece of two flex pieces or two cut parts' });
@@ -186,7 +193,7 @@ export const TABS = [
     ['Terrain', [showToggle('terrain', 'Hills and water'), showToggle('contours', 'Contour lines')]],
   ] },
   { id: 'insert', label: 'Insert', groups: [
-    ['Table top', ['tableRect', 'tableL', 'tableU', 'tableFree']], ['Draw', ['line', 'surface', 'rect', 'circle']], ['Notes', ['text', 'dimension', 'image']], ['Terrain', ['hillRound', 'hillOval', 'hillDraw', 'ground']], ['Water', ['pond', 'lake', 'river']], ['Scenery', ['building', 'platform', 'road', 'tree']],
+    ['Turnouts', ['customTurnout', 'insertTurnout']], ['Table top', ['tableRect', 'tableL', 'tableU', 'tableFree']], ['Draw', ['line', 'surface', 'rect', 'circle']], ['Notes', ['text', 'dimension', 'image']], ['Terrain', ['hillRound', 'hillOval', 'hillDraw', 'ground']], ['Water', ['pond', 'lake', 'river']], ['Scenery', ['building', 'platform', 'road', 'tree']],
   ] },
   { id: 'modules', label: 'Modules', groups: [
     ['Start', ['newModule', 'newSetup']], ['This module', ['faces', 'through', 'mirrorModule', 'reverseModule', 'divideModule', 'moduleInfo', 'template']], ['This set-up', ['openModule', 'saveModule', 'addModuleFile', 'updateModule', 'table72', 'table96', 'moduleParts', 'inventory']],
@@ -204,7 +211,7 @@ const HEIGHTS = ['Heights', ['height', 'slope', 'smooth', 'raise', 'clearHeight'
 export const CONTEXT_TABS = [
   { id: 'placed', label: 'Module', when: (app) => !!app.doc.setup && app.pieceIds.length > 0, groups: [['Module', ['openModule', 'saveModule', 'label', 'toLayer']], ['Place', ['rotL', 'rotR', 'rotate', 'glue', 'disconnect', 'delete']], ['Select', ['connected']]] },
   { id: 'track', label: 'Track', when: (app) => !app.doc.setup && app.pieceIds.length > 0, groups: [
-    ['Place', ['rotL', 'rotR', 'rotate', 'flip', 'glue', 'disconnect']], ['Build as', ['style-normal', 'style-hidden', 'style-bridge', 'style-embankment']], ['Cut and join', ['cutLen', 'merge', 'divide']], ['Select', ['run', 'connected']], ['Mark', ['label', 'section', 'toLayer']],
+    ['Place', ['rotL', 'rotR', 'rotate', 'flip', 'glue', 'disconnect']], ['Build as', ['style-normal', 'style-hidden', 'style-bridge', 'style-embankment']], ['Cut and join', ['cutLen', 'merge', 'divide', 'changeTurnout']], ['Select', ['run', 'connected']], ['Mark', ['label', 'section', 'toLayer']],
   ] },
   { id: 'shape', label: 'Shape and height', when: (app) => !app.doc.setup && app.pieceIds.length > 0, groups: [['Shape', ['flexStraight', 'flexCurve', 'flexEase', 'parallel', 'helix']], HEIGHTS] },
   { id: 'joint', label: 'Joint', when: (app) => app.ofKind('joint').length > 0, groups: [['Joint', ['disconnect', 'reconnect', 'isolate']], ['Heights', ['height', 'slope', 'raise', 'clearHeight', 'lockHeight']]] },

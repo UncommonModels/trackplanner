@@ -1,0 +1,36 @@
+{
+  "id": "atlas-ho-true",
+  "name": "Atlas HO True-Track code 83",
+  "manufacturer": "Atlas",
+  "scale": "H0",
+  "gauge": 16.5,
+  "code": 83,
+  "family": "atlas-ho-83",
+  "unit": "inch",
+  "fitTolerance": 1.5,
+  "spacing": 50.8,
+  "source": "Atlas order form 2024, product pages and catalogue 2016; see docs/track-data-more.md",
+  "note": "Code 83 track on removable roadbed. Track spacing of 2\" is derived from the #6 turnout. A leading M on a number is a newer packing of the same piece",
+  "parts": [
+    {"number": "0450", "name": "9\" straight", "kind": "straight", "length": 228.6, "aliases": ["0410"]},
+    {"number": "0451", "name": "6\" straight", "kind": "straight", "length": 152.4},
+    {"number": "0452", "name": "3\" straight", "kind": "straight", "length": 76.2},
+    {"number": "0454", "name": "2\" straight", "kind": "straight", "length": 50.8},
+    {"number": "0453", "name": "1 1/2\" straight", "kind": "straight", "length": 38.1},
+    {"number": "0466", "name": "9\" terminal track", "kind": "straight", "length": 228.6},
+    {"number": "0460", "name": "18\"", "kind": "curve", "radius": 457.2, "angle": 30, "aliases": ["0411"]},
+    {"number": "0461", "name": "18\" half", "kind": "curve", "radius": 457.2, "angle": 15, "status": "derived", "note": "Angle derived: half of the full section"},
+    {"number": "0463", "name": "22\"", "kind": "curve", "radius": 558.8, "angle": 22.5, "aliases": ["0412"]},
+    {"number": "0464", "name": "22\" third", "kind": "curve", "radius": 558.8, "angle": 7.5, "status": "derived", "note": "Angle derived: a third of the full section"},
+    {"number": "0468", "name": "24\"", "kind": "curve", "radius": 609.6, "angle": 22.5},
+    {"number": "0480", "name": "18\" Snap-Switch left", "kind": "turnout", "side": "left", "mirror": "0481", "aliases": ["0478"], "length": 228.6, "lead": 38.1, "radius": 457.2, "angle": 20, "status": "derived", "note": "Lead of 1 1/2\" and angle derived from how the maker says it replaces a curve"},
+    {"number": "0481", "name": "18\" Snap-Switch right", "kind": "turnout", "side": "right", "mirror": "0480", "aliases": ["0479"], "length": 228.6, "lead": 38.1, "radius": 457.2, "angle": 20, "status": "derived", "note": "Lead of 1 1/2\" and angle derived from how the maker says it replaces a curve"}
+  ],
+  "omitted": [
+    {"numbers": ["0482", "0484"], "name": "22\" Snap-Switch left", "why": "only the radius is published"},
+    {"numbers": ["0483", "0485"], "name": "22\" Snap-Switch right", "why": "only the radius is published"},
+    {"numbers": ["0476"], "name": "90° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 90}},
+    {"numbers": ["0471"], "name": "rerailer", "why": "length not published"},
+    {"numbers": ["0470"], "name": "bumper", "why": "length not published"}
+  ]
+}

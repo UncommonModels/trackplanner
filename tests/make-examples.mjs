@@ -64,6 +64,25 @@ export function katoEight() {
   return text(d, [560, 20], 'Kato Unitrack N, figure eight', 30);
 }
 
+/** Double-track oval with a crossover each way and a spur, Atlas N code 55. */
+export function atlasDouble() {
+  const A = 'atlas-n-55/', s6 = A + '2002', L = A + '2050', R = A + '2051', out = times(8, A + '2020'), inn = times(8, A + '2018');
+  let d = start('Atlas N code 55 double-track oval', 'N', [1524, 914.4], 'Two ovals, 1 1/4 in apart, of 16 1/4 in and 15 in curves. Two #5 turnouts joined by their branches make a crossover of exactly that spacing. Where the branches of these turnouts end is derived, not published by the maker, so lay the crossovers out before you fix anything.', 1.5);
+  d.settings.displayUnit = 'inch';
+  const at = { x: 457.2, y: 870, h: 270 };
+  const outer = chain([s6, L, s6, s6, ...out, s6, s6, [R, 'B', 'A'], s6, ...out], { doc: d, at });
+  d = close(outer.doc, outer.ids);
+  const inner = chain([s6, L, [L, 'B', 'A'], s6, ...inn, s6, R, s6, s6, ...inn], { doc: d, at: { ...at, y: at.y - 31.75 } });
+  d = close(inner.doc, inner.ids);
+  const spur = chain([[A + '2030', 'B'], s6, A + '2016', A + '2016', A + '2003'], { doc: d, from: { id: inner.ids[1], end: 'C' } });
+  d = section(section(section(spur.doc, 'Outer track', '#2f7ed8', outer.ids), 'Inner track', '#cc8800', inner.ids), 'Spur', '#3a9d4a', spur.ids);
+  d = house(d, 790, 620, 150, 60, 45, 'Freight house');
+  d = add(d, 'shapes', { points: rectangle(640, 96, 240, 26), fill: '#d5d2ca', stroke: '#77736a', height: 6, name: 'Platform' });
+  d = house(d, 710, 130, 100, 50, 38, 'Station');
+  d = trees(d, [[400, 420], [440, 465], [395, 480], [1090, 330], [1130, 370], [1080, 390]], 20);
+  return text(d, [560, 400], 'Atlas N code 55', 34);
+}
+
 /** Double-track oval with two crossovers and a siding, Piko A in H0. */
 export function pikoDouble() {
   const P = 'piko-a/', g239 = P + '55200', g231 = P + '55201', L = P + '55220', R = P + '55221', r2 = P + '55212', r3 = P + '55213';
@@ -167,6 +186,7 @@ export const EXAMPLES = [
   { id: 'kato-n-passing-track', make: katoStation, title: 'Kato N oval with a passing track', text: '1650 × 850 mm. Two trains can pass; a goods siding inside the oval. Shows sections and isolated joints.' },
   { id: 'kato-n-figure-eight', make: katoEight, title: 'Kato N figure eight with a bridge', text: '1500 × 780 mm. One line crossing over itself on calculated grades. Good for the 3D view and the height profile.' },
   { id: 'kato-n-valley', make: katoValley, title: 'Kato N valley line', text: '1650 × 900 mm. A hill with a tunnel, a river and a bridge. Look at it in the 3D view.' },
+  { id: 'atlas-n-55-double-oval', make: atlasDouble, title: 'Atlas N code 55 double-track oval', text: '60 × 36 inches. Two ovals 1 1/4 in apart, a #5 crossover in each direction and a spur.' },
   { id: 'piko-a-double-oval', make: pikoDouble, title: 'Piko A double-track oval', text: '2300 × 1250 mm in H0. Two ovals joined by crossovers in both directions, with a siding at the front.' },
   { id: 'lionel-o36-siding', make: lionelOval, title: 'Lionel FasTrack oval with a passing siding', text: '9 × 4 feet in O gauge. O36 curves and switches on three-rail track.' },
   { id: 'free-trak-loop', make: freeTrakSetup, title: 'Free-Trak double-track loop', text: 'A set-up of eight N scale modules. Double-click one to open it.' },

@@ -293,7 +293,7 @@ export class View {
     for (const p of doc.pieces) {
       const g = D.geomOf(doc, p);
       if (skip?.has(p.id) || skip?.has(p.of) || !boxesMeet(g.box, view) || !D.isVisible(doc, p)) continue;
-      const part = D.partOf(doc, p), over = isOverLong(set, p, part, g.len), lvl = radiusLevel(set, part, g.minR);
+      const part = D.partOf(doc, p), over = isOverLong(set, p, part, g.len), lvl = radiusLevel(set, part, D.radiusOf(doc, p));
       const c = over || lvl === 3 ? COLORS.warn : S.advice && lvl === 2 ? COLORS.caution : S.advice && lvl === 1 ? COLORS.mild : null;
       if (!c) continue;
       ctx.strokeStyle = c;

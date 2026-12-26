@@ -7,6 +7,7 @@ import { boxOf, circle, rectangle, template, nearestEdge, outlinePoints } from '
 import { GROUNDS, curveThrough, groundAt, nameOf, shapeOf, tableAt } from '../core/terrain.js';
 import { poseOnChain, chainLength, reverseChain } from '../core/path.js';
 import { parseClip } from '../core/file.js';
+import { fullName } from '../core/parts.js';
 import { warningsOf } from '../core/checks.js';
 import { isImperial, formatExact, formatArea } from '../core/units.js';
 import { h, dialog, field, lengthBox, numberBox, selectBox, checkBox, confirmBox, alertBox, showMenu, pickFile } from './dom.js';
@@ -44,7 +45,7 @@ export class Actions {
     if (e) { const p = D.endPose(app.doc, id, e); this.view.ensureVisible(p.x, p.y); }
   }
   /** The plan to add a first piece to: an empty one takes over the scale of the library. */
-  baseFor(part) { return D.adoptLibrary(this.doc, this.app.libraryOf(part), isImperial(this.app.unit)); }
+  baseFor(part) { const lib = this.app.libraryOf(part); return D.adoptLibrary(this.doc, lib && part.input ? { ...lib, scale: part.scale } : lib, isImperial(this.app.unit)); }
   /** After the first piece: tell what was taken over, and show the new work area. */
   adopted(was) {
     const { app } = this, a = was.settings, b = this.doc.settings, out = [];
@@ -156,7 +157,7 @@ export class Actions {
   quickAttach(x, y) {
     const { app } = this;
     if (!app.recent.length) { app.hint('Pieces you have used will be offered here'); return; }
-    showMenu(x, y, app.recent.map((p) => ({ label: `${p.number}  ${p.name}`, run: () => this.addAttached(p) })), this.view.canvas);
+    showMenu(x, y, app.recent.map((p) => ({ label: fullName(p), run: () => this.addAttached(p) })), this.view.canvas);
   }
   nextOpenEnd(step) {
     const { app } = this, list = D.openEnds(app.doc).filter((e) => D.isVisible(app.doc, D.pieceOf(app.doc, e.id)));
@@ -770,11 +771,11 @@ export class Actions {
       return [item('openModule', 'Open this module'), '-', item('rotL'), item('rotR'), item('rotate'), item('glue'), item('disconnect'), '-', item('connected'), item('label', 'Label...'), item('delete')];
     }
     if (hit.kind === 'joint') return [item('disconnect'), item('reconnect'), item('isolate', 'Isolated joint'), '-', item('height', 'Set height...'), item('slope', 'Create slope...'), item('clearHeight'), item('lockHeight')];
-    if (hit.kind === 'end') return [item('repeat', 'Attach last piece again'), ...app.recent.slice(0, 5).map((p) => ({ label: `Attach ${p.number} ${p.name}`, run: () => this.addAttached(p) })), '-', item('join', 'Join to another end...'), item('connect', 'Connect the two ends'), '-', item('height', 'Set height...'), item('slope', 'Create slope...'), item('clearHeight')];
+    if (hit.kind === 'end') return [item('repeat', 'Attach last piece again'), ...app.recent.slice(0, 5).map((p) => ({ label: `Attach ${fullName(p)}`, run: () => this.addAttached(p) })), '-', item('join', 'Join to another end...'), item('connect', 'Connect the two ends'), '-', item('height', 'Set height...'), item('slope', 'Create slope...'), item('clearHeight')];
     if (hit.kind === 'piece') {
       const p = D.pieceOf(this.doc, hit.id), plain = D.canCut(this.doc, p), at = D.distanceAlong(this.doc, hit.id, ...pt).s;
       return [
-        { label: 'Cut here', icon: 'knife', disabled: !plain || app.readOnly, tip: plain ? '' : 'Only plain straights, curves and flex can be cut', run: () => this.cutAt(hit.id, at) }, item('merge'), item('disconnect'), '-',
+        { label: 'Cut here', icon: 'knife', disabled: !plain || app.readOnly, tip: plain ? '' : 'Only plain straights, curves and flex can be cut', run: () => this.cutAt(hit.id, at) }, item('insertTurnout'), item('merge'), item('disconnect'), ...(D.partOf(this.doc, p).input ? [item('changeTurnout', 'Change turnout...')] : []), '-',
         item('rotL'), item('rotR'), item('flip'), item('glue'), '-', item('style-hidden', 'Tunnel'), item('style-bridge'), item('style-embankment', 'Embankment'), '-', item('run'), item('connected'), '-', item('height', 'Set height...'), item('label', 'Label...'), item('section', 'New section...'), '-', item('cut'), item('copy'), item('delete')];
     }
     const f = D.findObject(this.doc, hit.id), o = f.obj, out = [];

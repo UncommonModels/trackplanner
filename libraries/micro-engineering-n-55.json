@@ -1,0 +1,21 @@
+{
+  "id": "micro-engineering-n-55",
+  "name": "Micro Engineering N code 55",
+  "manufacturer": "Micro Engineering",
+  "scale": "N",
+  "gauge": 9,
+  "code": 55,
+  "unit": "inch",
+  "fitTolerance": 1,
+  "source": "Micro Engineering template sheet 2014, shop pages and price list 2026; see docs/track-data-more.md",
+  "note": "Flex track and turnouts without roadbed. The maker offers no fixed straights or curves, crossings or wyes in N",
+  "parts": [
+    {"number": "15-505", "name": "#6 turnout left", "kind": "turnout", "side": "left", "mirror": "15-506", "length": 150.98, "angle": 9.527, "branch": [150.88, 18.03], "drawRadius": 426.87, "checkRadius": 629.9, "status": "derived", "note": "Length, angle and radius of 24.8\" from the maker's template; the end of the branch was read from its drawing. Ends are meant to be cut to fit"},
+    {"number": "15-506", "name": "#6 turnout right", "kind": "turnout", "side": "right", "mirror": "15-505", "length": 150.98, "angle": 9.527, "branch": [150.88, 18.03], "drawRadius": 426.87, "checkRadius": 629.9, "status": "derived", "note": "Length, angle and radius of 24.8\" from the maker's template; the end of the branch was read from its drawing. Ends are meant to be cut to fit"},
+    {"number": "10-124", "name": "Flex-Trak", "kind": "flex", "stockLength": 914.4, "defaultLength": 162},
+    {"number": "12-124", "name": "Flex-Trak, weathered", "kind": "flex", "stockLength": 914.4, "defaultLength": 162},
+    {"number": "10-125", "name": "Flex-Trak, concrete ties", "kind": "flex", "stockLength": 914.4, "defaultLength": 162, "status": "derived", "note": "Length assumed: as the other kinds"},
+    {"number": "12-125", "name": "Flex-Trak, concrete ties, weathered", "kind": "flex", "stockLength": 914.4, "defaultLength": 162, "status": "derived", "note": "Length assumed: as the other kinds"},
+    {"number": "11-112", "name": "Bridge Flex-Trak", "kind": "flex", "stockLength": 914.4, "defaultLength": 162}
+  ]
+}

@@ -56,7 +56,7 @@ function table(list, byLayer, unit = 'mm') {
   const HEAD = ['System', 'Part number', 'Name', 'Buy', 'Placed', `Length each (${sign})`, `Total length (${sign})`, 'Note'];
   const head = byLayer ? ['Layer', ...HEAD] : HEAD;
   return [head, ...list.rows.map((r) => {
-    const c = [r.system, r.number, r.name, r.count, r.placed, L(r.each), L(r.total), packNote(r.part)];
+    const c = [r.system, r.number === r.name ? '' : r.number, r.name, r.count, r.placed, L(r.each), L(r.total), packNote(r.part)];
     return byLayer ? [r.layer, ...c] : c;
   })];
 }

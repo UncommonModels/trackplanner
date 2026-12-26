@@ -6,7 +6,7 @@ description: How to plan a model railroad layout in the browser.
 ---
 # Planning your first layout
 
-{{ site.title }} works in the browser with real track pieces from Kato, Piko, Märklin, Peco, Atlas and Lionel. Nothing is installed and nothing is sent anywhere: your plan stays on your computer.
+{{ site.title }} works in the browser with real track pieces from Kato, Piko, Märklin, Peco, Atlas, Micro-Trains, Micro Engineering and Lionel. Nothing is installed and nothing is sent anywhere: your plan stays on your computer.
 
 <img class="doc-shot" src="{{ '/assets/planner.png' | relative_url }}" width="1366" height="768" alt="The planner with an oval of Kato N track, the palette on the left and the inspector on the right">
 
@@ -18,6 +18,8 @@ description: How to plan a model railroad layout in the browser.
 4. Four more curves and one more straight close the oval. The orange arrows, which mark open ends, are gone.
 
 After any click, <kbd>Space</kbd> attaches the same piece again. <kbd>T</kbd> attaches it by its next end, which turns a curve the other way or a turnout around. <kbd>M</kbd> moves it to the other exit of a turnout.
+
+To use other track, click **+** beside the library tabs, or **Browse libraries** on the **Libraries** tab. All libraries are listed by scale. Search by maker, scale or code and tick the ones you want in the palette.
 
 You can also drag a piece from the palette. Near an open end it jumps into place. Hold <kbd>Ctrl</kbd> if it should not join.
 
@@ -39,6 +41,21 @@ The question mark at the top right lists all keys. On a Mac, use <kbd>⌘</kbd> 
 ## Millimetres or inches
 
 The buttons **mm**, **cm**, **in** and **ft in** in the status bar switch every length at once, and <kbd>U</kbd> goes to the next one. The track stays exactly the same. Any length field takes any unit, whatever is switched on: `12"`, `4 7/8"`, `3' 6"`, `30cm` or `1.2m`. Under Settings you can choose between decimal inches and fractions.
+
+## Turnouts from numbers
+
+Before you choose a brand, or when you lay track by hand, plan with generic turnouts. The library **Generic, NMRA RP-12** on the **Libraries** tab has left and right turnouts from #4 to #12 for the scale of your plan. They are planning aids, not products.
+
+**Custom turnout** on the **Insert** tab makes other shapes: wyes, curved and three-way turnouts, crossings, slips and crossovers.
+
+- **By frog number** needs only the number or the angle. Everything else has a default that you can change under **More sizes**. The list beside the picture says which values are NMRA's, which are defaults of this planner and which you typed.
+- **By measured ends** is for a piece on your table. Lay it on graph paper with its single end square to a line. For each other end enter how far along and how far sideways it lies, and its angle. The planner tells you which frog number that looks like.
+
+Saved shapes are listed in **My parts** and stay in this browser. A plan carries the ones it uses, so it opens anywhere. **Export my parts** and **Import parts** move them to another computer. Print a part full size and lay the real one on it before you rely on it. To change one that is already in the plan, select it and choose **Change turnout**.
+
+**Insert turnout** puts a turnout into track that is already there. Choose the frog number, then point at a straight, a curve or flex track. The side of the pointer decides the side of the branch, <kbd>R</kbd> turns the turnout round, and the click marks the frog. In a curve it becomes a curved turnout.
+
+Some makers do not publish the size of every piece. When you search for one that is left out, such as an Atlas crossing, the palette offers a generic stand-in with the maker's angle. Its length is our default, so leave room for the real piece.
 
 ## Closing a gap
 
@@ -93,6 +110,10 @@ The checks are a planning aid. The published standard decides.
 ## About the dimensions
 
 The track data comes from the makers' catalogues where they publish it. The sign ≈ in the palette marks values that were derived or that the maker has not confirmed. Try critical spots with real pieces before you buy or cut.
+
+Atlas and Micro Engineering do not say where the branch of a turnout ends. Those ends are derived, and the curve is only drawn to meet them, so the planner gives no radius warning for such Atlas turnouts.
+
+Rails come in different heights, called codes. Track of different makers joins when **Allow mixed track** on the **Settings** tab is on. Where the codes differ, the list of warnings reminds you of the transition joiner.
 
 ## Licence
 
