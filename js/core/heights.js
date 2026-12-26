@@ -109,12 +109,13 @@ const same = (doc, h, id, end) => {
 /** Fix a height. Locked points are left alone unless `force`. */
 export function setHeight(doc, id, end, z, { force = true, locked } = {}) {
   const old = doc.heights.find((h) => same(doc, h, id, end));
-  if (old?.locked && !force) return doc;
+  // The height of a module end belongs to the module.
+  if (old?.lane || (old?.locked && !force)) return doc;
   const next = { end: old ? old.end : [id, end], z, locked: locked ?? old?.locked ?? false };
   return { ...doc, heights: old ? doc.heights.map((h) => (h === old ? next : h)) : [...doc.heights, next] };
 }
 export const clearHeight = (doc, id, end, { force = true } = {}) => ({
-  ...doc, heights: doc.heights.filter((h) => !same(doc, h, id, end) || (h.locked && !force)),
+  ...doc, heights: doc.heights.filter((h) => !same(doc, h, id, end) || h.lane || (h.locked && !force)),
 });
 export function setPiecesHeight(doc, ids, z) {
   let d = doc;

@@ -27,9 +27,10 @@ export function button({ label, icon: name, tip, onclick, cls = '', iconOnly, di
 // ---- messages -------------------------------------------------------------
 
 let toastTimer;
-export function toast(text, kind = 'info', ms = 5000) {
+/** action: {label, run} adds a button to the message. */
+export function toast(text, kind = 'info', ms = 5000, action = null) {
   const box = $('#toast');
-  box.textContent = text;
+  box.replaceChildren(text, ...(action ? [h('button', { type: 'button', onclick: () => { box.className = ''; action.run(); } }, action.label)] : []));
   box.className = `show ${kind}`;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { box.className = ''; }, ms);

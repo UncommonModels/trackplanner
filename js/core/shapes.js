@@ -1,4 +1,5 @@
 // Lines, surfaces and table tops: outlines, templates and measurements.
+import { terrainBox } from './terrain.js';
 import { polygonArea, emptyBox, growBox, nearestOnSegment, compose } from './geom.js';
 
 /**
@@ -47,6 +48,7 @@ export function boxOf(coll, o) {
     return cornersBox(b, o, w, h);
   }
   if (coll === 'images') return cornersBox(b, o, o.width, o.height);
+  if (coll === 'terrain') return terrainBox(o);
   if (coll === 'dimensions') { growBox(b, ...o.a); return growBox(b, ...o.b); }
   for (const p of outlinePoints(o)) growBox(b, p[0], p[1]);
   return b;

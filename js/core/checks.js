@@ -1,4 +1,5 @@
 // Things worth telling the user about: crossings, clearances, radii, grades and misfits.
+import { terrainWarnings } from './terrain.js';
 import { formatLength, formatFine } from './units.js';
 import { boxesMeet, segmentCross, pointInPolygon, wrap180, dist } from './geom.js';
 import { flattenChain, nearestOnChain, poseOnChain } from './path.js';
@@ -85,6 +86,9 @@ export const isOverLong = (settings, piece, part, len) => part.kind === 'flex' &
 
 const SPACING = { 9: 25, 16.5: 46 };
 
+// Track may reach the very edge of a table, and stands a little over the end of a module.
+const EDGE = 2;
+
 /** Every warning: {type, level: 'error' | 'warning' | 'advice', text, pieces, x, y}. */
 export function warningsOf(doc, unit = 'mm') {
   const len = (v, d = 1) => formatLength(v, unit, d);
@@ -101,13 +105,14 @@ export function warningsOf(doc, unit = 'mm') {
     if (steep > S.maxGrade + 1e-6) add('grade', 'warning', `${name(p)}: grade ${steep.toFixed(2)} % is above the maximum`, [p], mid.x, mid.y);
     else if (steep > S.cautionGrade + 1e-6) add('grade', 'advice', `${name(p)}: grade ${steep.toFixed(2)} % is steep`, [p], mid.x, mid.y);
     if (doc.tableTops.length && shown(p)) {
-      const off = g.routes.some((r) => [0, r.len / 2, r.len].some((s) => {
+      const off = g.routes.some((r) => [EDGE, r.len / 2, r.len - EDGE].map((s) => Math.min(Math.max(s, 0), r.len)).some((s) => {
         const q = poseOnChain(r.segs, s);
         return !doc.tableTops.some((t) => pointInPolygon(t.points, q.x, q.y));
       }));
       if (off) add('table', 'warning', `${name(p)} runs off the table top`, [p], mid.x, mid.y);
     }
   }
+  out.push(...terrainWarnings(doc, { len, name }));
   const byId = new Map(doc.pieces.map((p) => [p.id, p]));
   for (const j of doc.joints) {
     const r = residual(doc, j);

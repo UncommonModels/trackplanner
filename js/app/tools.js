@@ -9,6 +9,8 @@ import { chainLength, chainMinRadius, nearestOnChain } from '../core/path.js';
 import { COLORS, caption } from './draw.js';
 import { showMenu } from './dom.js';
 import { setHeight, heightsOf } from '../core/heights.js';
+import { mate } from '../modules/mate.js';
+import { isLane } from '../modules/convert.js';
 
 const DRAG = { mouse: 4, pen: 4, touch: 8 };
 const LONG_PRESS = 500;
@@ -183,7 +185,10 @@ export class Input {
     const again = now - c.t < 450 && Math.hypot(press.x - c.x, press.y - c.y) < 6;
     this.clicks = { t: now, x: press.x, y: press.y, n: again ? c.n + 1 : 1 };
     const n = this.clicks.n, item = { kind: hit.kind, id: hit.id, end: hit.end }, all = (ids) => ids.map((id) => ({ kind: 'piece', id }));
-    if (hit.kind === 'piece') {
+    if (hit.kind === 'piece' && app.doc.setup) {
+      if (n === 2) return this.actions.openModule(hit.id);
+      if (n >= 3) return undefined;
+    } else if (hit.kind === 'piece') {
       if (n === 2) return app.select(all(D.logicalRun(app.doc, hit.id)), { add: ctrl });
       if (n >= 3) return app.select(all([...D.connected(app.doc, [hit.id])]), { add: ctrl });
       if (e.shiftKey && app.pieceIds.length) {
@@ -229,7 +234,7 @@ export class Input {
   /** Open ends of a group and the open ends it may join. */
   ends(doc, ids) {
     const moving = [], fixed = [];
-    for (const e of D.openEnds(doc)) {
+    for (const e of D.joinableEnds(doc)) {
       const p = D.pieceOf(doc, e.id);
       if (ids.has(e.id)) moving.push({ ...e, part: D.partOf(doc, p) }); else if (D.isVisible(doc, p)) fixed.push(e);
     }
@@ -248,11 +253,28 @@ export class Input {
         state.snap = s;
         return G.makeMove(rot + G.wrap180(s.f.h + 180 - s.m.h), [m0.x, m0.y], [s.f.x, s.f.y]);
       }
-    } else state.held = null;
+      state.refused = app.doc.setup ? this.refusal(state.doc, now, state.ends.fixed) : null;
+    } else state.held = state.refused = null;
     return base;
   }
+  /** In a set-up: the nearest module end that would be joined if the two fitted together. */
+  refusal(doc, now, fixed) {
+    let best = null;
+    for (const m of now) for (const f of fixed) {
+      if (m.end.includes(':') || f.end.includes(':')) continue;
+      const d = G.dist(m.x, m.y, f.x, f.y), reach = captureDistance(m.part.gauge, this.view.scale);
+      if (d > reach || (best && d >= best.d) || Math.abs(G.wrap180(m.h + 180 - f.h)) > 60) continue;
+      const r = mate(m.part, m.end, D.partOf(doc, D.pieceOf(doc, f.id)), f.end);
+      if (!r.ok) best = { d, x: f.x, y: f.y, reason: r.reason };
+    }
+    return best;
+  }
   showSnap(state) {
-    const s = state.snap;
+    const s = state.snap, no = state.refused;
+    if (!s && no) {
+      this.view.overlay = (ctx, px) => { ctx.strokeStyle = COLORS.warn; ctx.lineWidth = 3 * px; ctx.beginPath(); ctx.arc(no.x, no.y, 11 * px, 0, 7); ctx.moveTo(no.x - 7 * px, no.y - 7 * px); ctx.lineTo(no.x + 7 * px, no.y + 7 * px); ctx.moveTo(no.x + 7 * px, no.y - 7 * px); ctx.lineTo(no.x - 7 * px, no.y + 7 * px); ctx.stroke(); };
+      return;
+    }
     this.view.overlay = s ? (ctx, px) => {
       ctx.strokeStyle = COLORS.target; ctx.lineWidth = 3 * px;
       ctx.beginPath(); ctx.arc(s.f.x, s.f.y, 11 * px, 0, 7); ctx.stroke();
@@ -271,14 +293,15 @@ export class Input {
     return {
       start: () => {
         if (app.readOnly) { app.hint('This plan is open for viewing only'); return false; }
+        if (hit.kind === 'piece' && isLane(hit.id)) { app.hint('The ends of the module stay in place. "Edit end" on the Modules tab changes them'); return false; }
         const chosen = app.isSelected(hit);
         alone = e.altKey;
         if (!chosen) app.select({ kind: hit.kind, id: hit.id });
         const pieces = app.pieceIds, ids = alone ? new Set(pieces) : D.connected(app.doc, pieces);
         state.objects = new Set(app.objectIds.filter((id) => !D.findObject(app.doc, id).obj.locked));
         if (!(e.ctrlKey || e.metaKey)) this.actions.addTableContents(state.objects, ids);
-        const why = D.blockedBy(app.doc, ids);
-        if (why) { app.hint(`This track cannot be moved: ${why}`); return false; }
+        const why = D.blockedBy(app.doc, ids) || this.actions.boardBlocks(state.objects);
+        if (why) { app.hint(`This cannot be moved: ${why}`); return false; }
         state.ids = ids;
         state.doc = alone ? D.detach(app.doc, ids) : app.doc;
         state.ends = this.ends(state.doc, ids);
@@ -292,7 +315,7 @@ export class Input {
         move = this.snapped(state, 0, from, to, q.e);
         view.moving = { ids: state.ids, objects: state.objects, move, list: view.moving?.list };
         this.showSnap(state);
-        app.hint(state.snap ? 'Release to join' : `Moved ${this.len(Math.hypot(to[0] - from[0], to[1] - from[1]))}. Ctrl: do not join`);
+        app.hint(state.snap ? 'Release to join' : state.refused ? `${state.refused.reason}.` : `Moved ${this.len(Math.hypot(to[0] - from[0], to[1] - from[1]))}. Ctrl: do not join`);
       },
       up: (q) => {
         const d = move && this.place(state, move, q.e);
@@ -314,13 +337,14 @@ export class Input {
   /** Follow the pointer from a palette entry; a press without movement is a click. */
   paletteDrag(part, e, onclick) {
     const { app, view } = this, state = {};
-    let ghost, mid, move = null;
+    let ghost, mid, was, move = null;
     const [x, y] = this.local(e);
     this.begin({ x, y, button: e.button, type: e.pointerType, touch: e.pointerType === 'touch', e }, {
       palette: true, click: onclick,
       start: () => {
         if (app.readOnly || app.mode !== 'edit') { app.hint('Track cannot be added now'); return false; }
-        ghost = D.addPiece(app.doc, part, { x: 0, y: 0, h: 270 });
+        was = app.doc;
+        ghost = D.addPiece(this.actions.baseFor(part), part, { x: 0, y: 0, h: part.kind === 'module' ? 0 : 270 });
         const b = D.geomOf(ghost.doc, ghost.piece).box;
         mid = [(b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2];
         state.doc = ghost.doc;
@@ -339,13 +363,13 @@ export class Input {
           view.moving = { ids: state.ids, move };
           this.showSnap(state);
         }
-        app.hint(!move ? 'Release outside the plan to cancel' : state.snap ? 'Release to join' : 'Release to place. Ctrl: do not join');
+        app.hint(!move ? 'Release outside the plan to cancel' : state.snap ? 'Release to join' : state.refused ? `${state.refused.reason}.` : 'Release to place. Ctrl: do not join');
       },
       up: (q) => {
         const d = move && this.place(state, move, q.e);
         this.endGroup();
         document.body.classList.remove('dragging-part');
-        if (d) this.actions.added(`Add ${part.number}`, d, ghost.piece.id, state.snap?.m.end, state.snap?.f);
+        if (d) { this.actions.added(`Add ${part.number}`, d, ghost.piece.id, state.snap?.m.end, state.snap?.f); if (!was.pieces.length) this.actions.adopted(was); }
         this.canvas.focus({ preventScroll: true });
         app.hint('');
       },
@@ -370,8 +394,8 @@ export class Input {
     return {
       start: () => {
         state.ids = D.connected(app.doc, app.pieceIds);
-        const why = D.blockedBy(app.doc, state.ids);
-        if (why) { app.hint(`This track cannot be turned: ${why}`); return false; }
+        const why = D.blockedBy(app.doc, state.ids) || this.actions.boardBlocks(app.objectIds);
+        if (why) { app.hint(`This cannot be turned: ${why}`); return false; }
         state.objects = new Set(app.objectIds);
         state.doc = app.doc;
         state.ends = this.ends(app.doc, state.ids);
@@ -461,7 +485,8 @@ export class Input {
           const n = o.points.length, prev = o.points[(h.i + n - 1) % n];
           p = this.guide(p, q.e, [prev[0], prev[1]], h.id);
           next = D.updateObject(app.doc, h.id, { points: o.points.map((c, i) => (i === h.i ? [...p, ...c.slice(2)] : c)) });
-        } else if (h.type === 'size') {
+        } else if (h.type === 'mark') next = D.updateObject(app.doc, h.id, { marks: o.marks.map((c, i) => (i === h.i ? [...p, c[2]] : c)) });
+        else if (h.type === 'size') {
           const [fw, l] = G.toLocal({ x: o.at[0], y: o.at[1], h: o.angle || 0 }, ...p), k = Math.max(0.02, Math.max(-l / o.width, -fw / o.height));
           next = D.updateObject(app.doc, h.id, { width: o.width * k, height: o.height * k });
         } else next = D.updateObject(app.doc, h.id, { [h.type === 'dimA' ? 'a' : 'b']: this.stick(p, q.e) });
@@ -506,6 +531,6 @@ export class Input {
 export function trackAt(view, px, py) {
   const h = view.hit(px, py, { tracksOnly: true });
   if (!h) return null;
-  const g = D.geomOf(view.app.doc, D.pieceOf(view.app.doc, h.id)), r = g.routes.find((q) => q.id === h.route);
+  const doc = view.app.flat, g = D.geomOf(doc, D.pieceOf(doc, h.id)), r = g.routes.find((q) => q.id === h.route);
   return { ...h, ...nearestOnChain(r.segs, ...view.toPlan(px, py)) };
 }

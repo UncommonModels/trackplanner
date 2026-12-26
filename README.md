@@ -1,6 +1,6 @@
 # Track Planner
 
-A model railroad track planner that runs in the browser: real track pieces, snapping, flex track, heights, 3D view, trains, true-size printing and OMRIF export. It is a static Jekyll site with plain CSS and native ES modules. There is no build step, no third-party code and no server part.
+A model railroad track planner that runs in the browser: real track pieces, snapping, flex track, heights, hills and water, module standards (Free-Trak, T-TRAK, Free-mo, Free-moN), 3D view, trains, true-size printing and OMRIF export. It is a static Jekyll site with plain CSS and native ES modules. There is no build step, no third-party code and no server part.
 
 The name is a working title. Change `title` in `_config.yml` and it changes everywhere.
 
@@ -34,15 +34,19 @@ A second word runs only the tests with that text in the name. `SHOTS=/some/dir` 
 | Folder | Content |
 |---|---|
 | `js/core/` | Geometry and the plan document. Pure functions without DOM access |
+| `js/modules/` | Module standards: making modules, checking rules, joining modules into set-ups, templates |
 | `js/export/` | OMRIF with its checks, SVG, DXF and print pages |
 | `js/app/` | Canvas view, pointer tools, commands, ribbon, panels, dialogs, storage |
 | `js/view3d/` | Mesh builder and a small WebGL 2 renderer, loaded when first used |
 | `libraries/` | Track libraries, one JSON file each |
+| `modules/` | The four module standards as data: sizes, rules with their clause, ready-made modules |
 | `examples/` | Example layouts, written by `node tests/make-examples.mjs` |
 | `guide/`, `_layouts/`, `_includes/`, `css/`, `assets/` | The site around it |
 | `docs/` | Specification, track data with sources, and `decisions.md`. Not published |
 
 A plan document is never changed in place: every operation returns a new one that shares what stayed the same. Undo is a list of documents, and derived data is cached per object. Coordinates are millimetres with y pointing down; headings are degrees, 0 is up, counterclockwise.
+
+Terrain lives in `js/core/terrain.js`: hills, lakes and rivers are outlines and lines with heights, and every height, contour and warning is calculated from them. `js/view3d/land.js` turns them into a surface.
 
 `js/app/commands.js` holds every command once. Ribbon, menus and keys refer to it.
 

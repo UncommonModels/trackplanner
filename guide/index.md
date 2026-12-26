@@ -52,6 +52,31 @@ Select a joint and choose **Set height**. Heights you set are fixed. The planner
 
 Where one track crosses another with too little room, a red circle shows the clearance. The number of warnings is in the status bar; click it for the list.
 
+## Hills and water
+
+All of it is on the **Insert** tab.
+
+1. Click **Ground** to cover the table top with grass, earth or sand.
+2. Click **Round hill** or **Oval hill**, then click on the plan for the usual size or drag for your own. **Draw hill** lets you click the outline point by point.
+3. In the inspector, set the height, the flat top and the slope. A height below 0 makes a valley. **Add height point** gives the hill a second summit or a saddle: drag the yellow handle and type its height.
+4. **Pond** and **Lake** have one water level. For a **River**, click along its course *downstream*. Each point has its own width and level, and the planner warns you if the water would run uphill.
+
+Where hills overlap, the highest counts. Brown lines join places of equal height; you can switch them off on the **Show** tab.
+
+Hills never move your track. In 3D the ground is cut away or filled up along it. If track runs under a hill or across water, the list of warnings offers **Make tunnel** or **Make bridge**. The slope of cuttings and banks is under Settings, and the thickness of a table top in its inspector: a river bed deeper than the table gives a warning.
+
+The example **Kato N valley line** has all of this in it.
+
+## Modules
+
+A module is a small piece of layout with standard ends, so that it fits modules built by other people. On the **Modules** tab, **New module** offers four standards: Free-Trak, T-TRAK, Free-mo and Free-moN. Choose a type and a size, and you get the board, the end plates and the main track. Add the rest as in any plan.
+
+- **Rules** shows which rules of the standard are met, with the clause. A few can only be checked by hand: tick them off. If you depart from a rule on purpose, accept it with a reason.
+- **Templates** prints the end plates at true size, or saves them as SVG or DXF.
+- **New set-up** joins modules for a meeting. Hold <kbd>Shift</kbd> and click modules in the palette to attach them one after another. The results tell you whether the ring closes, how much room it takes and which pieces to bring.
+
+The checks are a planning aid. The published standard decides.
+
 ## Checking the plan
 
 - **Parts list** counts what to buy, also for pieces that Kato sells only in assortments. Copy it, save it as CSV or print it.
@@ -63,8 +88,12 @@ Where one track crosses another with too little room, a red circle shows the cle
 
 **Save** gives you a file that you can open again. The planner also keeps up to ten earlier versions of each plan in this browser, under **Recent**. They disappear if you clear the browser's data, so save the plans that matter.
 
-**OMRIF** exports the track for train control and simulation programs. The format carries geometry, heights and sections, but no part numbers, table tops or scenery; the export dialog lists what is left out. SVG, PNG and DXF are there for drawings.
+**OMRIF** exports the track for train control and simulation programs. The format carries geometry, heights and sections, but no part numbers, table tops, hills, water or scenery; the export dialog lists what is left out. SVG, PNG and DXF are there for drawings.
 
 ## About the dimensions
 
 The track data comes from the makers' catalogues where they publish it. The sign ≈ in the palette marks values that were derived or that the maker has not confirmed. Try critical spots with real pieces before you buy or cut.
+
+## Licence
+
+{{ site.title }} is free software under the MIT licence.

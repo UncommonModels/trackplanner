@@ -77,7 +77,8 @@ test('the checker notices damage', () => {
   assert.ok(break_((l) => { l.connections[0][1] = 99999; }).includes('O2'));
   assert.ok(break_((l) => { l.parts.flatMap((p) => p.routes).flatMap((r) => r.route).find((e) => e.type === 'arc').radius += 1; }).includes('O7'));
   assert.ok(break_((l) => { l.parts[0].routes[0].length += 1; }).includes('O9'));
-  assert.ok(break_((l) => { l.endpoints[0].direction = (l.endpoints[0].direction + 90) % 360; }).some((c) => c === 'O4' || c === 'O8'));
+  // An end that a route starts at: the idle ends of a turntable have nothing to compare with.
+  assert.ok(break_((l) => { const from = l.parts.find((p) => p.attributes.type !== 'turntable')['endpoint-ids'][0], e = l.endpoints.find((q) => q.id === from); e.direction = (e.direction + 90) % 360; }).some((c) => c === 'O4' || c === 'O8'));
 });
 
 test('O2 to O9: references and geometry', () => {

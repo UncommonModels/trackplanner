@@ -4,6 +4,8 @@ import { offsetSeg, poseOnChain } from '../core/path.js';
 import { compose, dist, headingOf } from '../core/geom.js';
 import { formatLength } from '../core/units.js';
 import { outlinePoints } from '../core/shapes.js';
+import { DEEP, LINE, flowOf, labelsOf, lit, lookOf, terrainArt } from '../core/terrain-look.js';
+import { portalsOf, portalLine } from '../core/terrain.js';
 
 export const n4 = (v) => { const r = Math.round(v * 1e4) / 1e4; return r === 0 ? '0' : String(r); };
 export const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -68,12 +70,33 @@ export function dimensionTurn(a, b) {
   return t;
 }
 
+let clips = 0;
+const rgba = (c, what) => { const [, r, g, b, a] = c.match(/(\d+),(\d+),(\d+),([\d.]+)/); return `${what}="rgb(${r},${g},${b})" ${what}-opacity="${a}"`; };
+/** Hills with contours, and water, cut off at the edge of their table. */
+export function terrainSvg(doc, { unit = 1, displayUnit = 'mm' } = {}) {
+  return terrainArt(doc, displayUnit).map((a) => {
+    const id = `tp-land-${++clips}`, out = [], w = (v) => n4(v * unit);
+    for (const g of a.grounds) out.push(`<path d="${poly(g.outline, true)}" fill="${lookOf(g.o)[0]}" stroke="#8d9a6b" stroke-opacity="0.6" stroke-width="${w(0.25)}"/>`);
+    const levels = new Map(), top = a.grounds.at(-1)?.o;
+    for (const l of a.lines) (levels.get(l.level) || levels.set(l.level, []).get(l.level)).push(l);
+    for (const [v, ls] of levels) out.push(`<path d="${ls.map((l) => poly(l.points, true)).join('')}" fill-rule="evenodd" ${rgba(v < 0 ? DEEP : lookOf(top)[1], 'fill')} stroke="none"/>`);
+    for (const l of a.lines) { const [on, off] = lit(l), main = Math.round(l.level / a.step) % 5 === 0; for (const [part, c, k] of [[on, LINE.light, 0.9], [off, l.level < 0 ? LINE.low : LINE.shade, 0.75]]) if (part.length) out.push(`<path class="contour" d="${part.map((p) => poly(p)).join('')}" stroke="${c}" stroke-opacity="${k}" stroke-width="${w(main ? 0.4 : 0.22)}"/>`); }
+    if (a.lines.length) for (const t of labelsOf(a, displayUnit)) if (t.len > 30 * unit) out.push(`<text transform="translate(${n4(t.x)} ${n4(t.y)}) rotate(${n4(t.turn)})" font-family="sans-serif" font-size="${w(2)}" text-anchor="middle" dy="0.35em" fill="${LINE.shade}" stroke="#ffffff" stroke-opacity="0.7" stroke-width="${w(0.5)}" paint-order="stroke">${esc(t.text)}</text>`);
+    if (a.waters.length) {
+      const d = a.waters.map((q) => poly(q.outline, true)).join('');
+      out.push(`<g class="water"><path d="${d}" fill="none" stroke="${LINE.shore}" stroke-width="${w(0.7)}"/><path d="${d}" fill="${LINE.water}" fill-rule="nonzero"/>${a.waters.filter((q) => q.line).map((q) => flowOf(q.line).map(([x, y, t, b]) => { const s = Math.min(9, b * 0.28), c = Math.cos(t), n = Math.sin(t), p = (u, v) => [x + u * c - v * n, y + u * n + v * c]; return `<path d="${poly([p(-s * 0.5, -s * 0.6), p(s * 0.5, 0), p(-s * 0.5, s * 0.6)])}" stroke="${LINE.flow}" stroke-width="${w(0.35)}"/>`; }).join('')).join('')}</g>`);
+    }
+    return `<clipPath id="${id}"><path d="${a.clip.map((p) => poly(p, true)).join('')}"/></clipPath><g class="terrain" clip-path="url(#${id})" fill="none">${out.join('')}</g>`;
+  }).join('');
+}
+
 /** Everything drawn inside a plan, one group per layer, in drawing order. */
 export function planSvg(doc, opts = {}) {
   const { unit = 1, joints = true, labels = false, filter = () => true } = opts, L = links(doc), text = { unit, displayUnit: opts.displayUnit || doc.settings.displayUnit, decimals: doc.settings.decimals };
+  const land = opts.terrain === false ? '' : terrainSvg(opts.filter ? { ...doc, terrain: (doc.terrain || []).filter(filter) } : doc, text), tables = land ? doc.tableTops.filter((t) => isVisible(doc, t) && filter(t)).map((t) => objectSvg('tableTops', t, text)).join('') : '';
   const groups = doc.layers.filter((l) => l.visible).map((l) => {
     const on = (o) => o.layer === l.id && filter(o), out = [];
-    for (const c of ['images', 'tableTops', 'shapes']) for (const o of doc[c].filter(on)) out.push(objectSvg(c, o, text));
+    for (const c of land ? ['images', 'shapes'] : ['images', 'tableTops', 'shapes']) for (const o of doc[c].filter(on)) out.push(objectSvg(c, o, text));
     for (const p of doc.pieces.filter(on)) {
       out.push(pieceSvg(doc, p, { ...opts, colour: opts.colour || l.color }));
       const g = geomOf(doc, p), part = partOf(doc, p);
@@ -86,7 +109,8 @@ export function planSvg(doc, opts = {}) {
     for (const c of ['texts', 'dimensions']) for (const o of doc[c].filter(on)) out.push(objectSvg(c, o, text));
     return `<g id="layer-${esc(l.id)}" fill="none" stroke-linecap="butt"><title>${esc(l.name)}</title>${out.join('\n')}</g>`;
   });
-  return { body: groups.join('\n'), open: openEnds(doc).length, joints: L.size / 2 };
+  const mouths = land && doc.pieces.length ? portalsOf(doc).map((p) => `<path class="portal" d="${portalLine(p).map(([a, b], i, all) => (i ? '' : poly([all[1][1], all[1][0], a, b]))).join('')}" fill="none" stroke="#3a3f44" stroke-width="${n4(0.7 * unit)}"/>`).join('') : '';
+  return { body: tables + land + groups.join('\n') + mouths, open: openEnds(doc).length, joints: L.size / 2 };
 }
 
 /** Stand-alone SVG file. scale: drawn size / plan size. */

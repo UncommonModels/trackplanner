@@ -11,10 +11,12 @@ import { Ribbon } from './ribbon.js';
 import { Palette } from './palette.js';
 import { Inspector, Layers, Overview, Status } from './panels.js';
 import { TrainMode } from './trainmode.js';
+import { Modules } from './modules-ui.js';
+import { RulesPanel, ResultsPanel } from './module-panels.js';
 import { $, h, toast, button } from './dom.js';
 import { icon } from './icons.js';
 
-const root = $('#app'), config = { name: root.dataset.name, guide: root.dataset.guide, libraries: new URL(root.dataset.libraries, location.href), examples: new URL(root.dataset.examples, location.href) };
+const root = $('#app'), config = { name: root.dataset.name, guide: root.dataset.guide, libraries: new URL(root.dataset.libraries, location.href), modules: new URL(root.dataset.modules, location.href), examples: new URL(root.dataset.examples, location.href) };
 const app = new App(config), view = new View(app, $('#plan')), act = new Actions(app, view), input = new Input(app, view, act), ui = new UI(app, view, act), files = new Files(app, ui, view);
 const train = new TrainMode(app, view, (v) => act.len(v));
 let threeD = null;
@@ -39,12 +41,16 @@ ui.toggle3d = async () => {
     app.emit('mode');
   } catch (e) { app.mode = train.active ? 'train' : 'edit'; host.hidden = true; app.say(e.message, 'warn'); }
 };
-const commands = makeCommands({ app, view, act, ui, files });
+const modules = new Modules(app, view, act, ui, files);
+act.modules = ui.modules = modules;
+const commands = makeCommands({ app, view, act, ui, files, modules });
 act.commands = commands;
 root.planner.commands = commands;
 
 new Ribbon(app, commands);
-new Palette(app, input, act);
+new Palette(app, input, act, modules);
+new RulesPanel(app, view, modules);
+new ResultsPanel(app, view, modules);
 new Inspector(app, act, commands);
 new Layers(app);
 new Overview(app, view);
@@ -76,7 +82,7 @@ function header() {
 app.on('doc load mode', header);
 app.on('mode', () => { plan.setAttribute('aria-pressed', String(app.mode !== '3d')); space.setAttribute('aria-pressed', String(app.mode === '3d')); document.body.dataset.mode = app.mode; });
 $('#plan-name').addEventListener('click', () => { if (commands.notes.can() === true) ui.notes(); });
-app.on('say', ({ text, kind }) => toast(text, kind, kind === 'warn' ? 8000 : 5000));
+app.on('say', ({ text, kind, action }) => toast(text, kind, action ? 15000 : kind === 'warn' ? 8000 : 5000, action));
 let warnTimer;
 app.on('doc load unit', () => { clearTimeout(warnTimer); warnTimer = setTimeout(() => ui.showWarnings(), 200); });
 
@@ -107,7 +113,7 @@ for (const [id, cls] of [['#fold-left', 'no-left'], ['#fold-right', 'no-right']]
 // ---- keyboard ----
 const typing = (e) => e.target instanceof HTMLElement && (e.target.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !['checkbox', 'range', 'radio', 'color'].includes(e.target.type)));
 const go = (id, arg) => { const ok = commands[id].can(); if (ok === true) commands[id].run(arg); else app.hint(ok); };
-const LETTERS = { u: () => { const all = ['mm', 'cm', app.inches, 'ft']; app.setUnit(all[(all.indexOf(app.unit) + 1) % 4]); }, r: () => go('rotL'), R: () => go('rotR'), t: () => go('turnLast'), m: () => go('shiftLast'), f: () => go('fit'), F: () => go('fitSel'), h: () => app.setShow('heights', !app.show.heights), g: () => app.setShow('grid', !app.show.grid), l: () => { const all = ['name', 'number', 'grade', 'none']; app.setShow('labels', all[(all.indexOf(app.show.labels) + 1) % 4]); app.hint(`Labels: ${{ name: 'part names', number: 'part numbers', grade: 'grades', none: 'none' }[app.show.labels]}`); } };
+const LETTERS = { u: () => { const all = ['mm', 'cm', app.inches, 'ft']; app.setUnit(all[(all.indexOf(app.unit) + 1) % 4]); }, r: () => (act.canTurnModule ? act.nextWay() : go('rotL')), R: () => go('rotR'), t: () => go('turnLast'), m: () => go('shiftLast'), f: () => go('fit'), F: () => go('fitSel'), h: () => app.setShow('heights', !app.show.heights), g: () => app.setShow('grid', !app.show.grid), l: () => { const all = ['name', 'number', 'grade', 'none']; app.setShow('labels', all[(all.indexOf(app.show.labels) + 1) % 4]); app.hint(`Labels: ${{ name: 'part names', number: 'part numbers', grade: 'grades', none: 'none' }[app.show.labels]}`); } };
 let pasting;
 addEventListener('keydown', (e) => {
   if (document.querySelector('dialog[open]') || typing(e)) {
@@ -163,6 +169,7 @@ async function start() {
   const res = await fetch(new URL('index.json', config.libraries));
   if (!res.ok) throw new Error(`The list of track libraries could not be loaded (${res.status}).`);
   app.libraryIndex = await res.json();
+  await modules.loadStandards();
   let open = ['kato-n', 'piko-a'], active = 'kato-n';
   try { const s = JSON.parse(localStorage.getItem('track-planner-libs')); if (Array.isArray(s?.open)) ({ open, active } = s); } catch { /* first visit, or storage is blocked */ }
   const scale = app.libraryIndex.find((l) => l.id === active)?.scale;

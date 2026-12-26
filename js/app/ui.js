@@ -11,7 +11,10 @@ import { h, $, dialog, field, lengthBox, numberBox, selectBox, checkBox, confirm
 import { COLORS, decodeImages, pathsOf } from './draw.js';
 import { gradeText, count } from './panels.js';
 import { contentBox } from '../export/print.js';
+import { SIDE_SLOPE } from '../core/terrain.js';
 import { printDialog } from './printing.js';
+import { flatten } from '../modules/convert.js';
+import { results } from '../modules/setup.js';
 
 const GAUGE = (s) => `${s}  (1:${D.SCALES[s][0]}, gauge ${D.SCALES[s][1]} mm)`;
 const SHAPES = { arc: 'Arc and straights', scurve: 'S-curve', smooth: 'Smooth flex' };
@@ -93,12 +96,12 @@ export class UI {
     const body = h('div', { class: 'columns' },
       h('fieldset', null, h('legend', null, 'Plan'), field('Scale', scale, 'Changing it also resets the limits below'), field('Width', L('w', s.workArea[0], 'Width', 100)), field('Depth', L('t', s.workArea[1], 'Depth', 100)), field('Lengths in', unit), field('Decimals shown', N('dec', s.decimals, 'Decimals', { min: 0, max: 3, int: true })), yUp),
       h('fieldset', null, h('legend', null, 'Track limits'), field('Smallest radius, permitted', L('r0', s.minRadii[0], 'Smallest radius')), field('Better radius', L('r1', s.minRadii[1], 'Better radius')), field('Comfortable radius', L('r2', s.minRadii[2], 'Comfortable radius')), h('p', { class: 'hint' }, 'Other gauges in the plan use these values in proportion.'), field('Stock length of generic flex', L('stock', s.genericStock, 'Stock length', 50))),
-      h('fieldset', null, h('legend', null, 'Heights'), field('Grade shown in', gu), field('Steep above (%)', N('caut', s.cautionGrade, 'Steep above', { min: 0, max: 30 })), field('Maximum grade (%)', N('max', s.maxGrade, 'Maximum grade', { min: 0, max: 30 })), field('Smallest clearance', L('clear', s.minClearance, 'Smallest clearance'), 'Rail top to rail top, including the deck')),
+      h('fieldset', null, h('legend', null, 'Heights'), field('Grade shown in', gu), field('Steep above (%)', N('caut', s.cautionGrade, 'Steep above', { min: 0, max: 30 })), field('Maximum grade (%)', N('max', s.maxGrade, 'Maximum grade', { min: 0, max: 30 })), field('Side slope of cuttings and banks', N('side', s.sideSlope || SIDE_SLOPE, 'Side slope', { min: 0.2, max: 5 }), 'Width for each 1 of height'), field('Smallest clearance', L('clear', s.minClearance, 'Smallest clearance'), 'Rail top to rail top, including the deck')),
       h('fieldset', null, h('legend', null, 'Fit tolerance'), field('Gap', L('fd', s.fitTolerance.distance, 'Gap')), field('Angle (°)', N('fa', s.fitTolerance.angle, 'Angle', { min: 0, max: 15 })), h('p', { class: 'hint' }, 'Ends closer than this connect without being moved. Kato N plans need ' + this.len(1) + '.')));
     if (!await dialog({ title: 'Plan settings', cls: 'wide', body, buttons: [{ label: 'Cancel', value: false }, { label: 'OK', primary: true, run: () => Object.values(b).every((x) => x.current !== null) }] })) return;
     const v = (k) => b[k].current;
     if (unit.value !== app.unit) app.setUnit(unit.value);
-    const next = { ...s, scale: scale.value, decimals: v('dec'), workArea: [v('w'), v('t')], yUp: yUp.input.checked, minRadii: [v('r0'), v('r1'), v('r2')], genericStock: v('stock'), gradeUnit: gu.value, cautionGrade: v('caut'), maxGrade: v('max'), minClearance: v('clear'), fitTolerance: { ...s.fitTolerance, distance: v('fd'), angle: v('fa') } };
+    const next = { ...s, scale: scale.value, decimals: v('dec'), workArea: [v('w'), v('t')], yUp: yUp.input.checked, minRadii: [v('r0'), v('r1'), v('r2')], genericStock: v('stock'), gradeUnit: gu.value, cautionGrade: v('caut'), maxGrade: v('max'), minClearance: v('clear'), ...(v('side') !== SIDE_SLOPE || s.sideSlope ? { sideSlope: v('side') } : {}), fitTolerance: { ...s.fitTolerance, distance: v('fd'), angle: v('fa') } };
     if (JSON.stringify(next) !== JSON.stringify(s)) app.commit('Plan settings', { ...d, settings: next });
   }
 
@@ -109,15 +112,15 @@ export class UI {
     const what = selectBox([['all', 'Whole plan'], ['visible', 'Visible layers'], ...(app.pieceIds.length ? [['sel', 'Selection']] : [])], 'all', () => show()), by = checkBox('Group by layer', false, () => show());
     let d;
     const show = () => {
-      const pieces = what.value === 'sel' ? app.pieces : what.value === 'visible' ? this.doc.pieces.filter((p) => D.isVisible(this.doc, p)) : this.doc.pieces;
-      list = partsList(this.doc, { pieces, byLayer: by.input.checked });
+      const flat = app.flat, pieces = what.value === 'sel' ? app.flatPieces : what.value === 'visible' ? flat.pieces.filter((p) => D.isVisible(flat, p)) : flat.pieces;
+      list = partsList(flat, { pieces, byLayer: by.input.checked });
       let last = null;
       area.replaceChildren(h('table', { class: 'list' },
         h('thead', null, h('tr', null, ['Part number', 'Name', 'Buy', 'Placed', 'Each', 'Total', 'Note'].map((t, i) => h('th', { class: i > 1 && i < 6 ? 'num' : '', scope: 'col' }, t)))),
         h('tbody', null, list.rows.flatMap((r) => {
           const head = by.input.checked ? `${r.layer}: ${r.system}` : r.system, out = [];
           if (head !== last) { last = head; out.push(h('tr', { class: 'head' }, h('th', { colSpan: 7, scope: 'rowgroup' }, head))); }
-          out.push(h('tr', { class: 'click', title: 'Show these pieces on the plan', onclick: () => { d.finish(null); app.select(r.ids.map((id) => ({ kind: 'piece', id }))); const b = this.view.selectionBox(); if (boxOk(b)) this.view.fitBox(b, 80); } },
+          out.push(h('tr', { class: 'click', title: 'Show these pieces on the plan', onclick: () => { d.finish(null); app.select([...new Set(r.ids.map((id) => D.pieceOf(app.flat, id).of || id))].map((id) => ({ kind: 'piece', id }))); const b = this.view.selectionBox(); if (boxOk(b)) this.view.fitBox(b, 80); } },
             h('td', null, h('button', { type: 'button', class: 'link' }, r.number)), h('td', null, r.name), h('td', { class: 'num strong' }, r.count), h('td', { class: 'num' }, r.placed), h('td', { class: 'num' }, this.len(r.each)), h('td', { class: 'num' }, this.len(r.total)), h('td', null, packNote(r.part) || (r.part.kind === 'flex' ? `${r.stock} by length` : ''))));
           return out;
         }))));
@@ -150,7 +153,7 @@ export class UI {
     const list = [...seen].sort((a, b) => rank[a.level] - rank[b.level]);
     const kept = box.querySelector('.scroll')?.scrollTop || 0;
     box.replaceChildren(h('header', null, h('h2', null, `Warnings (${list.length})`), button({ label: 'Close', icon: 'close', iconOnly: true, cls: 'flat', onclick: () => this.warningList() })),
-      h('div', { class: 'scroll' }, list.length ? h('ul', null, list.slice(0, 500).map((w) => h('li', null, h('button', { type: 'button', class: w.level, onclick: () => { this.app.select(w.pieces.map((id) => ({ kind: 'piece', id }))); this.view.centreOn(w.x, w.y); } }, h('span', { class: 'lvl' }, { error: 'Problem', warning: 'Warning', advice: 'Advice' }[w.level]), w.text)))) : h('p', { class: 'empty' }, 'No problems found.')),
+      h('div', { class: 'scroll' }, list.length ? h('ul', null, list.slice(0, 500).map((w) => h('li', null, h('button', { type: 'button', class: w.level, onclick: () => { this.app.select([...w.pieces.map((id) => ({ kind: 'piece', id })), ...(this.app.doc.setup ? [] : w.objects || []).map((id) => ({ kind: 'object', id }))]); this.view.centreOn(w.x, w.y); } }, h('span', { class: 'lvl' }, { error: 'Problem', warning: 'Warning', advice: 'Advice' }[w.level]), w.text), w.fix && !this.app.doc.setup && !this.app.readOnly ? h('button', { type: 'button', class: 'link fix', onclick: () => { this.act.fixWarning(w); this.showWarnings(); } }, w.fix.label) : null))) : h('p', { class: 'empty' }, 'No problems found.')),
       h('footer', null, checkBox(more ? `Show advice (${more} more)` : 'Show advice', this.app.show.advice, (v) => { this.app.setShow('advice', v); this.showWarnings(); })));
     box.querySelector('.scroll').scrollTop = kept;
   }
@@ -271,14 +274,16 @@ export class UI {
   // ---- export ----
   async exportOmrif() {
     const { exportOmrif, lossesOf } = await import('../export/omrif.js'), nums = checkBox('Put part numbers into the part names', false), { app } = this;
-    const list = h('ul', null, lossesOf(this.doc).map((t) => h('li', null, t)));
-    const ok = await dialog({ title: 'Export OMRIF', body: [h('p', null, 'OMRIF is an open format that carries the geometry of your track to train control and simulation programs. It is still new, so check what your program can read.'), h('p', null, 'The format has no place for the following, so the exported file leaves it out:'), list, h('p', null, 'Keep your own plan file too: this export cannot be opened here again.'), nums], buttons: [{ label: 'Cancel', value: false }, { label: 'Export', primary: true }] });
+    const doc = this.app.flat, kind = app.planKind, names = checkBox('Put the module name before section names, as "Module: section"', false);
+    const extra = { module: ['the outline of the module, its ends and the rule checks'], setup: ['which track belongs to which module, the outlines, the module ends and the rule checks', ...(results(this.doc).bridgeRails ? ['rail cut-backs: rails run through every module joint'] : [])], plan: [] }[kind];
+    const list = h('ul', null, [...lossesOf(doc), ...extra].map((t) => h('li', null, t)));
+    const ok = await dialog({ title: 'Export OMRIF', body: [h('p', null, 'OMRIF is an open format that carries the geometry of your track to train control and simulation programs. It is still new, so check what your program can read.'), h('p', null, 'The format has no place for the following, so the exported file leaves it out:'), list, h('p', null, 'Keep your own plan file too: this export cannot be opened here again.'), nums, kind === 'setup' && doc.sections.length ? names : null], buttons: [{ label: 'Cancel', value: false }, { label: 'Export', primary: true }] });
     if (!ok) return;
-    const r = exportOmrif(this.doc, { partNumbers: nums.input.checked });
+    const r = exportOmrif(flatten(this.doc, { prefix: names.input.checked }), { partNumbers: nums.input.checked });
     if (r.errors.length) {
-      const own = r.errors.map((e) => ({ ...e, piece: this.doc.pieces.find((p) => p.id === e.guid) }));
-      await alertBox('Nothing was exported', [h('p', null, 'The check before the export found these problems:'), h('ul', null, own.slice(0, 12).map((e) => h('li', null, `${e.piece ? `${D.partOf(this.doc, e.piece).number}: ` : ''}${e.text}`)))]);
-      const ids = own.filter((e) => e.piece).map((e) => ({ kind: 'piece', id: e.piece.id }));
+      const own = r.errors.map((e) => ({ ...e, piece: doc.pieces.find((p) => p.id === e.guid) }));
+      await alertBox('Nothing was exported', [h('p', null, 'The check before the export found these problems:'), h('ul', null, own.slice(0, 12).map((e) => h('li', null, `${e.piece ? `${D.partOf(doc, e.piece).number}: ` : ''}${e.text}`)))]);
+      const ids = own.filter((e) => e.piece).map((e) => ({ kind: 'piece', id: e.piece.of || e.piece.id }));
       if (ids.length) app.select(ids);
       return;
     }
@@ -287,17 +292,17 @@ export class UI {
   }
   async exportSvg() {
     const { exportSvg } = await import('../export/svg.js'), scale = selectBox([['1', '1:1'], ['0.5', '1:2'], ['0.2', '1:5'], ['0.1', '1:10'], ['0.05', '1:20']], '1'), rails = checkBox('Draw both rails', true), labels = checkBox('Part numbers', false);
-    if (await dialog({ title: 'Export SVG', body: [field('Scale', scale), rails, labels], buttons: [{ label: 'Cancel', value: false }, { label: 'Export', primary: true }] })) download(`${this.base}.svg`, exportSvg(this.doc, { scale: +scale.value, rails: rails.input.checked, labels: labels.input.checked, displayUnit: this.app.unit }), 'image/svg+xml');
+    if (await dialog({ title: 'Export SVG', body: [field('Scale', scale), rails, labels], buttons: [{ label: 'Cancel', value: false }, { label: 'Export', primary: true }] })) download(`${this.base}.svg`, exportSvg(this.app.flat, { scale: +scale.value, rails: rails.input.checked, labels: labels.input.checked, displayUnit: this.app.unit }), 'image/svg+xml');
   }
   async exportDxf() {
     const { exportDxf } = await import('../export/dxf.js'), rails = checkBox('Rails as well as centre lines', true);
-    if (await dialog({ title: 'Export DXF', body: [h('p', null, 'A drawing in millimetres for CAD programs, with one layer for each layer of the plan.'), rails], buttons: [{ label: 'Cancel', value: false }, { label: 'Export', primary: true }] })) download(`${this.base}.dxf`, exportDxf(this.doc, { rails: rails.input.checked, displayUnit: this.app.unit }), 'application/dxf');
+    if (await dialog({ title: 'Export DXF', body: [h('p', null, 'A drawing in millimetres for CAD programs, with one layer for each layer of the plan.'), rails], buttons: [{ label: 'Cancel', value: false }, { label: 'Export', primary: true }] })) download(`${this.base}.dxf`, exportDxf(this.app.flat, { rails: rails.input.checked, displayUnit: this.app.unit }), 'application/dxf');
   }
   async exportPng() {
     const { app, view } = this, area = selectBox([['all', 'Whole plan'], ['view', 'What is on screen now']], 'all', () => tell()), res = numberBox(2, () => tell(), { min: 0.05, max: 20, live: true, label: 'Pixels per mm' }), clear = checkBox('Transparent background', false), info = h('p', { class: 'info' });
     const boxFor = () => {
       if (area.value === 'view') return view.visible;
-      const b = contentBox(this.doc), p = 10;
+      const b = contentBox(this.app.flat), p = 10;
       return { x1: b.x1 - p, y1: b.y1 - p, x2: b.x2 + p, y2: b.y2 + p };
     };
     const size = () => { const b = boxFor(); return [Math.round((b.x2 - b.x1) * res.current), Math.round((b.y2 - b.y1) * res.current)]; }, fits = ([w, t]) => w > 0 && t > 0 && w <= 16000 && t <= 16000 && w * t < 1.5e8;
@@ -306,7 +311,7 @@ export class UI {
     res.set(Math.min(2, +(8000 / Math.max(b0.x2 - b0.x1, b0.y2 - b0.y1)).toFixed(2)));
     tell();
     if (!await dialog({ title: 'Export PNG', body: [field('Area', area), field('Pixels per mm', res), clear, info], buttons: [{ label: 'Cancel', value: false }, { label: 'Export', primary: true, run: () => res.current !== null && fits(size()) }] })) return;
-    await decodeImages(this.doc);
+    await decodeImages(this.app.flat);
     const b = boxFor(), k = res.current, [w, t] = size(), c = h('canvas', { width: w, height: t }), ctx = c.getContext('2d');
     if (!clear.input.checked) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, t); }
     ctx.setTransform(k, 0, 0, k, -b.x1 * k, -b.y1 * k);
@@ -318,8 +323,8 @@ export class UI {
 
   // ---- help ----
   help() {
-    const keys = [['Click a palette piece', 'Place it'], ['Shift+click a palette piece', 'Attach it to the selected open end'], ['Space', 'Attach the last piece again'], ['T', 'Attach the last piece by its next end'], ['M', "Move the last piece to the neighbour's next end"], ['Tab, Shift+Tab', 'Next or previous open end'], ['Drag track', 'Move it with everything connected'], ['Alt+drag track', 'Detach the selection and move it'], ['Ctrl while dragging', 'Do not join'], ['R, Shift+R', 'Rotate by 90°'], ['Arrow keys', 'Nudge by 1 mm or 1/16"; with Shift 10 mm or 1/2"'], ['Double-click track', 'Select the run up to the next turnout'], ['Triple-click track', 'Select everything connected'], ['Shift+click track', 'Select the shortest route to it'], ['Delete', 'Delete track, or disconnect a selected joint'], ['Wheel, Shift+wheel', 'Scroll'], ['Ctrl+wheel, pinch', 'Zoom'], ['Right-drag, Space+drag', 'Pan'], ['F, Shift+F', 'Fit the plan or the selection'], ['Ctrl+Plus, Ctrl+Minus, Ctrl+0', 'Zoom in, zoom out, life size'], ['H, G, L', 'Heights, grid, labels'], ['U', 'Next unit: mm, cm, inches, feet and inches'], ['Ctrl+Z, Ctrl+Y', 'Undo, redo'], ['Ctrl+S, Ctrl+O, Ctrl+P', 'Save, open, print'], ['Esc', 'Cancel or clear the selection']];
+    const keys = [['Click a palette piece', 'Place it'], ['Shift+click a palette piece', 'Attach it to the selected open end'], ['Space', 'Attach the last piece again'], ['T', 'Attach the last piece by its next end'], ['M', "Move the last piece to the neighbour's next end"], ['Tab, Shift+Tab', 'Next or previous open end'], ['Drag track', 'Move it with everything connected'], ['Alt+drag track', 'Detach the selection and move it'], ['Ctrl while dragging', 'Do not join'], ['R, Shift+R', 'Rotate by 90°. Right after adding a module: attach it by another end'], ['Arrow keys', 'Nudge by 1 mm or 1/16"; with Shift 10 mm or 1/2"'], ['Double-click track', 'Select the run up to the next turnout'], ['Triple-click track', 'Select everything connected'], ['Shift+click track', 'Select the shortest route to it'], ['Delete', 'Delete track, or disconnect a selected joint'], ['Wheel, Shift+wheel', 'Scroll'], ['Ctrl+wheel, pinch', 'Zoom'], ['Right-drag, Space+drag', 'Pan'], ['F, Shift+F', 'Fit the plan or the selection'], ['Ctrl+Plus, Ctrl+Minus, Ctrl+0', 'Zoom in, zoom out, life size'], ['H, G, L', 'Heights, grid, labels'], ['U', 'Next unit: mm, cm, inches, feet and inches'], ['Ctrl+Z, Ctrl+Y', 'Undo, redo'], ['Ctrl+S, Ctrl+O, Ctrl+P', 'Save, open, print'], ['Esc', 'Cancel or clear the selection']];
     const { name, guide } = this.app.config;
-    dialog({ title: `Help for ${name}`, cls: 'wide', body: [h('p', null, h('a', { href: guide, target: '_blank', rel: 'noopener' }, 'Read the guide'), ' for a tour of planning a first layout.'), h('div', { class: 'keys' }, keys.map(([k, t]) => h('div', null, h('kbd', null, keyText(k)), h('span', null, t)))), h('h3', null, 'About'), h('p', null, `${name} runs entirely in your browser. Plans stay on this device; nothing is sent anywhere.`), h('p', null, 'It is an independent program. It is not affiliated with or endorsed by any track manufacturer or by the makers of other planning software. Product names are used only to identify the track. Check critical dimensions before you buy or cut.')] });
+    dialog({ title: `Help for ${name}`, cls: 'wide', body: [h('p', null, h('a', { href: guide, target: '_blank', rel: 'noopener' }, 'Read the guide'), ' for a tour of planning a first layout.'), h('div', { class: 'keys' }, keys.map(([k, t]) => h('div', null, h('kbd', null, keyText(k)), h('span', null, t)))), h('h3', null, 'About'), h('p', null, `${name} runs entirely in your browser. Plans stay on this device; nothing is sent anywhere. It is open source under the MIT licence.`), h('p', null, 'It is an independent program. It is not affiliated with or endorsed by any track manufacturer or by the makers of other planning software. Product names are used only to identify the track. Check critical dimensions before you buy or cut.')] });
   }
 }

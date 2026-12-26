@@ -3,10 +3,12 @@
 import * as D from '../core/doc.js';
 import { meanHeight } from '../core/heights.js';
 import { flattenSeg, offsetSeg } from '../core/path.js';
+import { terrainOutline } from '../core/terrain.js';
 import { outlinePoints } from '../core/shapes.js';
 import { compose, dist, headingOf, boxesMeet } from '../core/geom.js';
 import { dimensionTurn } from '../export/svg.js';
 import { formatLength } from '../core/units.js';
+import { flatten } from '../modules/convert.js';
 
 export const COLORS = { select: '#0b6bcb', open: '#b3480a', joint: '#4a5560', warn: '#c62828', caution: '#c77700', mild: '#b59a00', bed: '#d9d5cb', bedEdge: '#b9b3a5', tie: '#a08d74', third: '#2b2b2b', target: '#0b7a3b' };
 
@@ -36,11 +38,12 @@ export function pathsOf(geom, gauge) {
 /** Sort key and paint properties are the same for all pieces of a bucket. */
 const bucketCache = new WeakMap();
 export function bucketsOf(doc, skip) {
+  doc = flatten(doc);
   let c = bucketCache.get(doc.pieces);
   if (c && c.layers === doc.layers && c.heights === doc.heights && c.joints === doc.joints && c.skip === skip) return c.list;
   const map = new Map(), level = !doc.heights.length;
   for (const p of doc.pieces) {
-    if (skip?.has(p.id)) continue;
+    if (skip && (skip.has(p.id) || skip.has(p.of))) continue;
     const layer = D.layerOf(doc, p);
     if (!layer.visible) continue;
     const part = D.partOf(doc, p), z = level ? 0 : Math.round(meanHeight(doc, p) / 5);
@@ -153,6 +156,10 @@ export function drawObject(ctx, coll, o, { px, unit, decimals, ready }) {
     ctx.rotate((-(o.angle || 0) * Math.PI) / 180);
     ctx.drawImage(im, 0, 0, o.width, o.height);
     ctx.restore();
+  } else if (coll === 'terrain') {
+    ctx.beginPath(); tracePoints(ctx, terrainOutline(o), true);
+    ctx.fillStyle = o.kind === 'hill' ? 'rgba(143,177,104,0.45)' : 'rgba(130,190,220,0.6)'; ctx.fill();
+    ctx.strokeStyle = COLORS.select; ctx.lineWidth = 1.5 * px; ctx.stroke();
   } else if (coll === 'tableTops') {
     tracePoints(ctx, outlinePoints(o), true);
     ctx.fillStyle = o.fill || '#f6f1e5';

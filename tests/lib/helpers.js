@@ -43,3 +43,29 @@ export const testParts = [
   { number: 'SS', kind: 'singleSlip', length: 200, radius: 600, angle: 15 },
   { number: 'TL', kind: 'turnout', side: 'left', length: 230, radius: 600, angle: 12, lead: 20, tail: 30 },
 ].map((r) => expandPart(r, TEST_LIB));
+
+// ---- modules ----
+import { register, profileOf } from '../../js/modules/profile.js';
+import { createModule } from '../../js/modules/create.js';
+import { modulePart } from '../../js/modules/convert.js';
+for (const p of readJson('modules/index.json')) register(readJson(`modules/${p.file}`));
+export const module = (standard, type, params, { cls, ...options } = {}) => {
+  const r = createModule(profileOf(standard, cls), type, params, part, options);
+  if (r.error) throw new Error(JSON.stringify(r.error));
+  return r.doc;
+};
+/** Place modules one after another; items: plan, or [plan, entered end, exit end]. */
+export function setup(items, { standard = 'free-trak', scale = 'N', tolerance = 1 } = {}) {
+  let d = D.newDoc({ scale }), last = null;
+  d.setup = { version: 1, standard, walkway: 914.4 };
+  d.settings.fitTolerance = { distance: tolerance, angle: 1 };
+  const ids = [];
+  for (const it of items) {
+    const [plan, end = 'A', exit] = Array.isArray(it) ? it : [it], p = modulePart(plan);
+    const r = last ? D.attachPart(d, p, end, last) : D.addPiece(d, p, D.poseAtEnd(p, end, { x: 0, y: 0, h: 270 }));
+    d = r.doc;
+    ids.push(r.piece.id);
+    last = { id: r.piece.id, end: exit || D.mainExit(p, end) };
+  }
+  return { doc: d, ids, last };
+}

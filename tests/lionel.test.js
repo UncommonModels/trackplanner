@@ -34,6 +34,19 @@ test('L-2: oval of the 40 by 60 pack', () => {
   close(size[0], 36 * IN, 0.01); close(size[1], 56 * IN, 0.01);
   assert.deepEqual(warningsOf(d).filter((w) => w.level !== 'advice'), []);
 });
+test('L-3 to L-5: the other ovals', () => {
+  const oval = (end, side) => { const half = [...rep(2, o('12015')), ...end, ...rep(2, o('12015')), ...side], d = closed([...half, ...half]), b = D.unionBox(d, d.pieces.map((p) => p.id)); return [b.x2 - b.x1, b.y2 - b.y1].map((v) => v / IN + 3.5).sort((x, y) => x - y); };
+  for (const [end, side, w, l] of [[[], ['12014'], 39.5, 49.5], [[], ['12042'], 39.5, 69.5], [['12014'], ['12042'], 49.5, 69.5]]) {
+    const [a, b] = oval(end.map(o), side.map(o));
+    close(a, w, 0.001); close(b, l, 0.001);
+  }
+});
+test('L-6: a switch in place of a straight', () => {
+  for (const n of ['81947', '81946', '12017', '12018']) { const a = reach([o(n)]), b = reach([o('12014')]); for (const k of ['f', 'l', 'turn']) close(a[k], b[k], 1e-9, n); }
+});
+test('L-17: both lines of sheet 14 are 40 inches', () => {
+  for (const row of [['12024', '12073', '12026', '12014', '81953', '12026', '12025'], ['12024', '81953', '12014', '12073', '12026', '12026', '12025']]) close(reach(row.map(o)).f, 40 * IN, 1e-6);
+});
 test('branch ends of the switches', () => {
   for (const [n, f, l, a] of [['81254', 218.73, 66.35, 33.75], ['81947', 254.01, 77.05, 33.75], ['81949', 304.8, 81.67, 30], ['81951', 323.87, 71.37, 22.5], ['81953', 382.19, 82.97, 22.5], ['6-81951/B', 291.6, 58, 22.5], ['6-81953/0', 349.93, 69.6, 22.5]]) {
     const p = part(o(n)), m = part(p.mirror);
@@ -65,6 +78,11 @@ test('L-13 to L-15: figures of eight', () => {
   close(loop('12019', [o('12014'), o('12024')], rep(6, o('12015'))), 0, 0.01);
   close(loop('12051', [o('12042'), o('12024'), o('12026'), o('12026')], rep(5, o('12015'))), 0.86, 0.02);
   close(loop('12050', [o('12042'), o('12042'), o('12014'), o('12025'), o('12025'), o('2325030')], [...rep(4, o('12015')), o('12022')]), 0.08, 0.02);
+  close(loop('12050', [o('12042'), o('12042'), o('12014'), o('12014'), o('12026')], [...rep(4, o('12015')), o('12022')]), 2.4, 0.05, 'L-16');
+  // S-5: both legs are longer than the 20 inches that the loop needs, so the ends miss along the diagonal.
+  const flyer = (leg) => { const r = chain([[s('49864'), 'A', 'B'], ...leg, ...rep(9, s('49853')), ...[...leg].reverse()]), e = D.endPose(r.doc, r.last.id, r.last.end); return Math.min(...['C', 'D'].map((k) => { const q = D.endPose(r.doc, r.ids[0], k); return Math.hypot(q.x - e.x, q.y - e.y); })) / IN / Math.SQRT2; };
+  close(flyer(['49852', '49867', '47988', '47988'].map(s)), 0.25, 0.001);
+  close(flyer(['49852', '47987', '47987', '47988', '47988', '47988'].map(s)), 0.125, 0.001);
 });
 test('transition ends the run, packs count, OMRIF export passes its checks', () => {
   const r = chain([o('12014'), o('12040')]);

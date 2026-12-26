@@ -2,17 +2,18 @@
 // each operation returns a new document that shares whatever did not change, so undo is
 // a list of documents and derived data can be cached per object.
 import {
-  compose, solveFrame, movePose, norm360, wrap180, joinMove, emptyBox, joinBox, dist, movePoint,
+  compose, solveFrame, movePose, norm360, wrap180, joinMove, emptyBox, growBox, joinBox, dist, movePoint,
 } from './geom.js';
 import {
   placeChain, chainBox, chainEnd, chainLength, chainMinRadius, mirrorSeg, splitChain, nearestOnChain, reverseChain,
 } from './path.js';
 import { formatExact } from './units.js';
+import { mate } from '../modules/mate.js';
 import { mirrorFit, findRoute, CUTTABLE } from './parts.js';
 
 export const FORMAT = 'web-trackplan';
 export const FORMAT_VERSION = 1;
-export const COLLECTIONS = ['tableTops', 'images', 'shapes', 'texts', 'dimensions'];
+export const COLLECTIONS = ['tableTops', 'terrain', 'images', 'shapes', 'texts', 'dimensions'];
 export const STYLES = ['normal', 'hidden', 'bridge', 'embankment'];
 export const EXACT = { distance: 0.05, angle: 0.05 };
 
@@ -51,8 +52,30 @@ export function newDoc({ scale = 'H0', workArea, title = '', app = '', now = new
     layers: [{ id: 'L1', name: 'Track', visible: true, locked: false, color: '#2f5d7c' }],
     activeLayer: 'L1',
     partDefs: {}, pieces: [], joints: [], heights: [], sections: [],
-    tableTops: [], shapes: [], texts: [], dimensions: [], images: [],
+    tableTops: [], terrain: [], shapes: [], texts: [], dimensions: [], images: [],
   };
+}
+
+/**
+ * What an empty plan takes over from the library of its first piece: scale, limits, fit
+ * tolerance and, while it still has the default size, the work area. Returns the same
+ * document when nothing has to change.
+ */
+export function adoptLibrary(doc, lib, imperial = false) {
+  if (doc.pieces.length || doc.module || doc.setup || !lib) return doc;
+  const s = doc.settings, scale = lib.scale in SCALES ? lib.scale : s.scale, need = lib.fitTolerance || 0, next = { ...s };
+  let tables = doc.tableTops;
+  if (scale !== s.scale) {
+    Object.assign(next, { scale, minRadii: defaultRadii(SCALES[scale][1]), minClearance: defaultClearance(scale) });
+    const same = (a, b) => Math.abs(a[0] - b[0]) < 0.5 && Math.abs(a[1] - b[1]) < 0.5, was = s.workArea;
+    if ([true, false].some((i) => same(was, defaultArea(s.scale, i)))) {
+      const [w, h] = (next.workArea = defaultArea(scale, imperial)), all = [[0, 0], [was[0], 0], was, [0, was[1]]];
+      // A table made along with the plan covers exactly the work area, so it grows with it.
+      if (tables.length === 1 && tables[0].points.length === 4 && tables[0].points.every((p, i) => same(p, all[i]))) tables = [{ ...tables[0], points: [[0, 0], [w, 0], [w, h], [0, h]] }];
+    }
+  }
+  if (need > s.fitTolerance.distance) next.fitTolerance = { ...s.fitTolerance, distance: need };
+  return scale === s.scale && next.fitTolerance === s.fitTolerance ? doc : { ...doc, settings: next, tableTops: tables };
 }
 
 // ---- lookups --------------------------------------------------------------
@@ -105,7 +128,10 @@ export function geomOf(doc, piece) {
     for (const [k, [f, l, turn]] of Object.entries(part.ends)) ends[k] = compose(pose, { f, l, turn });
     for (const r of part.routes) add(r, r.segs, { ...ends[r.from], h: norm360(ends[r.from].h + 180) });
   }
-  g = { ends, routes, box, minR, len: routes[0].len };
+  // A placed module is known by its board; its track is drawn from its own plan.
+  let outline;
+  if (part.outline) { outline = part.outline.map(([f, l]) => { const q = compose(pose, { f, l, turn: 0 }); growBox(box, q.x, q.y); return [q.x, q.y]; }); }
+  g = { ends, routes, box, minR, len: routes[0]?.len ?? 0, ...(outline && { outline }) };
   geomCache.set(piece, g);
   return g;
 }
@@ -115,6 +141,21 @@ export const usableEnds = (doc, piece) => {
   return part.dead ? names.filter((e) => !part.dead.includes(e)) : names;
 };
 
+/**
+ * May something still be joined to this end? A module end can be joined as a whole or on one
+ * of its tracks ("B" or "B:B1"), but only once.
+ */
+export function isOpen(doc, piece, end) {
+  const L = links(doc), part = partOf(doc, piece);
+  if (part.kind !== 'module') return !L.has(ek(piece.id, end));
+  const face = end.split(':')[0];
+  return !Object.keys(part.ends).some((e) => e.split(':')[0] === face && L.has(ek(piece.id, e)));
+}
+/** All places where something can be joined, with the single tracks of double module ends. */
+export function joinableEnds(doc) {
+  if (!doc.setup) return openEnds(doc);
+  return doc.pieces.flatMap((p) => { const g = geomOf(doc, p); return usableEnds(doc, p).filter((e) => isOpen(doc, p, e)).map((e) => ({ id: p.id, end: e, ...g.ends[e] })); });
+}
 const openCache = new WeakMap();
 /** Every unconnected end: {id, end, x, y, h}. */
 export function openEnds(doc) {
@@ -123,19 +164,21 @@ export function openEnds(doc) {
   const L = links(doc), list = [];
   for (const p of doc.pieces) {
     const g = geomOf(doc, p);
-    for (const e of usableEnds(doc, p)) if (!L.has(ek(p.id, e))) list.push({ id: p.id, end: e, ...g.ends[e] });
+    for (const e of usableEnds(doc, p)) if (doc.setup ? !e.includes(':') && isOpen(doc, p, e) : !L.has(ek(p.id, e))) list.push({ id: p.id, end: e, ...g.ends[e] });
   }
   openCache.set(doc.pieces, { joints: doc.joints, list });
   return list;
 }
 
-export function compatible(doc, idA, idB) {
-  const a = partOf(doc, pieceOf(doc, idA)), b = partOf(doc, pieceOf(doc, idB));
-  return partsFit(doc.settings, a, b);
+export function compatible(doc, idA, idB, endA, endB) {
+  return endsFit(doc.settings, partOf(doc, pieceOf(doc, idA)), endA, partOf(doc, pieceOf(doc, idB)), endB);
 }
+const moduleRules = (a, b) => a.kind === 'module' || b.kind === 'module';
+/** Like partsFit, for two given ends: module ends have rules of their own. */
+export const endsFit = (settings, a, endA, b, endB) => (moduleRules(a, b) ? !!endA && !!endB && mate(a, endA, b, endB).ok : partsFit(settings, a, b));
 const railsOf = (part) => part.rails || 2;
 /** Three-rail track never joins two-rail track, whatever the settings say. */
-export const partsFit = (settings, a, b) => a.gauge === b.gauge && railsOf(a) === railsOf(b) && (a.family === b.family || !!settings.mixedTrack);
+export const partsFit = (settings, a, b) => a.gauge === b.gauge && railsOf(a) === railsOf(b) && (a.family === b.family || a.family === '*' || b.family === '*' || !!settings.mixedTrack);
 
 const groupCache = new WeakMap();
 /** All pieces reachable from the given ones through joints. */
@@ -158,13 +201,15 @@ export function connected(doc, ids) {
 }
 export const layerOf = (doc, obj) => idMap(doc.layers).get(obj.layer);
 export const isVisible = (doc, obj) => layerOf(doc, obj)?.visible !== false;
-export const isEditable = (doc, obj) => { const l = layerOf(doc, obj); return !l || (l.visible && !l.locked); };
+/** Lanes of a module are part of its ends and never selected themselves. */
+export const isEditable = (doc, obj) => { const l = layerOf(doc, obj); return !(doc.module && String(obj.id).startsWith('lane:')) && (!l || (l.visible && !l.locked)); };
 
 /** First reason why these pieces may not be moved or deleted, or null. */
 export function blockedBy(doc, ids) {
   for (const id of ids) {
     const p = pieceOf(doc, id);
     if (!p) continue;
+    if (partOf(doc, p).kind === 'lane') return 'it is joined to the module end';
     if (p.glued) return `${partOf(doc, p).number} is glued down`;
     if (layerOf(doc, p)?.locked) return `Layer "${layerOf(doc, p).name}" is locked`;
   }
@@ -187,6 +232,7 @@ export const withPart = (doc, part) =>
 
 export function makePiece(doc, part, pose, extra = {}) {
   const p = { id: uuid(), part: part.id, layer: doc.activeLayer, at: [pose.x, pose.y], heading: norm360(pose.h), style: part.style || 'normal', glued: false, label: '', ...extra };
+  if (part.kind === 'module') p.z = part.baseZ;
   if (part.kind === 'flex' && !p.shape) p.shape = { segs: part.routes[0].segs };
   return p;
 }
@@ -211,7 +257,8 @@ export function moveObject(coll, o, move) {
   const pt = ([x, y]) => movePoint(move, x, y);
   if (coll === 'texts' || coll === 'images') return { ...o, at: pt(o.at), angle: norm360((o.angle || 0) + move.rot) };
   if (coll === 'dimensions') return { ...o, a: pt(o.a), b: pt(o.b) };
-  return { ...o, points: o.points.map(([x, y, ...rest]) => [...pt([x, y]), ...rest]) };
+  const all = (list) => list.map(([x, y, ...rest]) => [...pt([x, y]), ...rest]);
+  return { ...o, points: all(o.points), ...(o.marks ? { marks: all(o.marks) } : {}) };
 }
 export function moveObjects(doc, ids, move) {
   const set = new Set(ids), out = { ...doc };
@@ -239,7 +286,7 @@ export function connect(doc, a, b, extra = {}) {
   const ha = heights.find((h) => h.end[0] === a[0] && h.end[1] === a[1]);
   const hb = heights.find((h) => h.end[0] === b[0] && h.end[1] === b[1]);
   // One height per joint: the side being joined to (b) wins.
-  if (ha && hb) heights = heights.filter((h) => h !== ha);
+  if (ha && hb) heights = heights.filter((h) => h !== (ha.lane ? hb : ha));
   return { ...doc, heights, joints: [...doc.joints, { a, b, isolated: false, ...extra }] };
 }
 export const disconnectJoint = (doc, joint) => ({ ...doc, joints: doc.joints.filter((j) => j !== joint) });
@@ -261,7 +308,7 @@ export const isMisfit = (r) => r.distance > EXACT.distance || r.angle > EXACT.an
 /** Join open ends of the given pieces to any other open end already within fit tolerance. */
 export function autoConnect(doc, ids) {
   const set = ids instanceof Set ? ids : new Set(ids);
-  const tol = doc.settings.fitTolerance, open = openEnds(doc), cell = Math.max(5, tol.distance * 2);
+  const tol = doc.settings.fitTolerance, open = joinableEnds(doc), cell = Math.max(5, tol.distance * 2);
   const grid = new Map(), key = (x, y) => `${Math.floor(x / cell)},${Math.floor(y / cell)}`;
   for (const e of open) { const k = key(e.x, e.y); (grid.get(k) || grid.set(k, []).get(k)).push(e); }
   const pairs = [];
@@ -271,7 +318,7 @@ export function autoConnect(doc, ids) {
       for (const f of grid.get(key(m.x + i * cell, m.y + j * cell)) || []) {
         if (f.id === m.id) continue;
         const d = dist(m.x, m.y, f.x, f.y), a = Math.abs(wrap180(f.h + 180 - m.h));
-        if (d <= tol.distance && a <= tol.angle && compatible(doc, m.id, f.id)) pairs.push({ m, f, d });
+        if (d <= tol.distance && a <= tol.angle && compatible(doc, m.id, f.id, m.end, f.end)) pairs.push({ m, f, d });
       }
     }
   }
@@ -279,7 +326,7 @@ export function autoConnect(doc, ids) {
   const used = new Set();
   let out = doc;
   for (const { m, f } of pairs) {
-    const a = ek(m.id, m.end), b = ek(f.id, f.end);
+    const a = ek(m.id, m.end.split(':')[0]), b = ek(f.id, f.end.split(':')[0]);
     if (used.has(a) || used.has(b)) continue;
     used.add(a);
     used.add(b);
@@ -298,6 +345,7 @@ export function attachPart(doc, part, end, target, extra = {}) {
 }
 /** The exit of a piece that continues the main route from `end`. */
 export function mainExit(part, end) {
+  if (part.kind === 'module') return Object.keys(part.ends).find((e) => !e.includes(':') && e !== end.split(':')[0]) || null;
   const r = part.routes.find((q) => q.from === end || q.to === end);
   if (!r) return Object.keys(part.ends).find((e) => e !== end) || null;
   const other = r.from === end ? r.to : r.from;

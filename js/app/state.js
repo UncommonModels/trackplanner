@@ -2,13 +2,15 @@
 import * as D from '../core/doc.js';
 import { History } from '../core/history.js';
 import { expandLibrary } from '../core/parts.js';
+import { flatten, isLane, laneId } from '../modules/convert.js';
 import { UNITS, formatLength, isImperial, unitForLocale } from '../core/units.js';
 
 export const SHOW_DEFAULTS = {
   trackStyle: 'detailed', roadbed: true, ends: true, joints: true, labels: 'none', heights: false, grades: false, clearance: true, sections: true,
-  rulers: true, grid: true, warnings: true, advice: false, misfits: false, hidden: true, tables: true, objects: true, wheelZoom: false,
+  rulers: true, grid: true, warnings: true, advice: false, misfits: false, hidden: true, tables: true, objects: true, terrain: true, contours: true, wheelZoom: false,
 };
 const UNIT = 'track-planner-unit';
+const TOLD = 'track-planner-told';
 const PREFS = 'track-planner-view';
 
 export class App extends EventTarget {
@@ -33,6 +35,12 @@ export class App extends EventTarget {
   get doc() { return this.history.doc; }
   /** What should be drawn: the document, or a preview of an unfinished change. */
   get shownDoc() { return this.previewDoc || this.history.doc; }
+  /** The plan as ordinary track, with placed modules opened up: for lists, drawings and exports. */
+  get flat() { return flatten(this.doc); }
+  /** 'module', 'setup' or 'plan'. */
+  get planKind() { return this.doc.setup ? 'setup' : this.doc.module?.interfaces ? 'module' : 'plan'; }
+  /** Selected track in the flat plan. */
+  get flatPieces() { const ids = new Set(this.pieceIds); return this.flat.pieces.filter((p) => ids.has(p.id) || ids.has(p.of)); }
   /** Shown units belong to the visitor, not to the plan: switching never touches a document. */
   setUnit(unit, { chosen = true } = {}) {
     if (!UNITS[unit]) return;
@@ -60,6 +68,8 @@ export class App extends EventTarget {
   commit(label, doc, { select, amend = false } = {}) {
     if (this.readOnly) { this.say('This plan was made by a newer version and is open for viewing only.', 'warn'); return false; }
     this.previewDoc = null;
+    // Every state of a module gets a number of its own, also after an undo.
+    if (doc.module?.interfaces && doc !== this.doc) { this.revision = Math.max(this.revision || 0, doc.module.revision) + 1; doc = { ...doc, module: { ...doc.module, revision: this.revision } }; }
     const changed = amend ? this.history.amend(label, doc) : this.history.commit(label, doc);
     if (!amend) this.lastAdd = null;
     if (select) this.select(select, { quiet: true });
@@ -80,6 +90,9 @@ export class App extends EventTarget {
     this.hint(text);
   }
   load(doc, { readOnly = false, saved = true, handle = null } = {}) {
+    if (!!doc.setup !== !!this.doc.setup || doc.setup) this.recent = [];
+    this.revision = 0;
+    this.lastPiece = null;
     this.history.reset(doc);
     if (!saved) this.history.saved = null;
     this.readOnly = readOnly;
@@ -92,6 +105,18 @@ export class App extends EventTarget {
     this.emit('selection');
   }
 
+  /** Leave the current history untouched, so that resume() can bring it back. */
+  swapHistory() { this.history = new History(this.history.doc); }
+  resume(history, handle = null) {
+    this.history = history;
+    this.readOnly = false;
+    this.fileHandle = handle;
+    this.recent = [];
+    this.lastPiece = this.lastAdd = this.previewDoc = null;
+    this.sel.clear();
+    for (const e of ['load', 'doc', 'selection']) this.emit(e);
+  }
+
   // ---- selection ----
   static key(s) { return s.kind === 'end' || s.kind === 'joint' ? `${s.kind}|${s.id}|${s.end}` : `${s.kind}|${s.id}`; }
   isSelected(s) { return this.sel.has(App.key(s)); }
@@ -99,6 +124,7 @@ export class App extends EventTarget {
   select(items, { add = false, toggle = false, quiet = false } = {}) {
     if (!add && !toggle) this.sel.clear();
     for (const s of [].concat(items)) {
+      if (s.kind === 'piece' && isLane(s.id)) continue;
       const k = App.key(s);
       if (toggle && this.sel.has(k)) this.sel.delete(k); else this.sel.set(k, s);
     }
@@ -114,18 +140,22 @@ export class App extends EventTarget {
     const d = this.doc, L = D.links(d);
     for (const [k, s] of this.sel) {
       const ok = s.kind === 'object' ? D.findObject(d, s.id) : D.pieceOf(d, s.id)
-        && (s.kind === 'end' ? !L.has(D.endKey(s.id, s.end)) : s.kind === 'joint' ? L.has(D.endKey(s.id, s.end)) : true);
+        && (s.kind === 'end' ? D.isOpen(d, D.pieceOf(d, s.id), s.end) : s.kind === 'joint' ? L.has(D.endKey(s.id, s.end)) : true);
       if (!ok) this.sel.delete(k);
     }
   }
   /** Open end that the next attached piece should use. */
   targetEnd() {
-    const L = D.links(this.doc), open = (id, e) => D.pieceOf(this.doc, id) && !L.has(D.endKey(id, e));
+    const open = (id, e) => { const p = D.pieceOf(this.doc, id); return !!p && D.isOpen(this.doc, p, e); };
     const s = this.ofKind('end').at(-1);
     if (s && open(s.id, s.end)) return { id: s.id, end: s.end };
     const id = this.lastPiece, p = id && D.pieceOf(this.doc, id);
-    if (!p) return null;
-    const part = D.partOf(this.doc, p), ends = D.usableEnds(this.doc, p).filter((e) => open(id, e));
+    if (!p) {
+      // In an empty module the first piece goes to its first main track.
+      const l = this.planKind === 'module' && this.doc.module.interfaces.flatMap((f) => f.lanes).find((q) => q.role === 'main' && open(laneId(q.id), 'A'));
+      return l ? { id: laneId(l.id), end: 'A' } : null;
+    }
+    const part = D.partOf(this.doc, p), ends = D.usableEnds(this.doc, p).filter((e) => !e.includes(':') && open(id, e));
     const main = D.mainExit(part, 'A');
     return ends.length ? { id, end: ends.includes(main) ? main : ends[0] } : null;
   }
@@ -145,9 +175,23 @@ export class App extends EventTarget {
     if (!this.openLibs.includes(id)) this.openLibs.push(id);
     if (show) this.activeLib = id;
     try { localStorage.setItem('track-planner-libs', JSON.stringify({ open: this.openLibs, active: this.activeLib })); } catch { /* storage may be blocked */ }
-    if (lib.fitTolerance > this.doc.settings.fitTolerance.distance) this.say(`${lib.name} needs a fit tolerance of at least ${this.len(lib.fitTolerance)}. Change it under Settings.`, 'warn');
     this.emit('libs');
     return lib;
+  }
+  libraryOf(part) { for (const l of this.libs.values()) if (l.byId.get(part.id)) return l; return null; }
+  /** Offer a larger fit tolerance for a library that needs one: once per plan, also after a reload. */
+  suggestTolerance(lib) {
+    const { doc } = this, need = lib?.fitTolerance || 0;
+    if (need <= doc.settings.fitTolerance.distance || !doc.pieces.length || this.readOnly) return;
+    let told = this.toldPlans || [];
+    try { told = JSON.parse(localStorage.getItem(TOLD)) || told; } catch { /* storage may be blocked */ }
+    if (told.includes(doc.meta.id)) return;
+    this.toldPlans = [...told, doc.meta.id].slice(-40);
+    try { localStorage.setItem(TOLD, JSON.stringify(this.toldPlans)); } catch { /* storage may be blocked */ }
+    this.say(`${lib.name} plans close best with a fit tolerance of ${this.len(need)}. This plan uses ${this.len(doc.settings.fitTolerance.distance)}.`, 'info', {
+      label: 'Raise tolerance',
+      run: () => { const s = this.doc.settings; if (this.doc.meta.id === doc.meta.id) this.commit('Raise fit tolerance', { ...this.doc, settings: { ...s, fitTolerance: { ...s.fitTolerance, distance: Math.max(need, s.fitTolerance.distance) } } }); },
+    });
   }
   closeLibrary(id) {
     this.openLibs = this.openLibs.filter((x) => x !== id);
@@ -161,5 +205,5 @@ export class App extends EventTarget {
 
   // ---- messages ----
   hint(text) { this.emit('hint', text); }
-  say(text, kind = 'info') { this.emit('say', { text, kind }); }
+  say(text, kind = 'info', action = null) { this.emit('say', { text, kind, action }); }
 }

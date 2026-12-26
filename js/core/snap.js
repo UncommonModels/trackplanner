@@ -1,6 +1,6 @@
 // Finding the open end that dragged track should jump to.
 import { wrap180, joinMove } from './geom.js';
-import { partsFit, partOf, pieceOf } from './doc.js';
+import { endsFit, partOf, pieceOf } from './doc.js';
 
 export const SNAP_ANGLE = 60;
 /** Capture distance in mm for a gauge at a screen scale (px per mm). */
@@ -20,7 +20,7 @@ export function findSnap(doc, moving, fixed, scale, { held = null, pointer = nul
       const d = Math.hypot(dx, dy), a = Math.abs(wrap180(f.h + 180 - m.h));
       const keep = held && held.m.id === m.id && held.m.end === m.end && held.f.id === f.id && held.f.end === f.end;
       if (d > (keep ? reach : cap) || a > SNAP_ANGLE) continue;
-      if (!partsFit(doc.settings, m.part, partOf(doc, pieceOf(doc, f.id)))) continue;
+      if (!endsFit(doc.settings, m.part, m.end, partOf(doc, pieceOf(doc, f.id)), f.end)) continue;
       const near = pointer ? Math.hypot(m.x - pointer[0], m.y - pointer[1]) : 0;
       const score = d / cap + a / SNAP_ANGLE - (keep ? 0.5 : 0);
       if (!best || score < best.score - 1e-6 || (score < best.score + 1e-6 && near < best.near)) best = { m, f, score, near };

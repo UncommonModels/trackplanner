@@ -9,6 +9,10 @@ import { nearestOnChain, poseOnChain } from '../core/path.js';
 import { boxOf, edgeDistance, outlinePoints } from '../core/shapes.js';
 import { formatLength, UNITS, gridStep } from '../core/units.js';
 import { contentBox } from '../export/print.js';
+import { flatten } from '../modules/convert.js';
+import { drawTerrain, drawPortals } from './terrain-draw.js';
+import { portalsOf, terrainEdge, terrainOutline } from '../core/terrain.js';
+import { drawModules, drawModuleNames, drawModuleSelection } from './module-draw.js';
 
 export const NOMINAL = 96 / 25.4;
 export const MIN_SCALE = NOMINAL / 100, MAX_SCALE = NOMINAL * 5;
@@ -34,11 +38,13 @@ export class View {
   resize() {
     const r = this.canvas.parentElement.getBoundingClientRect(), k = window.devicePixelRatio || 1;
     if (!r.width || !r.height) return;
+    // Bars that open around the drawing must not push a plan that was in full view out of it.
+    const [W, T] = this.app.doc.settings.workArea, all = () => { const v = this.visible; return v.x1 <= 0 && v.y1 <= 0 && v.x2 >= W && v.y2 >= T; }, before = this.width && this.scale && all();
     this.width = r.width;
     this.height = r.height;
     this.canvas.width = Math.round(r.width * k);
     this.canvas.height = Math.round(r.height * k);
-    this.redraw();
+    if (before && !all()) this.fitPlan(); else this.redraw();
   }
   redraw() { if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; this.paint(); }); }
 
@@ -66,8 +72,9 @@ export class View {
     this.changed();
   }
   fitPlan() {
-    const d = this.app.doc, b = d.pieces.length || d.tableTops.length ? contentBox(d) : emptyBox(), [w, h] = d.settings.workArea;
-    this.fitBox(joinBox(b, { x1: 0, y1: 0, x2: w, y2: h }));
+    const d = this.app.doc, f = flatten(d), b = f.pieces.length || f.tableTops.length ? contentBox(f) : emptyBox(), [w, h] = d.settings.workArea;
+    // A set-up has no edge of its own: show the modules, or a first empty area.
+    this.fitBox(d.setup && boxOk(b) ? b : joinBox(b, { x1: 0, y1: 0, x2: w, y2: h }));
   }
   selectionBox() {
     const b = D.unionBox(this.app.doc, this.app.pieceIds);
@@ -83,18 +90,21 @@ export class View {
   // ---- hit-testing ----
   /** What lies under a screen position; the order follows the specification. */
   hit(px, py, { touch = false, tracksOnly = false } = {}) {
-    const doc = this.app.doc, [x, y] = this.toPlan(px, py), r = (touch ? 16 : 8) / this.scale;
+    const doc = tracksOnly ? flatten(this.app.doc) : this.app.doc, [x, y] = this.toPlan(px, py), r = (touch ? 16 : 8) / this.scale;
     if (!tracksOnly) { const h = this.handleAt(px, py, touch); if (h) return h; }
     let best = null;
-    const L = D.links(doc);
+    const L = D.links(doc), lanes = !!doc.module;
     if (!tracksOnly) {
       for (const p of doc.pieces) {
         const g = D.geomOf(doc, p);
-        if (x < g.box.x1 - r || x > g.box.x2 + r || y < g.box.y1 - r || y > g.box.y2 + r || !D.isEditable(doc, p)) continue;
-        for (const e of D.usableEnds(doc, p)) {
+        if (x < g.box.x1 - r || x > g.box.x2 + r || y < g.box.y1 - r || y > g.box.y2 + r || !(D.isEditable(doc, p) || (lanes && D.partOf(doc, p).kind === 'lane'))) continue;
+        const ends = D.usableEnds(doc, p);
+        for (const e of ends) {
+          if (e.includes(':')) continue;
           const q = g.ends[e], d = dist(q.x, q.y, x, y);
           if (d > r || (best && d >= best.d - 1e-9)) continue;
-          const o = L.get(D.endKey(p.id, e));
+          // A double module end may be joined on one of its tracks.
+          const o = L.get(D.endKey(p.id, e)) || (doc.setup && L.get(D.endKey(p.id, ends.find((q) => q.startsWith(`${e}:`) && L.has(D.endKey(p.id, q))))));
           best = o ? { kind: 'joint', id: o.joint.a[0], end: o.joint.a[1], d, joint: o.joint } : { kind: 'end', id: p.id, end: e, d };
         }
       }
@@ -113,7 +123,9 @@ export class View {
     }
     if (best || tracksOnly) return best;
     const edge = 6 / this.scale;
-    for (const c of ['texts', 'dimensions', 'shapes', 'tableTops', 'images']) {
+    for (const c of ['texts', 'dimensions', 'shapes', 'terrain', 'tableTops', 'images']) {
+      if (c === 'terrain' && (doc.setup || !this.app.show.terrain)) continue;
+      if (c === 'tableTops' && doc.setup) for (let i = doc.pieces.length - 1; i >= 0; i--) { const p = doc.pieces[i], o = D.geomOf(doc, p).outline; if (o && D.isEditable(doc, p) && pointInPolygon(o, x, y)) return { kind: 'piece', id: p.id }; }
       if ((c === 'tableTops' && !this.app.show.tables) || (c !== 'tableTops' && !this.app.show.objects)) continue;
       for (let i = doc[c].length - 1; i >= 0; i--) {
         const o = doc[c][i];
@@ -121,6 +133,7 @@ export class View {
         const b = boxOf(c, o);
         if (x < b.x1 - edge || x > b.x2 + edge || y < b.y1 - edge || y > b.y2 + edge) continue;
         const near = c === 'texts' || c === 'images' ? true
+          : c === 'terrain' ? terrainEdge(o, x, y) < edge || ((o.kind !== 'hill' || o.z) && pointInPolygon(terrainOutline(o), x, y))
           : c === 'dimensions' ? edgeDistance({ points: [o.a, o.b], closed: false }, x, y) < edge
             : edgeDistance(o, x, y) < Math.max(edge, (c === 'shapes' ? o.width || 0 : 0) / 2) || (c === 'shapes' && o.closed && o.fill && !o.background && pointInPolygon(outlinePoints(o), x, y));
         if (near) return { kind: 'object', id: o.id, coll: c };
@@ -143,7 +156,8 @@ export class View {
     const objs = app.objectIds;
     if (objs.length === 1 && !ids.length) {
       const f = D.findObject(doc, objs[0]);
-      if (f && (f.coll === 'shapes' || f.coll === 'tableTops') && f.obj.points.length <= 24) f.obj.points.forEach((q, i) => out.push({ kind: 'handle', type: 'corner', id: f.obj.id, i, x: q[0], y: q[1] }));
+      if (f && (f.coll === 'shapes' || f.coll === 'tableTops' || f.coll === 'terrain') && f.obj.points.length <= 24) f.obj.points.forEach((q, i) => out.push({ kind: 'handle', type: 'corner', id: f.obj.id, i, x: q[0], y: q[1] }));
+      if (f?.obj.marks) f.obj.marks.forEach((q, i) => out.push({ kind: 'handle', type: 'mark', id: f.obj.id, i, x: q[0], y: q[1], text: app.len(q[2]) }));
       if (f?.coll === 'dimensions') out.push({ kind: 'handle', type: 'dimA', id: f.obj.id, x: f.obj.a[0], y: f.obj.a[1] }, { kind: 'handle', type: 'dimB', id: f.obj.id, x: f.obj.b[0], y: f.obj.b[1] });
       if (f?.coll === 'images') out.push({ kind: 'handle', type: 'size', id: f.obj.id, ...pick(compose({ x: f.obj.at[0], y: f.obj.at[1], h: f.obj.angle || 0 }, { f: -f.obj.height, l: -f.obj.width, turn: 0 })) });
     }
@@ -175,38 +189,50 @@ export class View {
   }
   /** Draw the plan in the current transform. px: mm per pixel. */
   paintPlan(ctx, px, view, { bare = false } = {}) {
-    const { app } = this, doc = app.shownDoc, S = app.show, [w, h] = doc.settings.workArea, set = doc.settings;
+    const { app } = this, plan = app.shownDoc, doc = flatten(plan), S = app.show, [w, h] = doc.settings.workArea, set = doc.settings, open = !!plan.setup;
     ctx.fillStyle = '#ffffff';
-    if (!bare) ctx.fillRect(0, 0, w, h);
+    if (!bare) { if (open) ctx.fillRect(view.x1, view.y1, view.x2 - view.x1, view.y2 - view.y1); else ctx.fillRect(0, 0, w, h); }
     const env = { px, unit: app.unit, decimals: set.decimals, ready: () => this.redraw() }, mv = this.moving;
     const skip = mv?.ids.size ? mv.ids : null, movedObj = mv?.objects?.size ? mv.objects : null;
     const each = (c, f = () => true) => {
       for (const o of doc[c]) {
-        if (!D.isVisible(doc, o) || movedObj?.has(o.id) || !f(o)) continue;
+        if (!D.isVisible(doc, o) || movedObj?.has(o.id) || skip?.has(o.of) || !f(o)) continue;
         if (boxesMeet(boxOf(c, o), view, (o.width || 0) / 2 + 20 * px)) drawObject(ctx, c, o, env);
       }
     };
     if (S.objects) each('images');
     if (S.tables) each('tableTops');
     if (S.objects) each('shapes', (o) => o.background);
-    if (S.grid && !bare) this.paintGrid(ctx, px, view, w, h);
-    if (!bare) { ctx.strokeStyle = '#7d8790'; ctx.lineWidth = px; ctx.strokeRect(0, 0, w, h); }
+    // The grid lies on the ground, but below contours and water.
+    const land = S.terrain && doc.terrain.length ? (pass) => drawTerrain(ctx, movedObj || (skip && open) ? this.without(doc, movedObj, skip) : doc, { px, unit: app.unit, lines: S.contours, bare, pass }) : null;
+    land?.('fill');
+    if (S.grid && !bare) this.paintGrid(ctx, px, view, w, h, open);
+    land?.('lines');
+    if (!bare && !open) { ctx.strokeStyle = '#7d8790'; ctx.lineWidth = px; ctx.strokeRect(0, 0, w, h); }
     if (S.objects) each('shapes', (o) => !o.background);
+    if (plan !== doc) drawModules(ctx, plan, { px, view, skip, bare });
     const opts = { px, style: S.trackStyle, roadbed: S.roadbed, showHidden: S.hidden, view };
     if (S.sections && doc.sections.length) this.paintSections(ctx, doc, px);
     drawTrack(ctx, bucketsOf(doc, skip), opts);
+    if (S.terrain && doc.terrain.length) drawPortals(ctx, this.portals(doc), px);
     if (S.objects) { each('texts'); each('dimensions'); }
     if (!bare) {
       if (S.warnings) this.paintLimits(ctx, doc, px, view, skip);
-      this.paintSelection(ctx, doc, px, skip);
+      this.paintSelection(ctx, plan, px, skip);
     }
-    this.paintEnds(ctx, doc, px, view, skip);
+    this.paintEnds(ctx, plan, px, view, skip);
     this.paintLabels(ctx, doc, px, view, skip);
+    if (open) drawModuleNames(ctx, plan, { px, view, skip });
     if (mv) {
-      const m = mv.move, sub = { ...doc, pieces: mv.list ||= doc.pieces.filter((p) => mv.ids.has(p.id)) };
+      const m = mv.move, sub = { ...doc, setup: undefined, module: undefined, pieces: mv.list ||= doc.pieces.filter((p) => mv.ids.has(p.id) || mv.ids.has(p.of)) };
       ctx.save();
       ctx.transform(m.c, -m.s, m.s, m.c, m.qx - m.c * m.px - m.s * m.py, m.qy + m.s * m.px - m.c * m.py);
+      if (open) {
+        if (S.tables) for (const o of doc.tableTops) if (mv.ids.has(o.of)) drawObject(ctx, 'tableTops', o, env);
+        drawModules(ctx, plan, { px, only: mv.ids });
+      }
       drawTrack(ctx, bucketsOf(sub), { ...opts, view: null });
+      if (open) for (const id of mv.ids) drawModuleSelection(ctx, D.geomOf(plan, D.pieceOf(plan, id)).outline, px); else
       for (const p of sub.pieces) { ctx.strokeStyle = COLORS.select; ctx.globalAlpha = 0.35; ctx.lineWidth = Math.max(4 * px, D.partOf(doc, p).gauge * 0.7); ctx.stroke(pathsOf(D.geomOf(doc, p), D.partOf(doc, p).gauge).centre); ctx.globalAlpha = 1; }
       for (const id of mv.objects || []) { const f = D.findObject(doc, id); drawObject(ctx, f.coll, f.obj, env); }
       ctx.restore();
@@ -217,10 +243,25 @@ export class View {
     }
     app.trainPainter?.(ctx, px, doc);
   }
+  /** The plan without the terrain that is being dragged; the same object until that changes. */
+  without(doc, objects, placed) {
+    const c = this.rest;
+    if (c?.doc === doc && c.objects === objects && c.placed === placed) return c.plan;
+    const plan = { ...doc, terrain: doc.terrain.filter((o) => !objects?.has(o.id) && !placed?.has(o.of)) };
+    this.rest = { doc, objects, placed, plan };
+    return plan;
+  }
+  /** Tunnel mouths, worked out again only after the plan has come to rest. */
+  portals(doc) {
+    if (this.mouths?.doc === doc) return this.mouths.list;
+    if (this.moving || this.app.previewDoc) return this.mouths?.list || [];
+    this.mouths = { doc, list: portalsOf(doc) };
+    return this.mouths.list;
+  }
   gridStep() { return gridStep(this.app.unit, this.scale, this.app.grid); }
-  paintGrid(ctx, px, v, w, h) {
+  paintGrid(ctx, px, v, w, h, open) {
     const { minor, major } = this.gridStep();
-    const x1 = Math.max(0, v.x1), x2 = Math.min(w, v.x2), y1 = Math.max(0, v.y1), y2 = Math.min(h, v.y2);
+    const [x1, x2, y1, y2] = open ? [v.x1, v.x2, v.y1, v.y2] : [Math.max(0, v.x1), Math.min(w, v.x2), Math.max(0, v.y1), Math.min(h, v.y2)];
     for (const [step, colour] of [[minor, '#e6eaed'], [major, '#cdd5db']]) {
       if (step / px < 6) continue;
       ctx.beginPath();
@@ -234,7 +275,7 @@ export class View {
   paintSections(ctx, doc, px) {
     const col = new Map(doc.sections.map((s) => [s.id, s.color]));
     for (const p of doc.pieces) {
-      if (!p.sections || !D.isVisible(doc, p) || this.moving?.ids.has(p.id)) continue;
+      if (!p.sections || !D.isVisible(doc, p) || this.moving?.ids.has(p.id) || this.moving?.ids.has(p.of)) continue;
       const g = D.geomOf(doc, p), part = D.partOf(doc, p), w = Math.max(9 * px, part.gauge * 2.6, (part.roadbedWidth || 0) + Math.max(8 * px, part.gauge * 0.7));
       for (const r of g.routes) {
         const c = col.get(p.sections[r.id]);
@@ -251,7 +292,7 @@ export class View {
     const S = this.app.show, set = doc.settings;
     for (const p of doc.pieces) {
       const g = D.geomOf(doc, p);
-      if (skip?.has(p.id) || !boxesMeet(g.box, view) || !D.isVisible(doc, p)) continue;
+      if (skip?.has(p.id) || skip?.has(p.of) || !boxesMeet(g.box, view) || !D.isVisible(doc, p)) continue;
       const part = D.partOf(doc, p), over = isOverLong(set, p, part, g.len), lvl = radiusLevel(set, part, g.minR);
       const c = over || lvl === 3 ? COLORS.warn : S.advice && lvl === 2 ? COLORS.caution : S.advice && lvl === 1 ? COLORS.mild : null;
       if (!c) continue;
@@ -276,6 +317,8 @@ export class View {
     for (const id of app.pieceIds) {
       const p = D.pieceOf(doc, id);
       if (!p || skip?.has(id)) continue;
+      const { outline } = D.geomOf(doc, p);
+      if (outline) { drawModuleSelection(ctx, outline, px); continue; }
       const gauge = D.partOf(doc, p).gauge, q = pathsOf(D.geomOf(doc, p), gauge);
       ctx.globalAlpha = 0.28;
       ctx.strokeStyle = COLORS.select;
@@ -288,7 +331,7 @@ export class View {
       if (this.moving?.objects?.has(obj.id)) continue;
       ctx.strokeStyle = COLORS.select;
       ctx.lineWidth = 2 * px;
-      if (coll === 'shapes' || coll === 'tableTops') { tracePoints(ctx, outlinePoints(obj), obj.closed !== false); ctx.stroke(); } else { const b = boxOf(coll, obj), m = 4 * px; ctx.setLineDash([5 * px, 3 * px]); ctx.strokeRect(b.x1 - m, b.y1 - m, b.x2 - b.x1 + 2 * m, b.y2 - b.y1 + 2 * m); ctx.setLineDash([]); }
+      if (coll === 'terrain') { tracePoints(ctx, terrainOutline(obj), true); ctx.stroke(); } else if (coll === 'shapes' || coll === 'tableTops') { tracePoints(ctx, outlinePoints(obj), obj.closed !== false); ctx.stroke(); } else { const b = boxOf(coll, obj), m = 4 * px; ctx.setLineDash([5 * px, 3 * px]); ctx.strokeRect(b.x1 - m, b.y1 - m, b.x2 - b.x1 + 2 * m, b.y2 - b.y1 + 2 * m); ctx.setLineDash([]); }
     }
   }
   paintEnds(ctx, doc, px, view, skip) {
@@ -299,7 +342,7 @@ export class View {
       for (const j of doc.joints) {
         if (skip?.has(j.a[0])) continue;
         const p = D.pieceOf(doc, j.a[0]), e = D.geomOf(doc, p).ends[j.a[1]], part = D.partOf(doc, p);
-        if (!inside(e) || !D.isVisible(doc, p) || (part.gauge / px < 3 && !app.isSelected({ kind: 'joint', id: j.a[0], end: j.a[1] }) && !j.isolated)) continue;
+        if (part.kind === 'module' || !inside(e) || !D.isVisible(doc, p) || (part.gauge / px < 3 && !app.isSelected({ kind: 'joint', id: j.a[0], end: j.a[1] }) && !j.isolated)) continue;
         ctx.beginPath();
         ctx.arc(e.x, e.y, r, 0, 7);
         ctx.fillStyle = '#ffffff';
@@ -323,7 +366,7 @@ export class View {
       for (const e of D.openEnds(doc)) {
         if (skip?.has(e.id) || !inside(e)) continue;
         const p = D.pieceOf(doc, e.id);
-        if (D.isVisible(doc, p)) this.paintEnd(ctx, e, D.partOf(doc, p).gauge, px, COLORS.open);
+        if (D.isVisible(doc, p) && D.partOf(doc, p).kind !== 'lane') this.paintEnd(ctx, e, D.partOf(doc, p).gauge, px, COLORS.open);
       }
     }
     for (const s of app.sel.values()) {
@@ -357,7 +400,7 @@ export class View {
     };
     for (const p of doc.pieces) {
       const g = D.geomOf(doc, p);
-      if (skip?.has(p.id) || !boxesMeet(g.box, view) || !D.isVisible(doc, p)) continue;
+      if (skip?.has(p.id) || skip?.has(p.of) || !boxesMeet(g.box, view) || !D.isVisible(doc, p)) continue;
       const part = D.partOf(doc, p), long = g.len / px;
       const r = g.routes[0], m = poseOnChain(r.segs, r.len / 2), off = Math.max(part.gauge, 9 * px);
       let t = p.label && mode !== 'none' ? p.label : mode === 'number' ? part.number : mode === 'name' ? part.name : p.label || '';
@@ -382,7 +425,7 @@ export class View {
     if (S.heights) {
       const seen = new Set();
       for (const p of doc.pieces) {
-        if (skip?.has(p.id) || !D.isVisible(doc, p)) continue;
+        if (skip?.has(p.id) || skip?.has(p.of) || !D.isVisible(doc, p)) continue;
         const g = D.geomOf(doc, p);
         if (!boxesMeet(g.box, view)) continue;
         for (const e of D.usableEnds(doc, p)) {
@@ -419,7 +462,7 @@ export class View {
         ctx.strokeStyle = '#6a7b8a';
         ctx.beginPath(); ctx.moveTo(h.from.x, h.from.y); ctx.lineTo(h.x, h.y); ctx.stroke();
         dot(ctx, h.x, h.y, 5 * px, '#ffcf66', '#7a5200', px);
-      } else if (h.type.startsWith('end')) dot(ctx, h.x, h.y, 6 * px, '#ffffff', COLORS.select, px);
+      } else if (h.type === 'mark') { dot(ctx, h.x, h.y, 6 * px, '#ffe9a8', '#7a5200', px); caption(ctx, h.text, h.x, h.y, px, { size: 11, dy: -14 }); } else if (h.type.startsWith('end')) dot(ctx, h.x, h.y, 6 * px, '#ffffff', COLORS.select, px);
       else { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = COLORS.select; ctx.fillRect(h.x - 4 * px, h.y - 4 * px, 8 * px, 8 * px); ctx.strokeRect(h.x - 4 * px, h.y - 4 * px, 8 * px, 8 * px); }
     }
   }

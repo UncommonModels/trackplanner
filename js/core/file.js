@@ -1,5 +1,6 @@
 // Reading and writing plan files. Anything read is untrusted: every field that the
 // program relies on is checked, and text is only ever shown as text.
+import { GROUNDS, PROFILES } from './terrain.js';
 import { FORMAT, FORMAT_VERSION, COLLECTIONS, STYLES, defaultSettings, SCALES } from './doc.js';
 
 export const EXTENSION = '.trackplan.json';
@@ -42,9 +43,13 @@ function checkPart(p) {
     && (p.minRadii === undefined || (Array.isArray(p.minRadii) && p.minRadii.length === 3 && p.minRadii.every(num)));
 }
 const OBJECTS = {
-  tableTops: (o) => Array.isArray(o.points) && o.points.length >= 3 && o.points.every(pt) && num(o.z ?? 0),
+  tableTops: (o) => Array.isArray(o.points) && o.points.length >= 3 && o.points.every(pt) && num(o.z ?? 0) && (o.thickness == null || pos(o.thickness)),
   shapes: (o) => Array.isArray(o.points) && o.points.length >= 2 && o.points.every(pt)
     && ['stroke', 'fill', 'roof'].every((k) => o[k] == null || COLOR.test(o[k])) && ['width', 'opacity', 'z', 'height'].every((k) => o[k] == null || num(o[k])),
+  terrain: (o) => ['hill', 'lake', 'river'].includes(o.kind) && Array.isArray(o.points) && o.points.length >= (o.kind === 'river' ? 2 : 3) && o.points.length <= 500 && o.points.every(pt)
+    && ['bank', 'depth', 'flat'].every((k) => o[k] == null || (num(o[k]) && o[k] >= 0))
+    && (o.kind === 'hill' ? num(o.z) && Object.hasOwn(PROFILES, o.profile) && Object.hasOwn(GROUNDS, o.ground) && (o.marks == null || (Array.isArray(o.marks) && o.marks.length <= 100 && o.marks.every((m) => pt(m) && num(m[2]))))
+      : o.kind === 'lake' ? num(o.level) && num(o.depth) : num(o.depth) && o.points.every((p) => pos(p[2]) && num(p[3]))),
   texts: (o) => pt(o.at) && str(o.text) && pos(o.size) && COLOR.test(o.color) && num(o.angle ?? 0),
   dimensions: (o) => pt(o.a) && pt(o.b),
   images: (o) => pt(o.at) && pos(o.width) && pos(o.height) && IMAGE.test(o.data) && num(o.angle ?? 0) && num(o.opacity ?? 1),
@@ -76,6 +81,7 @@ export function checkPlan(d) {
   if (!(Array.isArray(set.minRadii) && set.minRadii.length === 3 && set.minRadii.every(num))) set.minRadii = base.minRadii;
   if (!(obj(set.fitTolerance) && num(set.fitTolerance.distance) && num(set.fitTolerance.angle))) set.fitTolerance = base.fitTolerance;
   for (const k of ['decimals', 'cautionGrade', 'maxGrade', 'minClearance', 'genericStock', 'gridStep']) if (!num(set[k]) || set[k] < 0) set[k] = base[k];
+  if (set.sideSlope !== undefined && !(pos(set.sideSlope) && set.sideSlope <= 20)) delete set.sideSlope;
   if (!['mm', 'cm', 'inch', 'frac', 'ft'].includes(set.displayUnit)) set.displayUnit = 'mm';
   set.decimals = Math.min(4, Math.round(set.decimals));
   // Keep the original object when nothing had to be filled in, so a round trip is exact.

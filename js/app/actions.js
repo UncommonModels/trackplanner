@@ -3,7 +3,8 @@ import * as D from '../core/doc.js';
 import * as G from '../core/geom.js';
 import * as H from '../core/heights.js';
 import * as F from '../core/flex.js';
-import { boxOf, circle, rectangle, template, nearestEdge } from '../core/shapes.js';
+import { boxOf, circle, rectangle, template, nearestEdge, outlinePoints } from '../core/shapes.js';
+import { GROUNDS, curveThrough, groundAt, nameOf, shapeOf, tableAt } from '../core/terrain.js';
 import { poseOnChain, chainLength, reverseChain } from '../core/path.js';
 import { parseClip } from '../core/file.js';
 import { warningsOf } from '../core/checks.js';
@@ -11,9 +12,12 @@ import { isImperial, formatExact, formatArea } from '../core/units.js';
 import { h, dialog, field, lengthBox, numberBox, selectBox, checkBox, confirmBox, alertBox, showMenu, pickFile } from './dom.js';
 import { trackAt } from './tools.js';
 import { COLORS, caption } from './draw.js';
+import { attachments, refusal, setupIssues } from '../modules/setup.js';
 
 const CLIP = 'track-planner-clip';
 const piecesOf = (ids) => ids.map((id) => ({ kind: 'piece', id }));
+
+const boxSide = (p) => Math.min(...[0, 1].map((c) => Math.max(...p.map((q) => q[c])) - Math.min(...p.map((q) => q[c]))));
 
 export class Actions {
   constructor(app, view) { this.app = app; this.view = view; }
@@ -31,20 +35,49 @@ export class Actions {
     app.lastPiece = id;
     app.lastAdd = { part, id, end: end || null, target: target ? { id: target.id, end: target.end } : null, base: before, doc: app.doc, label };
     if (target) this.selectExit(id, end);
+    app.suggestTolerance(app.libraryOf(part));
   }
   selectExit(id, end) {
-    const { app } = this, part = D.partOf(app.doc, D.pieceOf(app.doc, id)), open = D.usableEnds(app.doc, D.pieceOf(app.doc, id)).filter((e) => !D.links(app.doc).has(D.endKey(id, e)));
+    const { app } = this, part = D.partOf(app.doc, D.pieceOf(app.doc, id)), piece = D.pieceOf(app.doc, id), open = D.usableEnds(app.doc, piece).filter((e) => !e.includes(':') && D.isOpen(app.doc, piece, e));
     const e = open.includes(D.mainExit(part, end)) ? D.mainExit(part, end) : open[0];
     app.select([{ kind: 'piece', id }, ...(e ? [{ kind: 'end', id, end: e }] : [])]);
     if (e) { const p = D.endPose(app.doc, id, e); this.view.ensureVisible(p.x, p.y); }
+  }
+  /** The plan to add a first piece to: an empty one takes over the scale of the library. */
+  baseFor(part) { return D.adoptLibrary(this.doc, this.app.libraryOf(part), isImperial(this.app.unit)); }
+  /** After the first piece: tell what was taken over, and show the new work area. */
+  adopted(was) {
+    const { app } = this, a = was.settings, b = this.doc.settings, out = [];
+    if (a.scale !== b.scale) out.push(`scale ${b.scale} (1:${D.SCALES[b.scale][0]})`);
+    if (a.fitTolerance.distance !== b.fitTolerance.distance) out.push(`a fit tolerance of ${this.len(b.fitTolerance.distance)}`);
+    if (a.workArea !== b.workArea) { out.push(`a work area of ${app.size(...b.workArea)}`); this.view.fitPlan(); }
+    if (out.length) app.say(`The empty plan now uses ${new Intl.ListFormat('en-GB').format(out)}, to suit this track. Undo takes it back.`);
+  }
+  /**
+   * Where the first piece goes: low on the table and heading right, so that left-hand curves,
+   * the way they come out of the palette, stay on it. A full circle then sits in the middle.
+   */
+  firstPose(doc, part) {
+    if (part.kind === 'module') { const [w, h] = doc.settings.workArea; return { x: w / 2 - part.size[0] / 2, y: h - part.size[1] / 2 - 100, h: 270 }; }
+    const lib = this.app.libraryOf(part), radii = (lib?.parts || []).map((p) => p.radius).filter((r) => r > 0 && lib.scale in D.SCALES).sort((a, b) => a - b);
+    const [w, h] = doc.settings.workArea, r = part.kind === 'curve' && part.radius ? part.radius : radii[radii.length >> 1] || doc.settings.minRadii[2], edge = Math.min(3 * part.gauge + 20, h / 4);
+    return { x: w / 2, y: Math.min(h - edge, h / 2 + r), h: 270 };
+  }
+  addFirst(part) {
+    const { app, view } = this, was = app.doc, base = this.baseFor(part), at = this.firstPose(base, part), r = D.addPiece(base, part, D.poseAtEnd(part, Object.keys(part.ends)[0], at));
+    this.added(`Add ${part.number}`, r.doc, r.piece.id);
+    this.adopted(was);
+    const [w, h] = app.doc.settings.workArea, v = view.visible;
+    if (v.x1 > 0 || v.y1 > 0 || v.x2 < w || v.y2 < h) view.fitPlan();
   }
   /** Place a part free at the centre of the view. */
   addLoose(part) {
     const { app } = this;
     if (app.mode !== 'edit') return;
+    if (!app.doc.pieces.length) { this.addFirst(part); return; }
     let [x, y] = this.view.centre;
     const taken = (a, b) => app.doc.pieces.some((p) => { const q = D.geomOf(app.doc, p).box; return Math.hypot((q.x1 + q.x2) / 2 - a, (q.y1 + q.y2) / 2 - b) < 2; });
-    const probe = D.addPiece(app.doc, part, { x: 0, y: 0, h: 270 }), b = D.geomOf(probe.doc, probe.piece).box;
+    const probe = D.addPiece(app.doc, part, { x: 0, y: 0, h: part.kind === 'module' ? 0 : 270 }), b = D.geomOf(probe.doc, probe.piece).box;
     while (taken(x, y)) { x += Math.max(12, part.length * 0.05); y += Math.max(20, part.gauge * 1.6); }
     const d = D.movePieces(probe.doc, [probe.piece.id], G.makeMove(0, [(b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2], [x, y]));
     this.added(`Add ${part.number}`, d, probe.piece.id);
@@ -54,6 +87,7 @@ export class Actions {
     const { app } = this, t = app.targetEnd();
     if (!t || app.mode !== 'edit') return this.addLoose(part);
     const other = D.partOf(app.doc, D.pieceOf(app.doc, t.id));
+    if (part.kind === 'module') return this.addModule(part, t);
     if (!D.partsFit(app.doc.settings, part, other)) {
       app.say(part.gauge === other.gauge && part.rails !== other.rails ? `${part.number} has ${part.rails || 2} rails and cannot join ${other.system}, which has ${other.rails || 2}.` : part.gauge !== other.gauge ? `${part.number} has a gauge of ${formatExact(part.gauge, app.unit)} and cannot join track of ${formatExact(other.gauge, app.unit)}.` : `${part.system} and ${other.system} are different systems. Turn on "Allow mixed track" to join them.`, 'warn');
       return this.addLoose(part);
@@ -62,6 +96,30 @@ export class Actions {
     const end = Object.keys(part.ends)[0], r = D.attachPart(app.doc, part, end, t);
     return this.added(`Add ${part.number}`, r.doc, r.piece.id, end, t);
   }
+  /** A module goes on by the first of its ends that fits; R tries the others. */
+  addModule(part, t) {
+    const { app } = this, ways = attachments(app.doc, part, t);
+    if (!ways.length) { app.say(`${refusal(app.doc, part, t)}.`, 'warn'); return this.addLoose(part); }
+    const w = ways[0], r = D.attachPart(app.doc, part, w.end, w.target);
+    this.added(`Add ${part.number}`, r.doc, r.piece.id, w.end, w.target);
+    if (app.lastAdd) app.lastAdd.goal = t;
+    return this.tellWay(ways, w);
+  }
+  tellWay(ways, w) { if (ways.length > 1) this.app.hint(`Joined by end ${w.end.replace(/:.*/, '')}. R: next of ${ways.length} ways`); }
+  /** R right after adding a module: the next way in which it fits there. */
+  nextWay() {
+    this.redoLast((l) => {
+      const ways = attachments(l.base, l.part, l.goal || l.target), i = ways.findIndex((w) => w.end === l.end && w.target.id === l.target.id && w.target.end === l.target.end);
+      if (ways.length < 2) { this.app.hint('This module fits here in one way only'); return null; }
+      const w = ways[(i + 1) % ways.length];
+      setTimeout(() => this.tellWay(ways, w));
+      return w;
+    });
+  }
+  openModule(id) { return this.modules.open(id); }
+  get canTurnModule() { const { lastAdd: l, doc } = this.app; return !!doc.setup && !!l?.target && l.doc === doc; }
+  /** Why these objects may not move: the board of a module belongs to its ends. */
+  boardBlocks(ids) { const b = this.doc.module?.board; return b && [...ids].includes(b) ? 'the board belongs to the module ends. Its corners can be dragged' : null; }
   repeat() { const p = this.app.recent[0]; if (p) this.addAttached(p); else this.app.hint('Add a piece first; Space then repeats it'); }
   redoLast(change) {
     const { app } = this, l = app.lastAdd;
@@ -71,7 +129,7 @@ export class Actions {
     const r = D.attachPart(l.base, l.part, next.end, next.target);
     app.commit(l.label, r.doc, { amend: true, select: piecesOf([r.piece.id]) });
     app.lastPiece = r.piece.id;
-    app.lastAdd = { ...l, id: r.piece.id, end: next.end, target: next.target, doc: app.doc };
+    app.lastAdd = { ...l, id: r.piece.id, end: next.end, target: next.target, ...(next.goal ? { goal: next.goal } : {}), doc: app.doc };
     this.selectExit(r.piece.id, next.end);
   }
   /** T: attach the last piece by its next end. */
@@ -85,8 +143,13 @@ export class Actions {
   /** M: move the last piece to the next open end of its neighbour. */
   shiftLast() {
     this.redoLast((l) => {
-      const L = D.links(l.base), ends = D.usableEnds(l.base, D.pieceOf(l.base, l.target.id)).filter((e) => !L.has(D.endKey(l.target.id, e)));
+      const p = D.pieceOf(l.base, l.target.id), ends = D.usableEnds(l.base, p).filter((e) => !e.includes(':') && D.isOpen(l.base, p, e));
       if (ends.length < 2) { this.app.hint('The neighbour has no other open end'); return null; }
+      if (l.part.kind === 'module') {
+        const now = ends.indexOf(l.target.end.replace(/:.*/, ''));
+        for (let i = 1; i <= ends.length; i++) { const goal = { id: p.id, end: ends[(now + i) % ends.length] }, w = attachments(l.base, l.part, goal)[0]; if (w) return { ...w, goal }; }
+        return null;
+      }
       return { end: l.end, target: { id: l.target.id, end: ends[(ends.indexOf(l.target.end) + 1) % ends.length] } };
     });
   }
@@ -108,8 +171,8 @@ export class Actions {
   group() { return D.connected(this.doc, this.app.pieceIds); }
   /** Move everything selected, with what is connected to it. Returns false when it may not move. */
   apply(label, move) {
-    const { app } = this, ids = this.group(), why = D.blockedBy(app.doc, ids);
-    if (why) { app.hint(`This track cannot be moved: ${why}`); return false; }
+    const { app } = this, ids = this.group(), why = D.blockedBy(app.doc, ids) || this.boardBlocks(app.objectIds);
+    if (why) { app.hint(`This cannot be moved: ${why}`); return false; }
     const objects = new Set(app.objectIds);
     this.addTableContents(objects, ids);
     let d = ids.size ? D.autoConnect(D.movePieces(app.doc, ids, move), ids) : app.doc;
@@ -179,6 +242,7 @@ export class Actions {
     if (joints.length && !app.pieceIds.length && !app.objectIds.length) return this.disconnect();
     const ids = [...app.pieceIds, ...app.objectIds], why = D.blockedBy(doc, app.pieceIds);
     if (!ids.length) return undefined;
+    if (this.boardBlocks(app.objectIds)) { app.hint('The board of a module cannot be deleted'); return undefined; }
     if (why) { app.hint(`This track cannot be deleted: ${why}`); return undefined; }
     const s = new Set(app.pieceIds), edge = doc.joints.filter((j) => s.has(j.a[0]) !== s.has(j.b[0])).map((j) => (s.has(j.a[0]) ? j.b : j.a));
     return app.commit('Delete', D.deleteItems(doc, ids), { select: edge.length === 1 ? { kind: 'end', id: edge[0][0], end: edge[0][1] } : [] });
@@ -409,7 +473,7 @@ export class Actions {
       if (loose.length) d = H.setPiecesHeight(d, loose, 0);
     }
     d = H.shiftHeights(d, ids, by.current);
-    for (const id of app.objectIds) d = D.updateObject(d, id, (o) => ({ z: (o.z || 0) + by.current }));
+    for (const id of app.objectIds) d = D.updateObject(d, id, (o) => (o.kind === 'lake' ? { level: o.level + by.current } : o.kind === 'river' ? { points: o.points.map((p) => [p[0], p[1], p[2], p[3] + by.current]) } : { z: (o.z || 0) + by.current }));
     app.commit('Raise or lower', d);
   }
   clearHeight() {
@@ -476,20 +540,64 @@ export class Actions {
   tree() {
     this.input.setTool({ name: 'tree', hint: 'Click to plant trees. Esc ends', cursor: 'crosshair', click: ([x, y]) => { const k = D.SCALES[this.doc.settings.scale][0], r = 3200 / k; this.app.commit('Add tree', D.addObject(this.doc, 'shapes', { points: circle(x, y, r, 14), closed: true, fill: '#7fa866', stroke: '#4c6b3a', width: 1, z: 0, height: 9000 / k, opacity: 0.9, symbol: 'tree', name: 'Tree' }).doc); } });
   }
+  /** Usual sizes in this scale, in round numbers of the shown unit. */
+  landSizes() {
+    const k = D.SCALES[this.doc.settings.scale][0], step = this.app.unit === 'mm' || this.app.unit === 'cm' ? 5 : 6.35, fit = (v, s = step) => Math.max(s, Math.round(v / s) * s);
+    return { radius: fit(26000 / k, step * 4), high: fit(9600 / k), wide: fit(6400 / k), deep: Math.min(8, fit(1300 / k, step / 5)), bank: fit(3200 / k), flat: fit(9600 / k) };
+  }
+  land(kind, points, extra = {}) {
+    const S = this.landSizes(), at = (p) => { const g = groundAt(this.doc, p[0], p[1]), t = tableAt(this.doc, p[0], p[1]); return g ? g.z - (t?.z || 0) : 0; }, low = this.app.unit === 'mm' || this.app.unit === 'cm' ? 2 : 1.5875;
+    let obj = { kind, points, smooth: true, bank: S.bank, depth: S.deep };
+    if (kind === 'hill') obj = { kind, points, smooth: true, z: S.high, flat: S.flat, profile: 'gentle', ground: 'grass' };
+    else if (kind === 'lake') obj.level = Math.min(...points.map(at)) - low;
+    else { let was = Infinity; obj = { ...obj, closed: false, points: points.map((p) => [p[0], p[1], S.wide, (was = Math.min(was, at(p) - low))]) }; }
+    this.addObject('terrain', { ...obj, ...extra }, `Add ${nameOf(obj).toLowerCase()}`);
+  }
+  /** Ready-made hill or pond: a click gives the usual size, dragging any other. */
+  landTool(kind, form) {
+    const { app } = this, input = this.input, S = this.landSizes(), R = kind === 'lake' ? S.radius * 0.5 : S.radius, N = 12;
+    let a = null, b = null;
+    const ring = (x, y, rx, ry) => Array.from({ length: N }, (_, i) => { const t = (i * 2 * Math.PI) / N; return [x + rx * Math.cos(t), y + ry * Math.sin(t)]; });
+    const shape = () => { if (!a) return null; if (!b || G.dist(...a, ...b) < 5) return form === 'oval' ? ring(...a, R * 1.5, R * 0.8) : ring(...a, R, R); return form === 'oval' ? ring((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(5, Math.abs(b[0] - a[0]) / 2), Math.max(5, Math.abs(b[1] - a[1]) / 2)) : ring(...a, G.dist(...a, ...b), G.dist(...a, ...b)); };
+    input.setTool({
+      name: kind, cursor: 'crosshair', hint: form === 'oval' ? 'Click for the usual size, or drag from corner to corner' : 'Click for the usual size, or drag from the centre outwards',
+      down: (p) => { a = p; b = null; }, drag: (p) => { b = p; app.hint(form === 'oval' ? `${this.len(Math.abs(b[0] - a[0]))} × ${this.len(Math.abs(b[1] - a[1]))}` : `Radius ${this.len(G.dist(...a, ...b))}`); },
+      up: (p) => { a ||= p; const s = shape(); a = b = null; input.setTool(null); this.land(kind, s, kind === 'hill' ? { flat: Math.min(S.flat, boxSide(s) * 0.3) } : {}); },
+      paint: (ctx, px) => { const s = shape(); if (!s) return; ctx.strokeStyle = COLORS.select; ctx.lineWidth = 2 * px; ctx.beginPath(); curveThrough(s, true).forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.stroke(); },
+    });
+  }
+  /** Flat ground on the selected table top, or on the only one there is. */
+  async groundCover() {
+    const { app } = this, d = this.doc, [w, t] = d.settings.workArea, chosen = app.objects.find((o) => o.coll === 'tableTops')?.obj || (d.tableTops.length === 1 ? d.tableTops[0] : null);
+    if (!chosen && d.tableTops.length) { app.hint('Select the table top first'); return; }
+    const kind = selectBox(Object.entries(GROUNDS).map(([k, [n]]) => [k, n]), 'grass');
+    if (!await dialog({ title: 'Ground', body: [h('p', null, `Covers ${chosen ? 'the table top' : 'the work area'} with flat ground. Hills, lakes and rivers go on top.`), field('Surface', kind)], buttons: [{ label: 'Cancel', value: false }, { label: 'Add', primary: true }] })) return;
+    const o = { id: D.uuid(), layer: d.activeLayer, kind: 'hill', points: chosen ? outlinePoints(chosen).map((p) => [p[0], p[1]]) : rectangle(0, 0, w, t), smooth: false, z: 0, flat: 0, profile: 'gentle', ground: kind.value, name: 'Ground' };
+    app.commit('Add ground', { ...d, terrain: [o, ...d.terrain] }, { select: { kind: 'object', id: o.id } });
+  }
+  addMark(id, pt) {
+    const o = D.findObject(this.doc, id).obj, s = shapeOf(o), p = pt || s.middle, z = s.height(p[0], p[1]) ?? o.z;
+    this.app.commit('Add height point', D.updateObject(this.doc, id, { marks: [...(o.marks || []), [p[0], p[1], Math.round(z * 10) / 10]] }));
+  }
+  /** Apply the way out that a warning offers. */
+  fixWarning(w) {
+    this.app.commit(w.fix.label, D.updatePieces(this.doc, w.pieces, { style: w.fix.style }), { select: w.pieces.map((id) => ({ kind: 'piece', id })) });
+  }
   /** Lines and free-form areas, corner by corner. kind: line, surface, road or table. */
   drawPolyline(kind) {
-    const { app } = this, input = this.input, closed = kind === 'surface' || kind === 'table', pts = [];
+    const { app } = this, input = this.input, closed = ['surface', 'table', 'hill', 'lake'].includes(kind), land = ['hill', 'lake', 'river'].includes(kind), pts = [];
     let next = null;
     const finish = () => {
       input.setTool(null);
       if (pts.length < (closed ? 3 : 2)) { app.hint('Nothing was added: too few corners'); return; }
       const k = D.SCALES[app.doc.settings.scale][0];
-      if (kind === 'table') this.addObject('tableTops', { points: pts, z: 0, name: '' }, 'Add table top');
+      if (land) this.land(kind, pts, kind === 'hill' ? { flat: Math.min(this.landSizes().flat, boxSide(pts) * 0.3) } : {});
+      else if (kind === 'table') this.addObject('tableTops', { points: pts, z: 0, name: '' }, 'Add table top');
       else this.addObject('shapes', { points: pts, closed, z: 0, opacity: 1, ...(closed ? { fill: '#dfe7d5', stroke: '#6b7a55', width: 1 } : kind === 'road' ? { stroke: '#8d9196', width: 6000 / k, symbol: 'road', name: 'Road' } : { stroke: '#444444', width: 2 }) }, closed ? 'Add surface' : kind === 'road' ? 'Add road' : 'Add line');
     };
     let lastClick = 0;
     input.setTool({
-      name: kind, cursor: 'crosshair', finish, hint: 'Click each corner. Enter or double-click finishes, Backspace removes the last. Shift: 45°. Ctrl: snap to corners',
+      name: kind, cursor: 'crosshair', finish, hint: kind === 'river' ? 'Click along the river, downstream. Enter or double-click finishes, Backspace removes the last point' : 'Click each corner. Enter or double-click finishes, Backspace removes the last. Shift: 45°. Ctrl: snap to corners',
       hover: (p, e) => { next = input.guide(p, e, pts.at(-1)); if (pts.length) app.hint(`${this.len(G.dist(...pts.at(-1), ...next))}. Enter or double-click finishes`); },
       up: (p, e) => {
         const q = input.guide(p, e, pts.at(-1)), now = performance.now();
@@ -576,7 +684,7 @@ export class Actions {
     for (const c of D.COLLECTIONS) if (d[c].some((o) => ids.has(o.id))) { const a = d[c].filter((o) => !ids.has(o.id)), b = d[c].filter((o) => ids.has(o.id)); d[c] = front ? [...a, ...b] : [...b, ...a]; }
     app.commit(front ? 'Bring to front' : 'Send to back', d);
   }
-  addCorner(id, pt) { const o = D.findObject(this.doc, id).obj, e = nearestEdge(o, ...pt); this.app.commit('Add corner', D.updateObject(this.doc, id, { points: [...o.points.slice(0, e.i + 1), [e.x, e.y], ...o.points.slice(e.i + 1)] })); }
+  addCorner(id, pt) { const o = D.findObject(this.doc, id).obj, e = nearestEdge(o, ...pt); this.app.commit('Add corner', D.updateObject(this.doc, id, { points: [...o.points.slice(0, e.i + 1), [e.x, e.y, ...(o.kind === 'river' ? [2, 3].map((k) => (o.points[e.i][k] + o.points[e.i + 1][k]) / 2) : [])], ...o.points.slice(e.i + 1)] })); }
   corner(id, i, change) {
     const o = D.findObject(this.doc, id).obj;
     if (!change) { if (o.points.length <= (o.closed === false ? 2 : 3)) { this.app.hint('Too few corners would remain'); return; } this.app.commit('Delete corner', D.updateObject(this.doc, id, { points: o.points.filter((_, k) => k !== i) })); } else this.app.commit('Round corner', D.updateObject(this.doc, id, { points: o.points.map((p, k) => (k === i ? [p[0], p[1], ...(change.r ? [change.r] : [])] : p)) }));
@@ -656,6 +764,11 @@ export class Actions {
       const locked = this.doc.images.filter((o) => o.locked);
       return [item('paste'), item('selectAll'), '-', item('fit', 'Fit plan'), item('measure'), item('cutTool'), ...(locked.length && !app.readOnly ? ['-', { label: locked.length === 1 ? 'Unlock picture' : 'Unlock pictures', icon: 'unlock', run: () => app.commit('Unlock picture', { ...this.doc, images: this.doc.images.map((o) => (o.locked ? { ...o, locked: false } : o)) }, { select: { kind: 'object', id: locked[0].id } }) }] : [])];
     }
+    if (this.doc.setup && (hit.kind === 'piece' || hit.kind === 'end' || hit.kind === 'joint')) {
+      if (hit.kind === 'joint') return [item('disconnect')];
+      if (hit.kind === 'end') return [item('repeat', 'Attach last module again'), ...app.recent.slice(0, 6).map((p) => ({ label: `Attach ${p.name}`, run: () => this.addAttached(p) }))];
+      return [item('openModule', 'Open this module'), '-', item('rotL'), item('rotR'), item('rotate'), item('glue'), item('disconnect'), '-', item('connected'), item('label', 'Label...'), item('delete')];
+    }
     if (hit.kind === 'joint') return [item('disconnect'), item('reconnect'), item('isolate', 'Isolated joint'), '-', item('height', 'Set height...'), item('slope', 'Create slope...'), item('clearHeight'), item('lockHeight')];
     if (hit.kind === 'end') return [item('repeat', 'Attach last piece again'), ...app.recent.slice(0, 5).map((p) => ({ label: `Attach ${p.number} ${p.name}`, run: () => this.addAttached(p) })), '-', item('join', 'Join to another end...'), item('connect', 'Connect the two ends'), '-', item('height', 'Set height...'), item('slope', 'Create slope...'), item('clearHeight')];
     if (hit.kind === 'piece') {
@@ -669,7 +782,7 @@ export class Actions {
     if (o.points && !app.readOnly) {
       const i = o.points.findIndex((q) => G.dist(q[0], q[1], ...pt) * this.view.scale < 12);
       if (i < 0) out.push({ label: 'Add corner here', icon: 'addcorner', run: () => this.addCorner(o.id, pt) });
-      else out.push({ label: 'Round corner...', icon: 'edit', run: () => this.roundCorner(o.id, i) }, { label: 'Delete corner', icon: 'trash', run: () => this.corner(o.id, i, null) });
+      else out.push(...(o.kind ? [] : [{ label: 'Round corner...', icon: 'edit', run: () => this.roundCorner(o.id, i) }]), { label: 'Delete corner', icon: 'trash', run: () => this.corner(o.id, i, null) });
       out.push('-');
     }
     if (f.coll === 'images') out.push(item('calibrate', 'Calibrate...'), '-');
@@ -680,8 +793,14 @@ export class Actions {
   warnings() {
     const d = this.doc, c = this.warnCache;
     if (c && c.doc === d && c.unit === this.app.unit) return c.list;
-    this.warnCache = { doc: d, unit: this.app.unit, list: warningsOf(d, this.app.unit) };
+    this.warnCache = { doc: d, unit: this.app.unit, list: this.allWarnings(d) };
     return this.warnCache.list;
+  }
+  allWarnings(d) {
+    const { unit, flat } = this.app, list = warningsOf(flat, unit);
+    if (!d.setup) return list;
+    const of = new Map(flat.pieces.map((p) => [p.id, p.of || p.id]));
+    return [...setupIssues(d, unit).map((i) => ({ level: i.level === 'info' ? 'advice' : i.level, text: `${i.text}${i.count > 1 ? ` (${i.count} times)` : ''}`, pieces: [...new Set(i.ids)], x: i.x, y: i.y })), ...list.map((w) => ({ ...w, pieces: [...new Set(w.pieces.map((id) => of.get(id) || id))] }))];
   }
   async setLabel() {
     const p = this.app.pieces[0], i = h('input', { type: 'text', value: p.label || '', maxLength: 60 });

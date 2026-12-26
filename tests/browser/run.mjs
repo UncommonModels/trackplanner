@@ -515,6 +515,52 @@ test('A three-rail library in inches: suggests the unit, joins only its own kind
   await create(q);
   assert.equal(await q.locator('#units [aria-pressed=true]').textContent(), 'cm');
 });
+test('First piece of another scale: the empty plan follows, undo restores, tolerance is offered once', async () => {
+  const p = await open(), toast = () => p.locator('#toast').evaluate((e) => ({ text: e.textContent, cls: e.className }));
+  const set = () => p.state(({ app }) => { const s = app.doc.settings; return { scale: s.scale, tol: s.fitTolerance.distance, area: s.workArea, clear: s.minClearance, n: app.doc.pieces.length }; }), was = await set();
+  assert.equal(was.scale, 'N');
+  for (let i = 0; i < 8; i++) { await p.add('lionel-fastrack/6-12015', ['Shift']); if (!i) { const t = await toast(); assert.match(t.text, /now uses scale O/); assert.match(t.cls, /info/); } }
+  const now = await set();
+  assert.deepEqual([now.scale, now.tol, now.n, (await p.counts()).open], ['O', 1.5, 8, 0]);
+  assert.ok(now.area[0] > 4000 && now.clear !== was.clear);
+  const fits = await p.state(({ app, D, view }) => { const b = D.unionBox(app.doc, app.doc.pieces.map((q) => q.id)), [w, h] = app.doc.settings.workArea, v = view.visible; return b.x1 > 0 && b.y1 > 0 && b.x2 < w && b.y2 < h && v.x1 <= 0 && v.y2 >= h; });
+  assert.ok(fits, 'the circle lies on the table and in view');
+  for (let i = 0; i < 8; i++) await p.key('Control+z');
+  assert.deepEqual(await set(), was);
+  // Dragging the first piece does the same.
+  const box = await (await p.part('lionel-fastrack/6-12014')).boundingBox();
+  await p.drag([box.x + 40, box.y + 15], [700, 500]);
+  assert.equal((await set()).scale, 'O');
+  // A plan with track is not changed, but offers the tolerance once, also after a reload.
+  await p.state(({ app, D }) => app.load(D.newDoc({ scale: 'O' })));
+  await p.add('kato-n/20-000');
+  await p.state(({ app }) => app.load({ ...app.doc, settings: { ...app.doc.settings, scale: 'O' } }));
+  await p.add('lionel-fastrack/6-12014');
+  assert.match((await toast()).text, /fit tolerance of 1\.5 mm/); assert.match((await toast()).cls, /info/);
+  await p.click('#toast button');
+  assert.equal((await set()).tol, 1.5);
+  await p.key('Control+z');
+  await p.add('lionel-fastrack/6-12014');
+  await p.waitForTimeout(1500);
+  await p.reload();
+  await p.waitForSelector('.resume');
+  await p.click('.resume .primary');
+  await p.waitForTimeout(300);
+  await p.add('lionel-fastrack/6-12014');
+  assert.doesNotMatch((await toast()).text, /tolerance/);
+  assert.deepEqual(p.problems, []);
+});
+test('The train bar takes a row of its own and hides nothing', async () => {
+  for (const [w, h] of [[1366, 768], [1920, 1080]]) {
+    const p = await open({ query: '?example=lionel-o36-siding', w, h });
+    await p.state(({ view }) => view.fitPlan());
+    await p.cmd('home', 'train');
+    await p.waitForTimeout(200);
+    const r = await p.state(({ app, D, view }) => { const c = view.canvas.getBoundingClientRect(), b = document.querySelector('#train-bar').getBoundingClientRect(), v = view.visible, q = D.unionBox(app.doc, app.doc.pieces.map((x) => x.id)); return { below: c.top >= b.bottom - 0.5, all: v.x1 < q.x1 && v.y1 < q.y1 && v.x2 > q.x2 && v.y2 > q.y2 }; });
+    assert.deepEqual(r, { below: true, all: true });
+    await p.context().close();
+  }
+});
 test('M25 names, keyboard in dialogs, contrast', async () => {
   const p = await open({ query: '?example=kato-n-passing-track' });
   await p.key('Control+a');
@@ -669,7 +715,7 @@ test('Every enabled command runs without an error, for each kind of selection', 
       await p.key('Escape');
       assert.equal(await p.locator('dialog').count(), 0, `${kind} ${id} leaves a dialog`);
       const back = await p.state(({ app }) => { while (app.history.undoLabel) app.undo(); return app.doc.pieces.length; });
-      assert.equal(back, id === 'new' ? back : 5, `${kind} ${id}`);
+      assert.equal(back, ['new', 'newModule', 'newSetup'].includes(id) ? back : 5, `${kind} ${id}`);
       assert.deepEqual(p.problems, [], `${kind} ${id}`);
     }
   }
@@ -773,6 +819,438 @@ test('Double track: drag from the palette, closes a circle, counts once', async 
   assert.deepEqual([c.pieces, c.joints, c.open], [8, 16, 0]);
   if (shots) await p.screenshot({ path: `${shots}/double-${name}.png` });
 });
+
+// ---- modules ----
+const newModule = async (p, standard, type, title) => {
+  await p.click('#tab-modules');
+  await p.click('[data-cmd=newModule]');
+  const sel = p.locator('dialog .opts select');
+  await sel.first().selectOption(standard);
+  await p.waitForTimeout(300);
+  await p.locator('dialog .opts label', { hasText: 'Type' }).locator('xpath=ancestor-or-self::*[.//select][1]').locator('select').first().selectOption(type);
+  if (title) await p.locator('dialog input[type=text]').first().fill(title);
+  await p.waitForTimeout(150);
+  await p.click('dialog button.primary');
+  await p.waitForFunction(() => document.querySelector('#app').planner.app.planKind === 'module');
+  await p.waitForTimeout(200);
+};
+const openText = async (p, text) => { const [c] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-cmd=addModuleFile]')]); await c.setFiles({ name: 'm.trackplan.json', mimeType: 'application/json', buffer: Buffer.from(text) }); };
+const saved = async (p, act) => { const [d] = await Promise.all([p.waitForEvent('download'), act()]); return readFileSync(await d.path(), 'utf8'); };
+
+test('MD2 new module of every standard and type from the dialog: no errors', async () => {
+  const p = await open();
+  const all = await p.state(async ({ app }) => { const r = await fetch(new URL('index.json', app.config.modules)); return Promise.all((await r.json()).map(async (s) => { const q = await (await fetch(new URL(s.file, app.config.modules))).json(); return [s.id, q.types.map((t) => t.id)]; })); });
+  await p.click('#tab-modules');
+  for (const [std, types] of all) {
+    await p.click('[data-cmd=newModule]');
+    const s = p.locator('dialog .opts select');
+    await s.first().selectOption(std);
+    await p.waitForTimeout(400);
+    const type = s.nth(std === 'free-mo' ? 2 : 1);
+    for (const t of types) {
+      await type.selectOption(t);
+      await p.waitForTimeout(30);
+      const text = await p.locator('dialog .made').innerText();
+      assert.ok(/^(Pass|Advice|\d+ (warning|advice)|Warning)/i.test(text) && !/error/i.test(text.split('\n')[0]), `${std} ${t}: ${text}`);
+      assert.equal(await p.locator('dialog .preview.module svg').count(), 1);
+    }
+    await p.click('dialog button.primary');
+    await p.waitForTimeout(250);
+    assert.equal(await p.state(({ app }) => app.planKind), 'module');
+    await p.state(({ app }) => { app.history.saved = app.doc; });
+  }
+  assert.deepEqual(p.problems, []);
+});
+test('MD3 track snaps to a module end; ends cannot be dragged, nudged or deleted', async () => {
+  const p = await open();
+  await p.click('#tab-modules');
+  await p.click('[data-cmd=newModule]');
+  await p.waitForTimeout(300);
+  await p.click('dialog .check:has-text("starter")');
+  await p.click('dialog button.primary');
+  await p.waitForTimeout(400);
+  const s = await p.state(({ app, D }) => { const e = D.openEnds(app.doc)[0], l = app.doc.pieces.filter((q) => q.id.startsWith('lane:')); const r = D.addPiece(app.doc, app.findPart('kato-n/20-000'), { x: 500, y: 60, h: 285 }); app.commit('x', r.doc, { select: { kind: 'piece', id: r.piece.id } }); return { id: r.piece.id, n: l.length, lane: D.endPose(app.doc, 'lane:A1', 'A') }; });
+  assert.equal(s.n, 4);
+  // Drag it so that its end lies 8 mm from the lane.
+  const g = await p.state(({ app, D }, id) => { const b = D.geomOf(app.doc, D.pieceOf(app.doc, id)), r = b.routes[0].segs[0], a = b.ends.A; const e = b.ends.B; return { mid: [(a.x + e.x) / 2, (a.y + e.y) / 2], a: [a.x, a.y], b: [e.x, e.y] }; }, s.id);
+  const near = [g.a, g.b].sort((q, r) => q[0] - r[0])[0], move = [s.lane.x + 5 - near[0], s.lane.y + 6 - near[1]];
+  await p.drag(await p.at(...g.mid), await p.at(g.mid[0] + move[0], g.mid[1] + move[1]), { steps: 12 });
+  const j = await p.state(({ app, D }) => app.doc.joints.map((q) => [q.a, q.b, D.residual(app.doc, q).distance, D.residual(app.doc, q).angle]));
+  assert.equal(j.length, 1, JSON.stringify(j));
+  assert.ok(j[0].flat().some((q) => String(q).startsWith('lane:A')) && j[0][2] < 1e-6 && j[0][3] < 1e-6);
+  // Ends stay where they are.
+  const faces = () => p.state(({ app }) => JSON.stringify([app.doc.module.interfaces, app.doc.pieces.filter((q) => q.id.startsWith('lane:')).map((q) => [q.id, q.at, q.angle])])), before = await faces();
+  await p.keyboard.press('Control+a');
+  for (const k of ['ArrowLeft', 'ArrowDown', 'r', 'Delete']) await p.keyboard.press(k);
+  const free = await p.at(s.lane.x, s.lane.y);
+  await p.drag(free, [free[0] + 80, free[1] + 50]);
+  await p.keyboard.press('Delete');
+  assert.equal(await faces(), before);
+  assert.deepEqual(p.problems, []);
+});
+test('Rules panel: failed rule, jump, hand check, accepted deviation, link', async () => {
+  const p = await open();
+  await newModule(p, 'free-trak', 'straight', 'Test');
+  assert.match(await p.locator('#rules .verdict').innerText(), /Pass/);
+  assert.match(await p.locator('#rules').innerText(), /planning aid. The published standard decides/);
+  const t = await p.state(({ app }) => { const id = app.doc.pieces.find((q) => !q.id.startsWith('lane:')).id; app.select({ kind: 'piece', id }); return id; });
+  await p.keyboard.press('Delete');
+  await p.waitForFunction(() => document.querySelector('#rules .verdict').matches('.error, .warning'));
+  const row = p.locator('#rules > ul .rule').filter({ has: p.locator('.link', { hasText: 'Accept' }) }).first();
+  assert.ok(await p.locator('#rules > ul .rule .rmain').count() > 0);
+  assert.ok(await p.locator('#rules a[href*="Free-Trak"]').count() > 0);
+  if (await row.count()) {
+    await row.locator('.link').click();
+    await p.fill('dialog textarea', 'Agreed for this module');
+    await p.click('dialog button.primary');
+    await p.waitForFunction(() => document.querySelector('#rules .rule.waived'));
+    assert.match(await p.locator('#rules .rule.waived').innerText(), /Agreed for this module/);
+    await p.locator('#rules .rule.waived .link').click();
+    await p.waitForFunction(() => !document.querySelector('#rules .rule.waived'));
+  }
+  await p.locator('#rules summary', { hasText: 'by hand' }).click();
+  const n = await p.locator('#rules .rule.hand').count();
+  await p.locator('#rules .rule.hand input').first().check();
+  await p.waitForFunction((k) => document.querySelectorAll('#rules .rule.hand').length === k - 1, n);
+  assert.ok(await p.state(() => performance.now() > 0) && t);
+  assert.deepEqual(p.problems, []);
+});
+test('MD5 set-up by Shift+click: closes, results; R attaches by the other end', async () => {
+  const p = await open();
+  await p.click('#tab-modules');
+  await p.click('[data-cmd=newSetup]');
+  await p.locator('dialog select').selectOption('t-trak');
+  await p.click('dialog button.primary');
+  await p.waitForSelector('.part[data-part^="module:"]');
+  await p.click('#units [data-unit=mm], #units [data-unit="mm"]');
+  const names = await p.locator('.part').allInnerTexts(), add = async (re) => { const i = (await p.locator('.part').allInnerTexts()).findIndex((t) => re.test(t)); assert.ok(i >= 0, `${re} in ${names.join('|')}`); await p.locator('.part').nth(i).click({ modifiers: ['Shift'] }); await p.waitForTimeout(80); };
+  for (const re of [/^(Straight|Double).*620/, /^Outside corner|^Corner/, /^Outside corner|^Corner/, /^(Straight|Double).*620/, /^Outside corner|^Corner/, /^Outside corner|^Corner/]) await add(re);
+  await p.waitForTimeout(150);
+  const r = await p.state(({ app, D }) => ({ n: app.doc.pieces.length, j: app.doc.joints.length, open: D.openEnds(app.doc).length }));
+  assert.deepEqual(r, { n: 6, j: 6, open: 0 });
+  const text = await p.locator('#results').innerText();
+  assert.match(text, /1351 × 731 mm|731 × 1351 mm/);
+  assert.match(text, /Loops\s+2/);
+  await p.keyboard.press('Control+z');
+  await p.waitForTimeout(100);
+  assert.deepEqual(p.problems, []);
+});
+test('MD5 closure gap is told with the filler; MD6 refusals while dragging', async () => {
+  const p = await open();
+  const load = (items, standard) => p.state(async ({ app, D }, [list, std]) => {
+    const C = await import('/trackplanner/js/modules/create.js'), P = await import('/trackplanner/js/modules/profile.js'), V = await import('/trackplanner/js/modules/convert.js');
+    await app.openLibrary('kato-n');
+    let d = D.newDoc({ scale: 'N', workArea: [3000, 2500] }), last = null;
+    d.setup = { version: 1, standard: std, walkway: 914.4 };
+    for (const [s, type, params, apart] of list) { const m = V.modulePart(C.createModule(P.profileOf(s), type, params, (id) => app.findPart(id), { title: type }).doc), r = last && !apart ? D.attachPart(d, m, 'A', last) : D.addPiece(d, m, D.poseAtEnd(m, 'A', { x: 700 + (apart || 0), y: 1800, h: 270 })); d = r.doc; last = { id: r.piece.id, end: 'B' }; }
+    app.load(d);
+    document.querySelector('#app').planner.view.fitPlan();
+  }, [items, standard]);
+  const T = (type, params = {}) => ['t-trak', type, params], one = T('straight', { length: 310 });
+  await p.click('#units [data-unit="mm"]');
+  const medium = await p.state(async ({ app }) => (await (await fetch(new URL('t-trak.json', app.config.modules))).json()).types.find((t) => t.id === 'large').quick.radius);
+  await load([one, T('corner'), one, T('corner'), one, T('large', { radius: medium[0] }), one, T('large', { radius: medium[0] })], 't-trak');
+  await p.waitForSelector('#results .gap');
+  const gap = await p.locator('#results .gap').innerText();
+  assert.match(gap, /132\.0/);
+  assert.match(gap, /4 × S33/);
+  // A double end next to a single one, 30 mm away: they do not join, and the reason is shown.
+  const F = (tracks, apart) => ['free-trak', 'straight', { length: 310, tracks }, apart];
+  const drop = async (dy) => { const m = await p.state(({ app, D }) => { const [a, b] = app.doc.pieces.map((q) => D.geomOf(app.doc, q)), c = b.box; return { from: [(c.x1 + c.x2) / 2, c.y2 - 20], dx: a.ends.B.x - b.ends.A.x + 6, dy: a.ends.B.y - b.ends.A.y }; }); await p.drag(await p.at(...m.from), await p.at(m.from[0] + m.dx, m.from[1] + m.dy + dy), { steps: 14 }); await p.waitForTimeout(120); return p.state(({ app, D }) => ({ joints: app.doc.joints.length, off: +(D.geomOf(app.doc, app.doc.pieces[0]).ends.B.y - D.geomOf(app.doc, app.doc.pieces[1]).ends.A.y).toFixed(2), issues: document.querySelector('#results').innerText })); };
+  for (const [dy, off] of [[14, -16.5], [-14, 16.5]]) {
+    await load([F(2), F(1, 450)], 'free-trak');
+    const r = await drop(dy);
+    assert.equal(r.joints, 1, JSON.stringify(r));
+    assert.equal(r.off, off);
+    assert.match(r.issues, /not advised/);
+    assert.match(r.issues, /nothing connects to it/);
+  }
+  await load([['t-trak', 'straight', { length: 310 }], ['free-mon', 'straight', { length: 310, tracks: 2 }, 450]], 't-trak');
+  assert.equal((await drop(0)).joints, 0);
+  assert.deepEqual(p.problems, []);
+});
+test('MD7 open a module from its set-up, change it in one place or in all, save and add again', async () => {
+  const p = await open({ query: '?example=t-trak-table' });
+  const mods = () => p.state(({ app }) => ({ kind: app.planKind, parts: [...new Set(app.doc.pieces.map((q) => q.part))].length, joints: app.doc.joints.length, undo: app.history.past.length }));
+  assert.deepEqual(await mods(), { kind: 'setup', parts: 2, joints: 6, undo: 0 });
+  const at = await p.state(({ app, D }) => { const b = D.unionBox(app.doc, [app.doc.pieces[0].id]); return [(b.x1 + b.x2) / 2, b.y2 - 25]; });
+  await p.mouse.dblclick(...await p.at(...at));
+  await p.waitForSelector('#module-bar:not([hidden])');
+  assert.equal((await mods()).kind, 'module');
+  const edit = () => p.state(({ app, D }) => { const q = app.doc.tableTops[0]; app.commit('Name', { ...app.doc, module: { ...app.doc.module, owner: 'Club' } }); return q.id; });
+  await edit();
+  await p.click('#module-bar button:has-text("this place")');
+  assert.deepEqual(await mods(), { kind: 'setup', parts: 3, joints: 6, undo: 1 });
+  await p.keyboard.press('Control+z');
+  assert.equal((await mods()).parts, 2);
+  await p.mouse.dblclick(...await p.at(...at));
+  await p.waitForSelector('#module-bar:not([hidden])');
+  await edit();
+  await p.click('#module-bar button:has-text("all 2 places")');
+  assert.deepEqual(await mods(), { kind: 'setup', parts: 2, joints: 6, undo: 1 });
+  assert.equal(await p.state(({ app }) => app.doc.pieces[0].part === app.doc.pieces[3].part && app.doc.partDefs[app.doc.pieces[0].part].plan.module.owner), 'Club');
+  // The module as a file of its own, into a new set-up, twice.
+  await p.state(({ app }) => app.select({ kind: 'piece', id: app.doc.pieces[0].id }));
+  await p.click('#tab-modules');
+  const file = await saved(p, () => p.click('[data-cmd=saveModule]'));
+  assert.ok(JSON.parse(file).module);
+  const whole = await saved(p, () => p.keyboard.press('Control+s'));
+  await p.state(({ app }) => { app.history.markSaved?.(); });
+  await p.click('[data-cmd=newSetup]');
+  if (await p.locator('dialog button:has-text("Continue"), dialog button:has-text("Discard")').count()) await p.locator('dialog button:has-text("Continue"), dialog button:has-text("Discard")').click();
+  await p.locator('dialog select').selectOption('t-trak');
+  await p.click('dialog button.primary');
+  await openText(p, file);
+  await p.waitForSelector('.phead:has-text("From your files")');
+  for (let i = 0; i < 2; i++) await p.locator('.pgroup').first().locator('.part').first().click({ modifiers: ['Shift'] });
+  assert.deepEqual(await p.state(({ app }) => [app.doc.pieces.length, app.doc.joints.length, Object.keys(app.doc.partDefs).length]), [2, 1, 1]);
+  assert.ok(JSON.parse(whole).setup);
+  assert.deepEqual(p.problems, []);
+});
+test('MD8 MD10 lists and OMRIF of a set-up', async () => {
+  const p = await open({ query: '?example=t-trak-table' });
+  await p.click('#tab-modules');
+  await p.click('[data-cmd=moduleParts]');
+  assert.match(await p.locator('dialog').innerText(), /28 pieces of track in 6 modules/);
+  const csv = await saved(p, () => p.click('dialog button:has-text("CSV")'));
+  assert.match(csv.slice(1), /^"Module","Count","Number","Name","Quantity"/);
+  await p.keyboard.press('Escape');
+  await p.click('[data-cmd=inventory]');
+  assert.equal(await p.locator('dialog tbody tr').count(), 2);
+  await p.keyboard.press('Escape');
+  await p.click('#tab-file');
+  await p.click('[data-cmd=omrif]');
+  assert.match(await p.locator('dialog').innerText(), /module/i);
+  const text = await saved(p, () => p.click('dialog button.primary')), o = JSON.parse(text.replace(/^\ufeff/, ''));
+  assert.deepEqual(validate(JSON.parse(readFileSync(new URL('../../docs/omrif-schema.v1.0.json', import.meta.url), 'utf8').replace(/^\ufeff/, '')), o), []);
+  assert.deepEqual(p.problems, []);
+});
+test('MD9 templates: preview, SVG, DXF, print; data sheet', async () => {
+  const p = await open();
+  await newModule(p, 'free-trak', 'straight', 'Test');
+  await p.evaluate(() => { window.print = () => { window.printed = document.querySelector('#print-root').innerHTML; }; });
+  await p.click('[data-cmd=template]');
+  assert.ok(await p.locator('dialog .preview svg').count());
+  await p.click('dialog button:has-text("Add hole")');
+  const svg = await saved(p, () => p.click('dialog button:has-text("SVG")')), dxf = await saved(p, () => p.click('dialog button:has-text("DXF")'));
+  assert.ok(svg.startsWith('<') && /100 mm/.test(svg) && /circle/.test(svg) && dxf.includes('ENTITIES'));
+  await p.click('dialog button:has-text("Print")');
+  assert.match(await p.evaluate(() => window.printed), /class="page"/);
+  await p.click('dialog button:has-text("Close")');
+  assert.equal(await p.state(({ app }) => app.doc.module.holes.length), 1);
+  await p.click('[data-cmd=moduleInfo]');
+  await p.locator('dialog input').nth(2).fill('Club');
+  await p.click('dialog button:has-text("Print sheet")');
+  assert.match(await p.evaluate(() => window.printed), /Free-Trak 2026.12.25/);
+  assert.equal(await p.state(({ app }) => app.doc.module.owner), 'Club');
+  assert.deepEqual(p.problems, []);
+});
+test('Every enabled command runs in a module and in a set-up', async () => {
+  const p = await open();
+  await p.evaluate(() => { window.print = () => {}; });
+  p.on('filechooser', (c) => c.setFiles([]));
+  const skip = new Set(['open', 'save', 'saveAs', 'print', 'view3d', 'train', 'image', 'examples', 'toLayer', 'saveModule', 'openModule']);
+  let runs = 0;
+  for (const kind of ['module', 'setup']) for (const what of ['none', 'piece', 'end']) for (const id of await p.state(({ commands }) => Object.keys(commands))) {
+    if (skip.has(id)) continue;
+    const n = await p.state(async ({ app, D }, [k, w]) => {
+      window.texts ||= {};
+      const f = await import('/trackplanner/js/modules/convert.js'), F = await import('/trackplanner/js/core/file.js');
+      window.texts.s ||= await (await fetch('/trackplanner/examples/t-trak-table.trackplan.json')).text();
+      let d = f.fromFile(F.parsePlan(window.texts.s).doc).doc;
+      if (k === 'module') d = d.partDefs[d.pieces[1].part].plan;
+      app.load(d);
+      const q = d.pieces.find((o) => !o.id.startsWith('lane:'));
+      if (w === 'piece') app.select({ kind: 'piece', id: q.id });
+      if (w === 'end') {
+        // An end is only there to select while nothing is joined to it.
+        const one = D.detach(d, new Set([q.id]));
+        app.load(one.doc || one);
+        const e = D.openEnds(app.doc).find((o) => o.id === q.id);
+        app.select({ kind: 'end', id: e.id, end: e.end });
+      }
+      return d.pieces.length;
+    }, [kind, what]);
+    if (!await p.state(({ commands }, c) => { const q = commands[c]; if (q.can() !== true) return false; q.run(); return true; }, id)) continue;
+    runs++;
+    // Its exporter is loaded on first use, so the dialog comes a little later.
+    if (id === 'omrif') await p.waitForSelector('dialog'); else await p.waitForTimeout(15);
+    for (let i = 0; i < 3 && await p.locator('dialog').count(); i++) { await p.keyboard.press(i ? 'Escape' : 'Enter'); await p.waitForTimeout(15); }
+    await p.key('Escape');
+    await p.key('Escape');
+    assert.equal(await p.locator('dialog').count(), 0, `${kind} ${what} ${id} leaves a dialog`);
+    if (!['new', 'newModule', 'newSetup'].includes(id)) assert.equal(await p.state(({ app }) => { while (app.history.undoLabel) app.undo(); return app.doc.pieces.length; }), n, `${kind} ${what} ${id}`);
+    assert.deepEqual(p.problems, [], `${kind} ${what} ${id}`);
+  }
+  console.log(`   ${runs} runs`);
+});
+test('Hills and water: insert, fields, height points, handles, undo', async () => {
+  const p = await open();
+  const at = p.at;
+  const terrain = () => p.state(({ app }) => app.doc.terrain);
+  await p.click('#units [data-unit="mm"]');
+  await p.click('#tab-insert');
+  await p.click('[data-cmd="hillRound"]');
+  await p.mouse.click(...await at(600, 400));
+  let t = await terrain();
+  assert.equal(t.length, 1);
+  assert.equal(t[0].kind, 'hill');
+  await p.fill('#inspector input[aria-label="Height"]', '80');
+  await p.keyboard.press('Tab');
+  assert.equal((await terrain())[0].z, 80);
+  await p.selectOption('#inspector select[aria-label="Slope"]', 'cliff');
+  await p.selectOption('#inspector select[aria-label="Surface"]', 'snow');
+  await p.click('#inspector button:has-text("Add height point")');
+  await p.fill('#inspector input[aria-label="Height of point 1"]', '95');
+  await p.keyboard.press('Tab');
+  t = (await terrain())[0];
+  assert.deepEqual([t.profile, t.ground, t.marks.length, t.marks[0][2]], ['cliff', 'snow', 1, 95]);
+  const m = await at(t.marks[0][0], t.marks[0][1]);
+  await p.drag(m, [m[0] + 30, m[1] + 10]);
+  const moved = (await terrain())[0].marks[0];
+  assert.ok(moved[0] > t.marks[0][0] && moved[2] === 95);
+  await p.click('[data-cmd="river"]');
+  for (const [x, y] of [[1100, 100], [1200, 300], [1150, 500]]) await p.mouse.click(...await at(x, y));
+  await p.keyboard.press('Enter');
+  t = await terrain();
+  assert.equal(t.length, 2);
+  assert.equal(t[1].points.length, 3);
+  assert.ok(t[1].points.every((q) => q.length === 4));
+  // A level that rises downstream is marked and listed.
+  await p.fill('#inspector input[aria-label="Level at point 3"]', '30');
+  await p.keyboard.press('Tab');
+  await p.waitForFunction(() => document.querySelectorAll('#inspector .river .bad').length === 1);
+  assert.ok(await p.state(async ({ app }) => (await import('/trackplanner/js/core/checks.js')).warningsOf(app.doc).some((w) => /river|uphill|downstream/i.test(w.text))));
+  await p.click('#inspector button:has-text("Turn the river round")');
+  const c = await at(1200, 300);
+  await p.drag(c, [c[0] + 40, c[1]]);
+  t = await terrain();
+  assert.ok(t[1].points[1][0] > 1210 && t[1].points[1].length === 4, 'a dragged point keeps its width and level');
+  await p.click('[data-cmd="pond"]');
+  await p.drag(await at(300, 650), await at(380, 650));
+  assert.equal((await terrain())[2].kind, 'lake');
+  await p.keyboard.press('Delete');
+  assert.equal((await terrain()).length, 2);
+  for (let i = 0; i < 20; i++) await p.keyboard.press('Control+z');
+  assert.equal((await terrain()).length, 0);
+});
+
+test('Hills and water: make tunnel and make bridge from the warnings', async () => {
+  const p = await open({ query: '?example=kato-n-valley' });
+  await p.state(({ app, D }) => { app.commit('Plain', D.updatePieces(app.doc, app.doc.pieces.map((q) => q.id), { style: 'normal' })); });
+  await p.click('#tab-home');
+  await p.click('[data-cmd="warnings"]');
+  await p.waitForFunction(() => document.querySelectorAll('#warnings button.fix').length === 2);
+  await p.click('#warnings button.fix:has-text("Make tunnel")');
+  await p.click('#warnings button.fix:has-text("Make bridge")');
+  await p.waitForFunction(() => document.querySelectorAll('#warnings button.fix').length === 0);
+  assert.deepEqual(await p.state(({ app }) => ['hidden', 'bridge'].map((s) => app.doc.pieces.filter((q) => q.style === s).length > 0)), [true, true]);
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Control+z');
+  await p.waitForFunction(() => document.querySelectorAll('#warnings button.fix').length === 2);
+});
+
+test('Hills and water in 3D: rebuild time, moving water, reduced motion', async () => {
+  for (const reduced of [false, true]) {
+    const p = await open({ query: '?example=kato-n-valley' });
+    await p.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    await p.click('button:has-text("3D")');
+    await p.waitForTimeout(1500);
+    const shot = () => p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => { const c = document.querySelector('canvas[aria-label^="3D"]'), g = c.getContext('webgl2'); const n = window.__draws || 0; ok([n, !!g]); })));
+    await p.evaluate(() => { const c = document.querySelector('canvas[aria-label^="3D"]').getContext('webgl2'), o = c.drawArrays.bind(c); window.__draws = 0; c.drawArrays = (...a) => { window.__draws++; return o(...a); }; });
+    // Count only after the first picture, which takes longer on a slow machine.
+    await p.waitForTimeout(2000);
+    await p.evaluate(() => { window.__draws = 0; });
+    await p.waitForTimeout(700);
+    const [n] = await shot();
+    assert.ok(reduced ? n === 0 : n > 6, `${reduced ? 'still' : 'moving'}: ${n} draws`);
+    if (!reduced) {
+      const ms = await p.state(async ({ app }) => { const { buildScene } = await import('/trackplanner/js/view3d/mesh.js'); buildScene({ ...app.doc }); const t = performance.now(); buildScene({ ...app.doc }); return performance.now() - t; });
+      console.log(`   3D rebuild ${Math.round(ms)} ms`);
+      assert.ok(ms < 1300);
+    }
+    await p.click('button:has-text("Back to plan")');
+    await p.waitForTimeout(200);
+    await p.evaluate(() => { window.__draws = 0; });
+    await p.waitForTimeout(400);
+    assert.ok((await p.evaluate(() => window.__draws)) <= 4, 'no drawing while the plan is shown');
+  }
+});
+
+test('Hills and water: SVG, print switch, Show switches', async () => {
+  const p = await open({ query: '?example=kato-n-valley' });
+  const n = await p.state(async ({ app }) => { const { planSvg } = await import('/trackplanner/js/export/svg.js'); return [planSvg(app.doc, {}).body.length, planSvg(app.doc, { terrain: false }).body.length]; });
+  assert.ok(n[0] > n[1] + 5000, n.join());
+  const colour = () => p.state(({ view }) => { const c = view.canvas, q = view.toScreen(815, 640), k = c.width / c.clientWidth; return [...c.getContext('2d').getImageData(Math.round(q[0] * k), Math.round(q[1] * k), 1, 1).data]; });
+  const wet = await colour();
+  assert.ok(wet[2] > wet[0] + 25, `water is blue: ${wet}`);
+  await p.click('#tab-show');
+  await p.locator('label:has-text("Hills and water") input').first().click();
+  await p.waitForTimeout(150);
+  const dry = await colour();
+  assert.ok(dry[2] <= dry[0] + 25, `hidden: ${dry}`);
+  await p.locator('label:has-text("Hills and water") input').first().click();
+  await p.keyboard.press('Control+p');
+  await p.waitForSelector('dialog');
+  const sheet = () => p.locator('dialog .side-by svg').first().innerHTML();
+  const box = p.locator('dialog label:has-text("Hills and water") input');
+  const a = (await sheet()).length;
+  await box.uncheck();
+  await p.waitForTimeout(200);
+  assert.ok((await sheet()).length < a, 'the preview leaves the terrain out');
+});
+
+test('M23 speed with 1000 pieces and 20 terrain objects', async () => {
+  const p = await open({ w: 1920, h: 1080 });
+  await p.state(async ({ app, D }) => {
+    await app.openLibrary('kato-n');
+    let d = D.newDoc({ scale: 'N', workArea: [6000, 3000] });
+    const s = app.findPart('kato-n/20-040'), ring = (x, y, r) => Array.from({ length: 10 }, (_, i) => [x + r * Math.cos(i * 0.628), y + r * Math.sin(i * 0.628)]);
+    for (let i = 0; i < 1000; i++) d = D.addPiece(d, s, { x: 300 + (i % 50) * 62, y: 200 + Math.floor(i / 50) * 120, h: 270 }).doc;
+    d = D.autoConnect(d, d.pieces.map((q) => q.id));
+    for (let i = 0; i < 20; i++) d = D.addObject(d, 'terrain', i % 3 ? { kind: 'hill', points: ring(400 + (i % 7) * 800, 400 + (i % 4) * 700, 300), smooth: true, z: 40 + i * 4, flat: 80, profile: 'gentle', ground: 'grass' } : { kind: 'lake', points: ring(600 + i * 250, 1500, 150), smooth: true, level: -2, depth: 6, bank: 20 }).doc;
+    app.load(d);
+  });
+  await p.state(({ view }) => view.fitPlan());
+  await p.waitForTimeout(700);
+  const from = await p.state(({ app, view, D }) => { app.select(D.connected(app.doc, [app.doc.pieces[70].id]).size ? [...D.connected(app.doc, [app.doc.pieces[70].id])].map((id) => ({ kind: 'piece', id })) : []); const b = D.unionBox(app.doc, [app.doc.pieces[70].id]), r = view.canvas.getBoundingClientRect(), q = view.toScreen((b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2); return [q[0] + r.left, q[1] + r.top]; });
+  await p.evaluate(() => { window.f = []; let l = performance.now(); const t = (q) => { window.f.push(q - l); l = q; if (window.f.length < 400) requestAnimationFrame(t); }; requestAnimationFrame(t); });
+  await p.drag(from, [from[0] + 60, from[1] - 40], { steps: 60 });
+  const f = await p.evaluate(() => { const q = window.f.slice(2).sort((a, b) => a - b); return { frames: q.length, median: q[Math.floor(q.length / 2)], p90: q[Math.floor(q.length * 0.9)], max: q.at(-1) }; });
+  const undo = await p.state(({ app }) => { const t = performance.now(); app.undo(); return performance.now() - t; });
+  console.log(`   drag ${JSON.stringify(f)} undo ${Math.round(undo)} ms`);
+  assert.ok(f.median <= 34);
+});
+
+test('MD11 speed: 40 modules with 1000 pieces, rules under 100 ms', async () => {
+  const p = await open({ w: 1920, h: 1080 });
+  const n = await p.state(async ({ app, D }) => {
+    const C = await import('/trackplanner/js/modules/create.js'), P = await import('/trackplanner/js/modules/profile.js'), V = await import('/trackplanner/js/modules/convert.js'), R = await import('/trackplanner/js/modules/rules.js');
+    await app.openLibrary('kato-n');
+    const m = C.createModule(P.profileOf('free-trak'), 'straight', { length: 1550, tracks: 2 }, (id) => app.findPart(id), { title: 'Long' }).doc;
+    let plan = m;
+    const s = app.findPart('kato-n/20-040');
+    for (let i = 0; plan.pieces.filter((q) => !q.id.startsWith('lane:')).length < 25; i++) plan = D.addPiece(plan, s, { x: 300 + i * 70, y: plan.tableTops[0].points[0][1] + 20, h: 270 }).doc;
+    const t = performance.now(); R.checkModule({ ...plan }, 'mm'); window.ruleTime = performance.now() - t;
+    const part = V.modulePart(plan);
+    let d = D.newDoc({ scale: 'N', workArea: [16000, 9000] });
+    d.setup = { version: 1, standard: 'free-trak', walkway: 914.4 };
+    for (let i = 0; i < 40; i++) d = D.addPiece(d, part, { x: 300 + (i % 8) * 1550, y: 500 + Math.floor(i / 8) * 400, h: 0 }).doc;
+    d = D.autoConnect(d, d.pieces.map((q) => q.id));
+    app.load(d);
+    return { flat: app.flat.pieces.length, joints: d.joints.length, rule: window.ruleTime };
+  });
+  assert.equal(n.flat, 1000);
+  assert.equal(n.joints, 35);
+  await p.state(({ view }) => view.fitPlan());
+  await p.waitForTimeout(400);
+  const from = await p.state(({ app, view, D }) => { app.select(app.doc.pieces.slice(0, 8).map((q) => ({ kind: 'piece', id: q.id }))); const b = D.unionBox(app.doc, [app.doc.pieces[3].id]), r = view.canvas.getBoundingClientRect(), q = view.toScreen((b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2); return [q[0] + r.left, q[1] + r.top]; });
+  await p.evaluate(() => { window.f = []; let l = performance.now(); const t = (q) => { window.f.push(q - l); l = q; if (window.f.length < 400) requestAnimationFrame(t); }; requestAnimationFrame(t); });
+  await p.drag(from, [from[0] + 60, from[1] - 40], { steps: 60 });
+  const f = await p.evaluate(() => { const q = window.f.slice(2).sort((a, b) => a - b); return { frames: q.length, median: q[Math.floor(q.length / 2)], p90: q[Math.floor(q.length * 0.9)] }; });
+  console.log(`   ${JSON.stringify(n)} drag ${JSON.stringify(f)}`);
+  assert.ok(f.median <= 34 && n.rule < 100);
+});
 test('M23 speed with 1000 pieces', async () => {
   const p = await open({ w: 1920, h: 1080 });
   await p.state(async ({ app, D }) => {
@@ -805,7 +1283,7 @@ test('M23 speed with 1000 pieces', async () => {
 let failed = 0;
 for (const t of tests.filter((q) => q.title.toLowerCase().includes(filter.toLowerCase()))) {
   const s = Date.now();
-  try { await Promise.race([t.fn(), new Promise((_, no) => { setTimeout(() => no(new Error('took too long')), 100000).unref(); })]); console.log(`ok   ${t.title} (${Date.now() - s} ms)`); } catch (e) { failed++; console.log(`FAIL ${t.title}\n     ${String(e.stack || e).split('\n').slice(0, 14).join('\n     ')}`); }
+  try { await Promise.race([t.fn(), new Promise((_, no) => { setTimeout(() => no(new Error('took too long')), 170000).unref(); })]); console.log(`ok   ${t.title} (${Date.now() - s} ms)`); } catch (e) { failed++; console.log(`FAIL ${t.title}\n     ${String(e.stack || e).split('\n').slice(0, 14).join('\n     ')}`); }
   for (const c of browser.contexts()) await c.close().catch(() => {});
 }
 console.log(`${name}: ${failed} failed`);

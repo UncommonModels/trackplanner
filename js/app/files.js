@@ -1,6 +1,8 @@
 // Opening and saving files, and the versions kept in this browser.
 import { serialise, parsePlan, fileName, EXTENSION } from '../core/file.js';
 import { uuid } from '../core/doc.js';
+import { toFile, fromFile, flatten } from '../modules/convert.js';
+import { profileOf } from '../modules/profile.js';
 import { alertBox, download, pickFile } from './dom.js';
 
 const KEEP = 10, DELAY = 2000;
@@ -35,7 +37,7 @@ export class Files {
     if (this.stored === doc) return;
     this.stored = doc;
     try {
-      const db = await this.db(), now = Date.now(), plan = doc.meta.id || 'plan', row = { plan, title: doc.meta.title, time: now, pieces: doc.pieces.length, text: serialise(doc) };
+      const db = await this.db(), now = Date.now(), plan = doc.meta.id || 'plan', row = { plan, title: doc.meta.title, time: now, pieces: flatten(doc).pieces.length, kind: doc.setup ? 'setup' : doc.module ? 'module' : 'plan', text: serialise(toFile(doc)) };
       const merge = this.current && this.current.plan === plan && now - this.current.since < MERGE;
       if (merge) row.key = this.current.key;
       const s = db.transaction('versions', 'readwrite').objectStore('versions'), key = await ask(s.put(row));
@@ -55,16 +57,18 @@ export class Files {
   // ---- files ----
   /** Load plan text. The current plan stays when the text cannot be used. */
   async loadText(text, { handle = null, example = false, stored = false } = {}) {
-    const { app } = this, r = parsePlan(text);
+    const { app } = this, p = parsePlan(text), q = p.doc && fromFile(p.doc), r = q ? { ...q, readOnly: p.readOnly || q.readOnly } : p;
     if (!r.doc) { await alertBox('This plan could not be opened', ['Your current plan is unchanged.', ...r.errors.slice(0, 8)]); return false; }
     let doc = r.doc;
     if (example || !doc.meta.id) doc = { ...doc, meta: { ...doc.meta, id: uuid() } };
     app.load(doc, { readOnly: r.readOnly, handle, saved: !stored });
     if (r.readOnly) await alertBox('Made by a newer version', 'This plan was made by a newer version of the program. You can look at it, but not change it.');
     const used = new Set(Object.keys(doc.partDefs).map((k) => k.split('/')[0]));
-    const known = app.libraryIndex.filter((l) => used.has(l.id));
+    if (doc.module) for (const id of profileOf(doc.module.standard)?.libraries || []) used.add(id);
+    const known = doc.setup ? [] : app.libraryIndex.filter((l) => used.has(l.id));
     for (const [i, l] of known.entries()) await app.openLibrary(l.id, { show: i === 0 }).catch(() => {});
     this.view.fitPlan();
+    if (r.notes?.length) app.say(`${r.notes[0]}${r.notes.length > 1 ? ` (and ${r.notes.length - 1} more)` : ''}`, 'warn');
     return true;
   }
   async openFile(file, handle) {
@@ -82,7 +86,7 @@ export class Files {
     if (f) await this.openFile(f, null);
   }
   async save(as = false) {
-    const { app } = this, doc = app.doc, text = serialise(doc), name = fileName(doc.meta.title) + EXTENSION;
+    const { app } = this, doc = app.doc, text = serialise(toFile(doc)), name = fileName(doc.meta.title) + EXTENSION;
     let handle = as ? null : app.fileHandle;
     if (window.showSaveFilePicker) {
       try {

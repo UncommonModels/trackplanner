@@ -8,8 +8,15 @@ import { packNote } from '../core/partslist.js';
 import { formatArea, formatFine } from '../core/units.js';
 import { areaOf, boxOf } from '../core/shapes.js';
 import { fromPlanY, toPlanY } from './axes.js';
+import { contentBox } from '../export/print.js';
 import { drawTrack, bucketsOf, tracePoints, COLORS } from './draw.js';
 import { MIN_SCALE, MAX_SCALE } from './view.js';
+import { DEEPEST, GROUNDS, PROFILES, TABLE_THICKNESS, nameOf, risingPoints, shapeOf, terrainArea } from '../core/terrain.js';
+import { drawTerrain } from './terrain-draw.js';
+import { isLane, laneOf } from '../modules/convert.js';
+import { profileOf } from '../modules/profile.js';
+import { checkModule, summary } from '../modules/rules.js';
+import { closureGaps, modulesOf } from '../modules/setup.js';
 
 export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const gradeText = (g, s) => (s.gradeUnit === '‰' ? `${(g * 10).toFixed(1)} ‰` : `${g.toFixed(2)} %`);
@@ -40,9 +47,9 @@ export class Inspector {
     if (focus) this.el.querySelector(`[aria-label="${CSS.escape(focus)}"]`)?.focus();
   }
   plan() {
-    const { app } = this, d = app.doc, name = h('input', { type: 'text', value: d.meta.title, 'aria-label': 'Plan name', maxLength: 120, placeholder: 'Untitled plan', onchange: () => app.commit('Rename plan', { ...d, meta: { ...d.meta, title: name.value.trim() } }) });
-    const len = LENGTH_ALL(d, d.pieces), n = this.act.warnings().filter((w) => w.level !== 'advice').length;
-    return [h('h3', null, 'This plan'), field('Name', name), row('Scale', `${d.settings.scale}  1:${D.SCALES[d.settings.scale][0]}`), row('Work area', this.size(...d.settings.workArea)), row('Track', `${count(d.pieces.length, 'piece')}, ${this.len(len)}`), row('Open ends', String(D.openEnds(d).length)), row('Warnings', String(n)), h('p', { class: 'tip' }, 'Click a piece in the palette to place it. Shift+click attaches it to the selected open end.')];
+    const { app } = this, d = app.doc, flat = app.flat, kind = app.planKind, m = d.module, profile = m && profileOf(m.standard, m.class), name = h('input', { type: 'text', value: d.meta.title, 'aria-label': 'Plan name', maxLength: 120, placeholder: 'Untitled plan', onchange: () => app.commit('Rename plan', { ...d, meta: { ...d.meta, title: name.value.trim() } }) });
+    const len = LENGTH_ALL(flat, flat.pieces), n = this.act.warnings().filter((w) => w.level !== 'advice').length;
+    return [h('h3', null, { plan: 'This plan', module: 'This module', setup: 'This set-up' }[kind]), field('Name', name), kind === 'module' ? row('Standard', `${profile?.name || m.standard}${profile?.className ? ` ${profile.className}` : ''} ${m.standardVersion}`) : null, kind === 'setup' ? row('Modules', String(modulesOf(d).length)) : null, row('Scale', `${d.settings.scale}  1:${D.SCALES[d.settings.scale][0]}`), kind === 'setup' ? null : row('Work area', this.size(...d.settings.workArea)), row('Track', `${count(flat.pieces.length, 'piece')}, ${this.len(len)}`), row(kind === 'setup' ? 'Open module ends' : 'Open ends', String(D.openEnds(d).length)), row('Warnings', String(n)), h('p', { class: 'tip' }, kind === 'setup' ? 'Click a module in the palette to place it. Shift+click attaches it to the selected end. Double-click a module on the plan to open it.' : 'Click a piece in the palette to place it. Shift+click attaches it to the selected open end.')];
   }
   pose(id, end) {
     const { app } = this, e = D.endPose(app.doc, id, end), off = !!D.blockedBy(app.doc, D.connected(app.doc, [id])) || app.readOnly, set = (c) => this.act.setPose(id, end, { ...e, ...c });
@@ -56,7 +63,20 @@ export class Inspector {
     const H0 = H.heightsOf(this.app.doc), f = H0.fixed(id, end);
     return row(`Height at ${end}`, `${this.len(H0.z(id, end))}${f ? (f.locked ? ' (locked)' : ' (fixed)') : ''}`);
   }
+  module(p) {
+    const { app } = this, part = D.partOf(app.doc, p), m = part.plan.module, profile = profileOf(m.standard, m.class), s = summary(checkModule(part.plan, app.unit).counts), same = app.doc.pieces.filter((q) => q.part === p.part).length, ends = Object.keys(part.faces);
+    if (!ends.includes(this.end)) [this.end] = ends;
+    const label = h('input', { type: 'text', value: p.label || '', maxLength: 60, 'aria-label': 'Label', placeholder: part.number, disabled: app.readOnly, onchange: () => app.commit('Label', D.updatePieces(app.doc, [p.id], { label: label.value.trim() })) });
+    return [
+      h('h3', null, part.name), h('p', { class: 'tip' }, `${part.system}, ${this.size(...part.size)}${m.owner ? `, ${m.owner}` : ''}. ${same > 1 ? `${same} copies in this set-up.` : ''}`),
+      field('Label', label), row('Rules', `${s.text}${s.hand ? `; ${s.hand}` : ''}`), row('Track', count(part.plan.pieces.filter((q) => !isLane(q.id)).length, 'piece')),
+      ends.length > 1 ? field('Position of end', selectBox(ends.map((e) => [e, e]), this.end, (v) => { this.end = v; this.build(); }, { 'aria-label': 'Position of end' })) : null, this.pose(p.id, this.end),
+      checkBox('Glued in place', p.glued, () => this.act.toggleGlue(), { disabled: app.readOnly }), this.layer(),
+      h('div', { class: 'pair' }, button({ label: 'Open this module', icon: 'edit', onclick: () => this.act.openModule(p.id) })),
+    ];
+  }
   piece(p) {
+    if (D.partOf(this.app.doc, p).kind === 'module') return this.module(p);
     const { app } = this, doc = app.doc, part = D.partOf(doc, p), g = D.geomOf(doc, p), ends = D.usableEnds(doc, p);
     if (!ends.includes(this.end)) this.end = ends[0];
     const label = h('input', { type: 'text', value: p.label || '', maxLength: 60, 'aria-label': 'Label', disabled: app.readOnly, onchange: () => app.commit('Label', D.updatePieces(app.doc, [p.id], { label: label.value.trim() })) });
@@ -84,6 +104,7 @@ export class Inspector {
     return field('Layer', selectBox([...(one ? [] : [['', 'several']]), ...app.doc.layers.map((l) => [l.id, l.name])], one ? first : '', (v) => v && this.act.moveToLayer(v), { 'aria-label': 'Layer', disabled: app.readOnly }));
   }
   point(s) {
+    if (isLane(s.id) || this.app.doc.setup) return this.moduleEnd(s);
     const { app } = this, o = D.links(app.doc).get(D.endKey(s.id, s.end)), p = D.pieceOf(app.doc, s.id), name = (q) => `${q.label ? `${q.label}, ` : ''}${D.partOf(app.doc, q).number}`;
     const H0 = H.heightsOf(app.doc), f = H0.fixed(s.id, s.end), z = lengthBox(H0.z(s.id, s.end), app.unit, (v) => app.commit('Set height', H.setHeight(app.doc, s.id, s.end, v)), { label: 'Height', disabled: app.readOnly });
     const out = [h('h3', null, o ? 'Joint' : 'Open end'), row('Piece', `${name(p)}, end ${s.end}`)];
@@ -95,6 +116,14 @@ export class Inspector {
     if (f) out.push(button({ label: 'Clear height', icon: 'clear', onclick: () => this.act.clearHeight() }));
     return out;
   }
+  /** A track at the end of this module, or an end of a placed one. */
+  moduleEnd(s) {
+    const { app } = this, d = app.doc, p = D.pieceOf(d, s.id), e = D.endPose(d, s.id, s.end), o = D.links(d).get(D.endKey(s.id, s.end)), name = (id, end) => (isLane(id) ? laneOf(id) : `${D.pieceOf(d, id).label || D.partOf(d, D.pieceOf(d, id)).number}, end ${end}`);
+    const at = [row('X', this.len(e.x)), row('Y', this.len(fromPlanY(d, e.y))), row('Direction', `${+e.h.toFixed(3)}°`)];
+    if (isLane(s.id)) { const f = d.module.interfaces.find((i) => i.lanes.some((l) => l.id === laneOf(s.id))), l = f.lanes.find((q) => q.id === laneOf(s.id)); return [h('h3', null, `Track ${l.id} at end ${f.id}`), row('Use', l.role === 'main' ? 'Main track' : 'Extra track'), row('From the middle', this.len(Math.abs(l.offset))), row('Joined to', o ? name(o.id, o.end) : 'nothing yet'), ...at, h('p', { class: 'tip' }, 'The ends of a module stay in place. "Edit end" on the Modules tab changes them.')]; }
+    const f = D.partOf(d, p).faces[s.end.split(':')[0]];
+    return [h('h3', null, o ? 'Module joint' : 'Module end'), row('Module', name(p.id, s.end)), o ? row('Joined to', name(o.id, o.end)) : null, row('Tracks', f.lanes.map((l) => l.id).join(', ')), row('End plate', this.len(f.width)), ...at];
+  }
   many(ps, os, pts) {
     const { app } = this, by = new Map();
     for (const p of ps) { const k = D.partOf(app.doc, p); by.set(k, (by.get(k) || 0) + 1); }
@@ -105,6 +134,22 @@ export class Inspector {
       h('ul', { class: 'plain' }, [...by].slice(0, 30).map(([p, n]) => h('li', null, `${n} × ${p.number} ${p.name}`))),
     ];
   }
+  terrain(o, set, len, off, b) {
+    const { app } = this, u = app.unit, S = shapeOf(o), pts = (i, c) => o.points.map((p, k) => (k === i ? p.map((v, q) => c[q] ?? v) : p)), act = this.act;
+    const pick = (label, key, list) => field(label, selectBox(list, o[key], (v) => set(label, { [key]: v }), { 'aria-label': label, disabled: off })), curve = checkBox(o.kind === 'river' ? 'Smooth course' : 'Smooth outline', o.smooth, (v) => set('Outline', { smooth: v }), { disabled: off });
+    const cell = (label, v, fn, opts = {}) => lengthBox(v, u, fn, { disabled: off, label, min: -5000, max: 5000, ...opts });
+    if (o.kind === 'hill') {
+      const flat = !o.z && !o.marks?.length;
+      return [row('Size', this.size(b.x2 - b.x1, b.y2 - b.y1)), pick('Surface', 'ground', Object.entries(GROUNDS).map(([k, [n]]) => [k, n])), field('Height', lengthBox(o.z, u, (v) => set('Height', { z: v }), { disabled: off, label: 'Height', min: DEEPEST, max: 5000 }), o.z < 0 ? null : 'Less than 0 makes a valley'),
+        ...(flat ? [] : [field('Flat top', lengthBox(o.flat || 0, u, (v) => set('Flat top', { flat: v }), { disabled: off, label: 'Flat top', min: 0 }), `Up to ${this.len(S.radius * 2)} across`), pick('Slope', 'profile', Object.entries(PROFILES))]), curve,
+        ...(o.marks?.length ? [h('h3', null, 'Height points'), h('div', { class: 'marks' }, o.marks.map((m, i) => h('div', { class: 'pair' }, cell(`Height of point ${i + 1}`, m[2], (v) => set('Height point', { marks: o.marks.map((q, k) => (k === i ? [q[0], q[1], v] : q)) })), button({ label: `Delete point ${i + 1}`, icon: 'trash', iconOnly: true, cls: 'flat', disabled: off, onclick: () => { const rest = o.marks.filter((_, k) => k !== i); set('Delete height point', { marks: rest.length ? rest : undefined }); } }))))] : []),
+        flat ? null : button({ label: 'Add height point', icon: 'plus', disabled: off, onclick: () => act.addMark(o.id) }), h('p', { class: 'tip' }, 'Heights count from the table top. Where hills overlap the highest counts, for valleys the deepest.')].filter(Boolean);
+    }
+    const common = [len('Depth', 'depth', 8, 0), len('Bank width', 'bank', 0, 0), curve];
+    if (o.kind === 'lake') return [row('Size', this.size(b.x2 - b.x1, b.y2 - b.y1)), row('Area', formatArea(terrainArea(o), u)), len('Water level', 'level'), ...common, h('p', { class: 'tip' }, 'The level counts from the table top, so a negative one lies below it.')];
+    const up = new Set(risingPoints(o));
+    return [...common, h('h3', null, 'Points, downstream'), h('table', { class: 'river' }, h('thead', null, h('tr', null, ['', 'Width', 'Level'].map((t) => h('th', null, t)))), h('tbody', null, o.points.map((p, i) => h('tr', { class: up.has(i) ? 'bad' : '' }, h('td', null, i + 1), h('td', null, cell(`Width at point ${i + 1}`, p[2], (v) => set('River width', { points: pts(i, { 2: v }) }), { min: 1 })), h('td', null, cell(`Level at point ${i + 1}`, p[3], (v) => set('Water level', { points: pts(i, { 3: v }) }))))))), up.size ? h('p', { class: 'info warn' }, 'The water would run uphill at the marked points.') : null, button({ label: 'Turn the river round', icon: 'swap', disabled: off, onclick: () => set('Turn river round', { points: o.points.map((p, i, all) => [p[0], p[1], p[2], all[i][3]]).toReversed().map((p, i) => [p[0], p[1], p[2], o.points[i][3]]) }) })].filter(Boolean);
+  }
   object({ coll, obj: o }) {
     const { app } = this, set = (label, c) => app.commit(label, D.updateObject(app.doc, o.id, c)), off = app.readOnly, b = boxOf(coll, o);
     const color = (label, key, none) => {
@@ -113,9 +158,10 @@ export class Inspector {
     };
     const len = (label, key, d = 0, min = -1e5) => field(label, lengthBox(o[key] ?? d, app.unit, (v) => set(label, { [key]: v }), { disabled: off, label, min }));
     const name = h('input', { type: 'text', value: o.name || '', maxLength: 80, 'aria-label': 'Name', disabled: off, onchange: () => set('Rename', { name: name.value.trim() }) });
-    const out = [h('h3', null, { tableTops: 'Table top', shapes: o.closed === false ? 'Line' : 'Surface', texts: 'Text', dimensions: 'Dimension', images: 'Picture' }[coll])];
+    const out = [h('h3', null, { tableTops: 'Table top', shapes: o.closed === false ? 'Line' : 'Surface', texts: 'Text', dimensions: 'Dimension', images: 'Picture', terrain: o.kind && nameOf({ ...o, name: '' }) }[coll])];
     if (coll !== 'dimensions' && coll !== 'texts') out.push(field('Name', name));
-    if (coll === 'tableTops') out.push(row('Size', this.size(b.x2 - b.x1, b.y2 - b.y1)), row('Area', formatArea(areaOf(o), app.unit)), len('Height', 'z'), color('Colour', 'fill', true));
+    if (coll === 'tableTops') out.push(row('Size', this.size(b.x2 - b.x1, b.y2 - b.y1)), row('Area', formatArea(areaOf(o), app.unit)), len('Height', 'z'), len('Thickness', 'thickness', TABLE_THICKNESS, 1), color('Colour', 'fill', true));
+    if (coll === 'terrain') out.push(...this.terrain(o, set, len, off, b));
     if (coll === 'shapes') {
       if (o.closed !== false) out.push(row('Size', this.size(b.x2 - b.x1, b.y2 - b.y1)), row('Area', formatArea(areaOf(o), app.unit)), color('Fill', 'fill', true));
       out.push(color('Outline', 'stroke', o.closed !== false), len(o.symbol === 'road' ? 'Road width' : 'Line width', 'width', 1, 0),
@@ -174,9 +220,9 @@ export class Layers {
   async remove(id) {
     const { app } = this, d = app.doc, l = d.layers.find((q) => q.id === id), n = this.count(id);
     if (n && !await confirmBox('Delete layer', `"${l.name}" holds ${n} ${n === 1 ? 'item' : 'items'}, which will be deleted too. Undo brings them back.`, 'Delete')) return;
-    const ids = [...d.pieces, ...D.COLLECTIONS.flatMap((c) => d[c])].filter((o) => o.layer === id).map((o) => o.id), rest = d.layers.filter((q) => q.id !== id);
-    const next = d.activeLayer === id ? rest[0].id : d.activeLayer;
-    app.commit('Delete layer', { ...(ids.length ? D.deleteItems(d, ids) : d), layers: rest.map((q) => (q.id === next ? { ...q, visible: true, locked: false } : q)), activeLayer: next });
+    const ids = [...d.pieces, ...D.COLLECTIONS.flatMap((c) => d[c])].filter((o) => o.layer === id && o.id !== d.module?.board).map((o) => o.id), rest = d.layers.filter((q) => q.id !== id);
+    const next = d.activeLayer === id ? rest[0].id : d.activeLayer, board = d.tableTops.find((t) => t.id === d.module?.board && t.layer === id), kept = board ? D.updateObject(d, board.id, { layer: next }) : d;
+    app.commit('Delete layer', { ...(ids.length ? D.deleteItems(kept, ids) : kept), layers: rest.map((q) => (q.id === next ? { ...q, visible: true, locked: false } : q)), activeLayer: next });
   }
   count(id) { const d = this.app.doc; return d.pieces.filter((p) => p.layer === id).length + D.COLLECTIONS.reduce((n, c) => n + d[c].filter((o) => o.layer === id).length, 0); }
   build() {
@@ -229,19 +275,20 @@ export class Overview {
   }
   later() { if (!this.wait) this.wait = requestAnimationFrame(() => { this.wait = 0; this.paint(); }); }
   paint() {
-    const w = this.el.clientWidth, t = this.el.clientHeight, q = window.devicePixelRatio || 1, d = this.app.doc;
+    const w = this.el.clientWidth, t = this.el.clientHeight, q = window.devicePixelRatio || 1, d = this.app.flat;
     if (!w || !t || this.app.mode === '3d') return;
-    const [W, T] = d.settings.workArea, k = Math.min((w - 12) / W, (t - 12) / T), px = 1 / k;
-    this.k = k; this.x = -(w / k - W) / 2; this.y = -(t / k - T) / 2;
+    const [W0, T0] = d.settings.workArea, b = this.app.doc.setup && d.pieces.length + d.tableTops.length ? contentBox(d) : { x1: 0, y1: 0, x2: W0, y2: T0 }, W = b.x2 - b.x1, T = b.y2 - b.y1, k = Math.min((w - 12) / W, (t - 12) / T), px = 1 / k;
+    this.k = k; this.x = b.x1 - (w / k - W) / 2; this.y = b.y1 - (t / k - T) / 2;
     // The plan itself is drawn once per change; panning only moves the frame.
     if (this.drawn !== d || this.size !== `${w}x${t}x${q}`) {
       this.drawn = d; this.size = `${w}x${t}x${q}`;
       this.cache = Object.assign(document.createElement('canvas'), { width: w * q, height: t * q });
       const c = this.cache.getContext('2d');
       c.setTransform(k * q, 0, 0, k * q, -this.x * k * q, -this.y * k * q);
-      c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, T);
-      c.strokeStyle = '#a9b0b6'; c.lineWidth = px; c.strokeRect(0, 0, W, T);
+      c.fillStyle = '#ffffff'; c.fillRect(b.x1, b.y1, W, T);
+      c.strokeStyle = '#a9b0b6'; c.lineWidth = px; if (!this.app.doc.setup) c.strokeRect(0, 0, W, T);
       for (const o of d.tableTops) if (D.isVisible(d, o)) { c.fillStyle = '#efe7d6'; c.beginPath(); tracePoints(c, o.points, true); c.fill(); }
+      if (this.app.show.terrain) drawTerrain(c, d, { px, unit: this.app.unit, lines: false });
       drawTrack(c, bucketsOf(d), { px, style: 'centre', roadbed: false });
     }
     this.el.width = w * q; this.el.height = t * q;
@@ -280,12 +327,20 @@ export class Status {
   describe(id) {
     const { app } = this, p = D.pieceOf(app.doc, id);
     if (!p) return '';
-    const part = D.partOf(app.doc, p), g = D.geomOf(app.doc, p), H0 = H.heightsOf(app.doc), ends = D.usableEnds(app.doc, p).slice(0, 4);
+    const part = D.partOf(app.doc, p);
+    if (part.kind === 'lane') return `Track ${laneOf(id)} at the end of this module`;
+    if (part.kind === 'module') return `${p.label ? `${p.label}: ` : ''}${part.name}, ${part.system}, ${this.app.size(...part.size)}. Double-click to open`;
+    const g = D.geomOf(app.doc, p), H0 = H.heightsOf(app.doc), ends = D.usableEnds(app.doc, p).slice(0, 4);
     return `${p.label ? `${p.label}: ` : ''}${part.system} ${part.number} ${part.name}, ${part.kind === 'flex' ? `${this.len(g.len)}, smallest radius ${Number.isFinite(g.minR) ? this.len(g.minR) : 'straight'}` : describePart(part, app.unit)}; heights ${ends.map((e) => this.len(H0.z(id, e))).join(' / ')}; grade ${gradeText(H.maxGradeOf(app.doc, p), app.doc.settings)}${p.glued ? '; glued' : ''}`;
+  }
+  /** How far the ends of a nearly closed loop are apart. */
+  gap() {
+    const { app } = this, g = app.doc.setup && closureGaps(app.doc)[0];
+    return g && `Closure gap ${this.len(g.distance)}: ${this.len(g.along)} along the track, ${this.len(g.across)} across, ${g.angle.toFixed(1)}°`;
   }
   info() {
     const { app } = this, ps = app.pieces, at = $('#st-info');
-    at.textContent = this.hintText || (this.over?.kind !== 'object' && this.over && D.pieceOf(app.doc, this.over.id) ? this.describe(this.over.id) : ps.length === 1 ? this.describe(ps[0].id) : ps.length + app.objectIds.length ? `${ps.length + app.objectIds.length} selected${ps.length ? `, track length ${this.len(LENGTH_ALL(app.doc, ps))}` : ''}` : 'Ready');
+    at.textContent = this.hintText || (this.over?.kind !== 'object' && this.over && D.pieceOf(app.doc, this.over.id) ? this.describe(this.over.id) : ps.length === 1 ? this.describe(ps[0].id) : ps.length + app.objectIds.length ? `${ps.length + app.objectIds.length} selected${ps.length ? `, track length ${this.len(LENGTH_ALL(app.doc, ps))}` : ''}` : this.gap() || 'Ready');
     at.title = at.textContent;
     const locked = ps.some((p) => p.glued);
     $('#st-lock').textContent = app.readOnly ? 'View only' : locked ? 'Glued' : '';

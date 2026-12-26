@@ -57,9 +57,42 @@ Where the specification left a choice, contradicted itself or turned out to be i
 
 ## Prepared for later
 
-- **Modules.** The reader keeps keys it does not know through editing, undo and saving, so the keys `module` and `setup` of `spec-modules.md` can be added without changing the format version. A test holds this.
+- **Unknown keys** in a plan file survive editing, undo and saving. A test holds this. It is how modules, set-ups and terrain could be added without changing the format version.
 - **Three-rail track.** A library or part with `"rails": 3` draws a centre rail and never joins two-rail track, not even with *Allow mixed track*. `minRadii` replaces the plan's radius limits for systems built for tight curves. `nominal` holds the maker's size, such as a diameter in inches.
 - Large scales start with a larger work area.
+
+## Modules and set-ups
+
+Section numbers refer to `spec-modules.md`.
+
+- **Decided by the owner of the Free-Trak standard on 2026-12-25**, and published in Free-Trak 2026.12.25:
+  - The 70 mm height is measured to the underside of the Unitrack (Endplates 2.2).
+  - A single-track plate may meet a double-track plate when a track really connects, which takes a sideways offset of 16.5 mm. It is allowed but not advised, so it gives a warning that recommends a transition module. Without a connected track it is an error (Track 1.4).
+  - An overhang of 1 mm also suits T-TRAK (Track 2.1).
+  - 152 mm of straight track at the plate is recommended, not required (RP 7). 152 mm passes, 151.9 mm gives advice.
+- The other open Free-Trak questions use the defaults of the specification. Each is one constant in `js/modules/questions.js` with its number.
+- T-TRAK bodies come from the exact track geometry: corner 364.5 mm, end cap 731 x 364.5 mm, junction 595 mm. The T-TRAK corner with R 447/480 uses the Kato double curve 20-185. An inside corner has its front corner cut off.
+- Free-Trak corners get 186 mm of straight (20-010) at both ends by default, which follows RP 7. Set it to 0 for the corner of section 4.1.
+- A custom junction is a 90 degree T without track on the branch; the builder adds the turnout.
+- A transition module lays one track. The default plate height is 69.85 mm.
+- In a set-up, loose track is not joined to modules, and there is no work-area edge.
+- Every edit of a module raises its revision. Ready-made modules and examples have fixed ids, so building them again changes nothing.
+- A library's scale is adopted with the first piece only.
+
+## Hills and water
+
+- Heights are relative to the table top below. Without a table top the work area counts as one, at height 0. Track at height z rests on ground of height z.
+- **Overlaps.** Where hills overlap the highest counts, where valleys overlap the deepest. Hill and valley are then added. Water is carved in after that, so a lake on a hill keeps its level.
+- A hill of height 0 is flat ground cover.
+- **Tunnel is the existing style "hidden".** A second style would have meant two names for the same thing. The height a tunnel needs is the plan's smallest clearance.
+- Bridges only cut the ground where it is too high; they never fill below. Other track gets cuttings and embankments with the side slope from Settings (1.5 to 1 by default). Away from any terrain, raised track keeps its deck and posts.
+- In 3D the ground directly behind a portal is raised at least to the top of its wall, because the lining would otherwise show from the side on a sloping hill. This is a matter of the 3D picture only: heights, contours and warnings do not know about it.
+- Tunnel track is only see-through in 3D where there is ground above it. If all of it were, a piece half outside the hill would look unfinished.
+- Terrain eases to each end plate over 60 mm. Free-Trak gives a profile, so its first 12.7 mm are level; the others ease to the track-bed height.
+- A table top is 16 mm thick unless the inspector says otherwise. The bed warning uses that.
+- Contour intervals are round in the shown unit, so they change with it. Contours are lighter towards the upper left and darker away from it, which shows hill or hollow without a legend.
+- Rivers are not made to flow: a level that rises downstream is marked and warned about, never corrected.
+- Terrain is edited in a plan or in a module. A set-up shows it but does not change it.
 
 ## Interface
 

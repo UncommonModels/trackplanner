@@ -9,6 +9,16 @@ export const PAPERS = { A4: [210, 297], A3: [297, 420], Letter: [215.9, 279.4], 
 /** A strip at the bottom of every page carries the notes and the calibration bar. */
 export const FOOT = 12;
 
+/** Box of an object as it is drawn: terrain ends at the edge of the boards. Null when nothing is left. */
+function drawnBox(doc, c, o) {
+  const b = boxOf(c, o);
+  if (c !== 'terrain') return b;
+  const tables = doc.tableTops.filter((t) => isVisible(doc, t)), [w, h] = doc.settings.workArea, edge = tables.length ? emptyBox() : { x1: 0, y1: 0, x2: w, y2: h };
+  for (const t of tables) joinBox(edge, boxOf('tableTops', t));
+  const cut = { x1: Math.max(b.x1, edge.x1), y1: Math.max(b.y1, edge.y1), x2: Math.min(b.x2, edge.x2), y2: Math.min(b.y2, edge.y2) };
+  return cut.x1 < cut.x2 && cut.y1 < cut.y2 ? cut : null;
+}
+
 /** Area worth printing: everything visible, with room for the rails at the edges. */
 export function contentBox(doc, pieces) {
   const box = emptyBox();
@@ -17,7 +27,7 @@ export function contentBox(doc, pieces) {
   let pad = 0;
   for (const p of list) pad = Math.max(pad, (partOf(doc, p).roadbedWidth || partOf(doc, p).gauge * 1.6) / 2);
   if (boxOk(box)) { box.x1 -= pad; box.y1 -= pad; box.x2 += pad; box.y2 += pad; }
-  if (!pieces) for (const c of COLLECTIONS) for (const o of doc[c]) if (isVisible(doc, o)) joinBox(box, boxOf(c, o));
+  if (!pieces) for (const c of COLLECTIONS) for (const o of doc[c]) if (isVisible(doc, o)) { const b = drawnBox(doc, c, o); if (b) joinBox(box, b); }
   return boxOk(box) ? box : { x1: 0, y1: 0, x2: doc.settings.workArea[0], y2: doc.settings.workArea[1] };
 }
 
@@ -47,18 +57,18 @@ const planBox = (page) => ({ x1: page.x, y1: page.y, x2: page.x + page.w, y2: pa
 export function pageIsEmpty(doc, page, pieces) {
   const b = planBox(page), list = pieces || doc.pieces;
   if (list.some((p) => isVisible(doc, p) && boxesMeet(geomOf(doc, p).box, b, partOf(doc, p).gauge / 2))) return false;
-  return !!pieces || !COLLECTIONS.some((c) => doc[c].some((o) => isVisible(doc, o) && boxesMeet(boxOf(c, o), b)));
+  return !!pieces || !COLLECTIONS.some((c) => doc[c].some((o) => { const d = isVisible(doc, o) && drawnBox(doc, c, o); return !!d && boxesMeet(d, b); }));
 }
 export const ratioText = (k) => (k >= 1 ? `${+k.toFixed(3)}:1` : `1:${+(1 / k).toFixed(2)}`);
 
 /** One printed page as an SVG sized in millimetres. */
-export function pageSvg(doc, layout, page, { title = '', date = '', grid = 0, crosses = true, only = null, labels = true, displayUnit } = {}) {
+export function pageSvg(doc, layout, page, { title = '', date = '', grid = 0, crosses = true, only = null, labels = true, displayUnit, drawing = null, terrain = true } = {}) {
   const [pw, ph] = layout.paper, m = layout.margin, k = layout.scale, unit = 1 / k, b = planBox(page);
   const ids = only && new Set(only);
-  const { body } = planSvg(doc, {
+  const body = drawing ?? planSvg(doc, { terrain,
     unit, rails: k * 9 >= 1.2, roadbed: true, labels, displayUnit, colour: '#111111',
     filter: (o) => (!ids || ids.has(o.id)) && (!o.part || boxesMeet(geomOf(doc, o).box, b, partOf(doc, o).gauge * 2)),
-  });
+  }).body;
   let lines = '';
   if (grid) {
     for (let x = Math.ceil(b.x1 / grid) * grid; x <= b.x2; x += grid) lines += `M${n4(x)} ${n4(b.y1)}V${n4(b.y2)}`;

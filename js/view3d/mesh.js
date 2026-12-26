@@ -4,9 +4,11 @@ import * as D from '../core/doc.js';
 import { heightsOf } from '../core/heights.js';
 import { poseOnChain, nearestOnChain } from '../core/path.js';
 import { compose, pointInPolygon } from '../core/geom.js';
+import { landOf } from './land.js';
+import { rgb } from '../core/terrain-look.js';
+import { tableAt, TABLE_THICKNESS } from '../core/terrain.js';
 import { outlinePoints, areaOf, boxOf } from '../core/shapes.js';
 
-export const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 const C = { bed: rgb('#9b9385'), tie: rgb('#5d4a38'), rail: rgb('#b9bfc4'), deck: rgb('#b8955f'), post: rgb('#a5824f'), girder: rgb('#4d5a63'), pier: rgb('#9aa0a3'), bank: rgb('#7f9156'), table: rgb('#c9b48d'), edge: rgb('#8a7247'), roof: rgb('#7a3b2e'), leaf: rgb('#5f8c46'), trunk: rgb('#6b4b32') };
 
 export class Mesh {
@@ -68,31 +70,38 @@ export function triangulate(points) {
 export const depthOf = (gauge) => ({ rail: 0.15 * gauge, tie: 0.27 * gauge, bed: 0.6 * gauge });
 
 export function buildScene(doc, { hidden = true } = {}) {
-  const solid = new Mesh(), glass = new Mesh(), H = heightsOf(doc), base = depthOf(D.SCALES[doc.settings.scale][1]).bed;
+  const solid = new Mesh(), glass = new Mesh(), water = new Mesh(), H = heightsOf(doc), base = depthOf(D.SCALES[doc.settings.scale][1]).bed;
   const tables = doc.tableTops.filter((t) => D.isVisible(doc, t)), pieces = doc.pieces.filter((p) => D.isVisible(doc, p));
   const [W, T] = doc.settings.workArea, top = (t) => (t.z || 0) - base;
-  if (!tables.length) solid.prism([[0, 0], [W, 0], [W, T], [0, T]], -base - 12, -base, C.table, C.edge);
-  for (const t of tables) solid.prism(outlinePoints(t), top(t) - 16, top(t), t.fill ? rgb(t.fill) : C.table, C.edge);
+  const land = landOf(doc, base, C);
+  if (land) { land.tables(solid); land.water(water); land.portals(solid); }
+  if (!tables.length && !land) solid.prism([[0, 0], [W, 0], [W, T], [0, T]], -base - 12, -base, C.table, C.edge);
+  for (const t of tables) if (!land?.shaped.has(t)) solid.prism(outlinePoints(t), top(t) - (t.thickness || TABLE_THICKNESS), top(t), t.fill ? rgb(t.fill) : C.table, C.edge);
   const floor = Math.min(-base, ...tables.map(top));
-  const ground = (x, y, below) => { let z = null; for (const t of tables) if (pointInPolygon(t.points, x, y) && top(t) <= below + 1 && (z === null || top(t) > z)) z = top(t); return z ?? floor; };
+  const ground = (x, y, below) => { const h = land?.height(x, y, below); if (h != null) return h; let z = null; for (const t of tables) if (pointInPolygon(t.points, x, y) && top(t) <= below + 1 && (z === null || top(t) > z)) z = top(t); return z ?? floor; };
 
   for (const p of pieces) {
     if (p.style === 'hidden' && !hidden) continue;
-    const part = D.partOf(doc, p), g = D.geomOf(doc, p), G = part.gauge, d = depthOf(G), m = p.style === 'hidden' ? glass : solid, w = (part.roadbedWidth || G * 2) / 2;
-    if (part.kind === 'turntable') { turntable(m, part, g, H.z(p.id, g.routes[0].from), d); continue; }
+    const part = D.partOf(doc, p), g = D.geomOf(doc, p), G = part.gauge, d = depthOf(G), w = (part.roadbedWidth || G * 2) / 2;
+    if (part.kind === 'turntable') { turntable(p.style === 'hidden' ? glass : solid, part, g, H.z(p.id, g.routes[0].from), d); continue; }
     for (const r of g.routes) {
       const za = H.z(p.id, r.from), zb = H.z(p.id, r.to), at = (s) => { const q = poseOnChain(r.segs, s); return { ...q, z: za + ((zb - za) * s) / (r.len || 1) }; };
-      const n = r.segs.every((s) => s.t === 'line') ? 1 : Math.max(2, Math.ceil(r.len / Math.max(3, Math.min(g.minR * 0.09, 40)))), poses = Array.from({ length: n + 1 }, (_, i) => at((r.len * i) / n));
-      m.sweep(poses, [[-w * 0.8, -d.tie], [w * 0.8, -d.tie], [w, -d.bed], [-w, -d.bed]], C.bed);
-      for (const s of part.rails === 3 ? [-1, 0, 1] : [-1, 1]) { const c = (s * G) / 2; m.sweep(poses, [[c - G * 0.035, 0], [c + G * 0.035, 0], [c + G * 0.035, -d.rail], [c - G * 0.035, -d.rail]], C.rail); }
+      const n = r.segs.every((s) => s.t === 'line') && !(land && p.style === 'hidden') ? 1 : Math.max(2, Math.ceil(r.len / Math.max(3, Math.min((Number.isFinite(g.minR) && g.minR ? g.minR : 100) * 0.09, 40)))), poses = Array.from({ length: n + 1 }, (_, i) => at((r.len * i) / n));
+      // Tunnel track is only hidden where there is ground above it.
+      const mesh = (q) => (p.style === 'hidden' && !(land && !land.covers(q.x, q.y, q.z)) ? glass : solid), runs = [];
+      for (let i = 1; i < poses.length; i++) { const m = mesh(at((r.len * (i - 0.5)) / n)); if (runs.at(-1)?.m === m) runs.at(-1).poses.push(poses[i]); else runs.push({ m, poses: [poses[i - 1], poses[i]] }); }
+      for (const { m, poses: piece } of runs) {
+        m.sweep(piece, [[-w * 0.8, -d.tie], [w * 0.8, -d.tie], [w, -d.bed], [-w, -d.bed]], C.bed);
+        for (const s of part.rails === 3 ? [-1, 0, 1] : [-1, 1]) { const c = (s * G) / 2; m.sweep(piece, [[c - G * 0.035, 0], [c + G * 0.035, 0], [c + G * 0.035, -d.rail], [c - G * 0.035, -d.rail]], C.rail); }
+      }
       const ties = Math.max(1, Math.round(r.len / (G * 0.46)));
-      for (let i = 0; i < ties; i++) { const q = at(((i + 0.5) * r.len) / ties); m.box(q, -G * 0.08, G * 0.08, -G * 0.8, G * 0.8, q.z - d.tie, q.z - d.rail * 0.9, C.tie); }
-      if (m === solid) supports(solid, doc, pieces, H, { p, r, poses, at, w, d, G, ground });
+      for (let i = 0; i < ties; i++) { const q = at(((i + 0.5) * r.len) / ties); mesh(q).box(q, -G * 0.08, G * 0.08, -G * 0.8, G * 0.8, q.z - d.tie, q.z - d.rail * 0.9, C.tie); }
+      if (p.style !== 'hidden') supports(solid, doc, pieces, H, { p, r, poses, at, w, d, G, ground });
     }
   }
   const objects = doc.shapes.filter((o) => D.isVisible(doc, o)).sort((a, b) => areaOf(b) - areaOf(a));
-  objects.forEach((o, i) => shape(solid, o, (o.z || 0) - base, 0.15 + (i / objects.length) * 0.6));
-  return { solid: solid.data, glass: glass.data, base, floor };
+  objects.forEach((o, i) => shape(solid, o, (o.z || 0) - base, 0.15 + (i / objects.length) * 0.6, land && ((x, y) => (land.height(x, y) ?? -base) + base - (tableAt(doc, x, y)?.z || 0))));
+  return { solid: solid.data, glass: glass.data, water: water.data, base, floor };
 }
 
 function supports(m, doc, pieces, H, { p, r, poses, at, w, d, G, ground }) {
@@ -125,7 +134,23 @@ function turntable(m, part, g, z, d) {
   m.box(c, -B, B, -G, G, z - d.tie, z - d.rail, C.girder);
   for (const s of [-1, 1]) m.box(c, -B, B, (s * G) / 2 - G * 0.035, (s * G) / 2 + G * 0.035, z - d.rail, z, C.rail);
 }
-function shape(m, o, z, lift) {
+/** land(x, y): height of the terrain under a point. */
+function shape(m, o, flat, lift, land) {
+  if (land && o.closed === false) { const pts = outlinePoints(o); drape(m, o, pts, flat, lift, land); return; }
+  const b0 = land && boxOf('shapes', o), hs = land && !(o.symbol === 'tree') ? [...outlinePoints(o), [(b0.x1 + b0.x2) / 2, (b0.y1 + b0.y2) / 2]].map((p) => land(p[0], p[1])) : land ? [land((b0.x1 + b0.x2) / 2, (b0.y1 + b0.y2) / 2)] : [0], low = Math.min(...hs), high = Math.max(...hs), z = flat + (o.height ? low : high);
+  // A building on a slope gets a plinth down to the lowest corner.
+  if (land && o.height && o.symbol !== 'tree' && o.closed !== false && high - low > 0.5 && o.fill) { m.prism(outlinePoints(o), z - 1, z + high - low, C.pier); solidShape(m, o, z + high - low, lift); return; }
+  solidShape(m, o, z, lift);
+}
+/** Roads and walls follow the ground. */
+function drape(m, o, pts, z, lift, land) {
+  const w = Math.max(o.width || 1, o.height ? 4 : 0) / 2, t = o.height || 0, line = [];
+  if (!(o.width > 3 || t)) return;
+  pts.forEach((p, i) => { if (!i) { line.push(p); return; } const a = pts[i - 1], n = Math.max(1, Math.ceil(Math.hypot(p[0] - a[0], p[1] - a[1]) / 8)); for (let k = 1; k <= n; k++) line.push([a[0] + ((p[0] - a[0]) * k) / n, a[1] + ((p[1] - a[1]) * k) / n]); });
+  const poses = line.map((p, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], h = (Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])) * 180) / Math.PI, at = { x: p[0], y: p[1], h }; return { ...at, z: z + Math.max(land(p[0], p[1]), ...[1, -1].map((s) => { const e = compose(at, { f: 0, l: s * w, turn: 0 }); return land(e.x, e.y); })) + 0.3 }; });
+  m.sweep(poses, [[-w, t || lift], [w, t || lift], [w, -4], [-w, -4]], rgb(o.stroke || '#888888'));
+}
+function solidShape(m, o, z, lift) {
   const pts = outlinePoints(o), fill = o.fill && rgb(o.fill), t = o.height || 0;
   if (o.closed === false) {
     if (o.width > 3 || t) {

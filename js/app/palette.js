@@ -6,6 +6,8 @@ import { packNote } from '../core/partslist.js';
 import { chainBox } from '../core/path.js';
 import { emptyBox } from '../core/geom.js';
 import { chainPath, n4 } from '../export/svg.js';
+import { geomOf } from '../core/doc.js';
+import { isLane } from '../modules/convert.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const W = 92, H = 34;
@@ -33,23 +35,36 @@ export function partSvg(part, k) {
   svg.append(g);
   return svg;
 }
+/** Board and track of a module, to the scale of the list. */
+function moduleSvg(part, k) {
+  const svg = document.createElementNS(NS, 'svg'), xs = part.outline.map(([, l]) => -l), ys = part.outline.map(([f]) => -f), x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2, s = Math.min(k, (W - 6) / part.size[0], (44 - 4) / part.size[1]);
+  for (const [a, v] of Object.entries({ width: W, height: 44, viewBox: `${-W / 2} -22 ${W} 44`, 'aria-hidden': 'true' })) svg.setAttribute(a, v);
+  const g = document.createElementNS(NS, 'g'), add = (d, cls, w) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls); p.setAttribute('stroke-width', n4(w / s)); g.append(p); };
+  g.setAttribute('transform', `scale(${n4(s)}) translate(${n4(-x)} ${n4(-y)})`);
+  add(`M${part.outline.map(([f, l]) => `${n4(-l)} ${n4(-f)}`).join('L')}Z`, 'board', 1);
+  for (const q of part.plan.pieces) if (!isLane(q.id)) for (const r of geomOf(part.plan, q).routes) add(chainPath(r.segs), 'rail', 1.4);
+  svg.append(g);
+  return svg;
+}
+const partInfo = (p, unit) => `${p.number} ${p.name}: ${KIND_NAMES[p.kind].toLowerCase()}, ${describePart(p, unit)}${packNote(p) ? `, ${packNote(p)}` : ''}${p.note ? `. ${p.note}` : ''}${p.status === 'derived' ? '. Not confirmed by the maker' : ''}`;
 const shapeKey = (p) => JSON.stringify([p.kind, p.side, p.group, p.ends, p.minLength, p.maxLength, p.stockLength, p.routes.map((r) => r.segs)]);
 
 export class Palette {
-  constructor(app, input, actions) {
-    Object.assign(this, { app, input, actions, folded: new Set(), expanded: new Set() });
+  constructor(app, input, actions, modules) {
+    Object.assign(this, { app, input, actions, modules, folded: new Set(), expanded: new Set() });
     this.tabs = $('#lib-tabs');
     this.list = $('#lib-list');
     this.search = $('#lib-search');
     this.search.addEventListener('input', () => this.build());
     this.search.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.search.value) { this.search.value = ''; this.build(); e.stopPropagation(); } });
-    app.on('libs load unit', () => this.build());
+    app.on('libs load unit palette', () => this.build());
     app.on('doc', () => this.count());
     this.list.addEventListener('keydown', (e) => this.keys(e));
   }
   get lib() { return this.app.libs.get(this.app.activeLib); }
   build() {
     const { app } = this;
+    if (app.doc.setup) { this.buildModules(); return; }
     this.tabs.replaceChildren(...app.openLibs.map((id) => {
       const l = app.libs.get(id), on = id === app.activeLib;
       return h('div', { class: `lib-tab ${on ? 'on' : ''}` },
@@ -90,10 +105,22 @@ export class Palette {
     this.list.replaceChildren(...out);
     this.count();
   }
+  /** In a set-up the palette offers modules: ready-made ones, those in use and the user's own. */
+  buildModules() {
+    const { app, modules } = this, now = modules.shelf, words = this.search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    this.entries = [];
+    this.tabs.replaceChildren(...modules.shelves().map((p) => h('div', { class: `lib-tab ${p.id === now ? 'on' : ''}` }, h('button', { type: 'button', role: 'tab', 'aria-selected': String(p.id === now), onclick: () => { modules.setShelf(p.id); } }, p.name))));
+    const groups = modules.offers(), all = groups.flatMap((g) => g.parts), k = (W - 10) / Math.max(1, ...all.map((p) => Math.max(...p.size)));
+    const out = groups.map(({ name, parts }) => { const list = parts.filter((p) => words.every((w) => `${p.number} ${p.name}`.toLowerCase().includes(w))); return list.length ? h('section', { class: 'pgroup' }, h('div', { class: 'phead' }, h('span', null, name), h('span', { class: 'n' }, String(list.length))), list.map((p) => this.entry(p, k))) : null; }).filter(Boolean);
+    if (!out.length) out.push(h('p', { class: 'empty' }, all.length ? 'No module matches this search.' : 'Loading modules...'));
+    out.push(h('p', { class: 'source' }, 'Ready-made modules are plain ones with starter track. "Add from file" on the Modules tab puts your own here.'));
+    this.list.replaceChildren(...out);
+    this.count();
+  }
   entry(p, k, sub) {
-    const info = `${p.number} ${p.name}: ${KIND_NAMES[p.kind].toLowerCase()}, ${describePart(p, this.app.unit)}${packNote(p) ? `, ${packNote(p)}` : ''}${p.note ? `. ${p.note}` : ''}${p.status === 'derived' ? '. Not confirmed by the maker' : ''}`;
+    const mod = p.kind === 'module', info = mod ? `${p.name}: ${p.system}, ${this.app.size(...p.size)}` : partInfo(p, this.app.unit);
     const badge = h('span', { class: 'badge', hidden: true });
-    const el = h('button', { type: 'button', class: `part ${sub ? 'sub' : ''}`, 'data-part': p.id, title: `${info}\nClick: place it. Shift+click: attach it to the selected end. Drag: put it anywhere.`, 'aria-label': info }, partSvg(p, k), h('span', { class: 'ptext' }, h('span', { class: 'num' }, p.number, p.status === 'derived' ? h('span', { class: 'approx' }, '≈') : null), h('span', { class: 'nm' }, p.nominal && !p.name.includes(p.nominal) ? `${p.nominal} ${p.name}` : p.name)), badge);
+    const el = h('button', { type: 'button', class: `part ${sub ? 'sub' : ''}`, 'data-part': p.id, title: `${info}\nClick: place it. Shift+click: attach it to the selected end. Drag: put it anywhere.`, 'aria-label': info }, mod ? moduleSvg(p, k) : partSvg(p, k), h('span', { class: 'ptext' }, mod ? [h('span', { class: 'num' }, p.name), h('span', { class: 'nm' }, this.app.size(...p.size))] : [h('span', { class: 'num' }, p.number, p.status === 'derived' ? h('span', { class: 'approx' }, '≈') : null), h('span', { class: 'nm' }, p.nominal && !p.name.includes(p.nominal) ? `${p.nominal} ${p.name}` : p.name)]), badge);
     el.addEventListener('pointerdown', (e) => {
       if (e.button) return;
       // A touch may be the start of scrolling, so only a sideways pull lifts a piece out.

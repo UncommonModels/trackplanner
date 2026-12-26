@@ -6,6 +6,7 @@ import { geomOf, partOf, links, endKey, residual } from '../core/doc.js';
 import { heightsOf } from '../core/heights.js';
 import { fitBeziers } from '../core/flex.js';
 import { crossings } from '../core/checks.js';
+import { uuid5 } from '../core/uuid5.js';
 import { verifyOmrif } from './omrif-check.js';
 
 const TYPES = {
@@ -26,6 +27,8 @@ export function derivedGuid(id, n) {
   const head = (parseInt(id.slice(0, 8), 16) ^ Math.imul(0x9e3779b9, n)) >>> 0;
   return head.toString(16).padStart(8, '0') + id.slice(8);
 }
+/** Track of a placed module: the second id is made first, then combined with the placement. */
+const guidOf = (p, n) => (p.from ? uuid5(p.from.ns, derivedGuid(p.from.id, n)) : derivedGuid(p.id, n));
 
 /**
  * One entry per OMRIF part. Double track becomes two parts, a helix one per half turn:
@@ -36,7 +39,7 @@ function unitsOf(doc, piece, H) {
   const base = { piece, part, type: typeOf(part) };
   const end = (e) => ({ key: e, ...g.ends[e], z: z(e) });
   if (part.separate) {
-    return g.routes.map((r, n) => ({ ...base, type: lineType(r), guid: derivedGuid(piece.id, n), ends: [end(r.from), end(r.to)], routes: [r], covers: (q) => q === r.id }));
+    return g.routes.map((r, n) => ({ ...base, type: lineType(r), guid: guidOf(piece, n), ends: [end(r.from), end(r.to)], routes: [r], covers: (q) => q === r.id }));
   }
   if (piece.helix) {
     const r = g.routes[0], za = z(r.from), zb = z(r.to);
@@ -46,7 +49,7 @@ function unitsOf(doc, piece, H) {
       const a = n ? { key: `h${n}`, x: w.x1, y: w.y1, h: norm360(w.h1 + 180), z: za + ((zb - za) * s0) / r.len } : end(r.from);
       const b = last ? end(r.to) : { key: `h${n + 1}'`, x: w.x2, y: w.y2, h: w.h2, z: za + ((zb - za) * s1) / r.len };
       return {
-        ...base, guid: derivedGuid(piece.id, n), ends: [a, b], covers: (q, d) => d >= s0 && (d <= s1 || last), chainNext: !last,
+        ...base, guid: guidOf(piece, n), ends: [a, b], covers: (q, d) => d >= s0 && (d <= s1 || last), chainNext: !last,
         routes: [{ ...r, from: a.key, to: b.key, segs: [w], len: w.len }],
       };
     });
@@ -236,6 +239,8 @@ export function lossesOf(doc) {
   if (doc.pieces.length) out.push('part numbers and manufacturers', 'scale and gauge');
   if (doc.layers.length > 1) out.push('layers');
   if (doc.tableTops.length) out.push('table tops');
+  if (doc.terrain?.some((o) => o.kind === 'hill')) out.push('hills and valleys');
+  if (doc.terrain?.some((o) => o.kind !== 'hill')) out.push('lakes and rivers');
   if (doc.shapes.length) out.push('lines, surfaces and structures');
   if (doc.texts.length) out.push('text');
   if (doc.dimensions.length) out.push('dimensions');

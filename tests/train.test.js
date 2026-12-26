@@ -1,3 +1,4 @@
+import { flatten } from '../js/modules/convert.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as D from '../js/core/doc.js';
@@ -62,10 +63,12 @@ test('3D: polygons keep their area, scenes contain sane numbers', () => {
     assert.ok(near(triangulate(p).reduce((n, t) => n + polygonArea(t), 0), polygonArea(p), 1e-6));
   }
   for (const e of EXAMPLES) {
-    const d = e.make(), s = buildScene(d);
+    const d = flatten(e.make()), s = buildScene(d);
     assert.ok(s.solid.length > 10000 && s.solid.length % 27 === 0 && s.solid.every(Number.isFinite), e.id);
     const hidden = buildScene(D.updatePieces(d, d.pieces.map((p) => p.id), { style: 'hidden' }));
-    assert.ok(hidden.glass.length > 1000 && hidden.solid.length < s.solid.length);
+    assert.ok(hidden.glass.length > 1000);
+    // Only track that lies inside the ground is hidden there; elsewhere all of it is.
+    if (!d.terrain.length) assert.ok(hidden.solid.length < s.solid.length);
   }
   const d = EXAMPLES[0].make(), t = new Train(d, { id: d.pieces[9].id, route: 'main', s: 10 });
   assert.ok(buildTrain(t.bodies(), 9).every(Number.isFinite));

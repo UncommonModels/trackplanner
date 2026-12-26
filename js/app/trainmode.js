@@ -7,6 +7,7 @@ import { h, $, checkBox, button } from './dom.js';
 import { trackAt } from './tools.js';
 import { pathsOf } from './draw.js';
 import { icon } from './icons.js';
+import { flatten } from '../modules/convert.js';
 
 export class TrainMode {
   constructor(app, view, len) {
@@ -23,7 +24,7 @@ export class TrainMode {
     this.train = null;
     this.follow = false;
     this.settings.clear();
-    for (const p of app.doc.pieces) { const q = D.partOf(app.doc, p); if (settable(q)) this.settings.set(p.id, q.routes[0].id); }
+    for (const p of app.flat.pieces) { const q = D.partOf(app.flat, p); if (settable(q)) this.settings.set(p.id, q.routes[0].id); }
     app.trainPainter = (ctx, px, doc) => this.paint(ctx, px, doc);
     this.build();
     this.last = performance.now();
@@ -55,13 +56,13 @@ export class TrainMode {
     this.bar.hidden = false;
     this.tell();
   }
-  heights() { return heightsOf(this.app.doc); }
+  heights() { return heightsOf(flatten(this.app.doc, { floor: false })); }
   state() { const on = !!this.train?.speed; this.goBtn.replaceChildren(icon(on ? 'stop' : 'play', 20), h('span', null, on ? 'Stop' : 'Go')); }
-  go() { this.train.speed = modelSpeed(this.kmh, D.SCALES[this.app.doc.settings.scale][0]); }
+  go() { this.train.speed = modelSpeed(this.kmh, D.SCALES[this.app.flat.settings.scale][0]); }
   click(px, py) {
     const { app } = this, t = trackAt(this.view, px, py);
     if (!t) return;
-    const p = D.pieceOf(app.doc, t.id), part = D.partOf(app.doc, p);
+    const p = D.pieceOf(app.flat, t.id), part = D.partOf(app.flat, p);
     if (settable(part)) {
       if (this.train?.path.some((q) => q.id === p.id)) { app.hint('This turnout is under the train'); return; }
       const ids = part.routes.map((r) => r.id);
@@ -69,7 +70,7 @@ export class TrainMode {
       this.view.redraw();
       return;
     }
-    this.train = new Train(app.doc, { id: t.id, route: t.route || part.routes[0].id, s: t.s, cars: this.cars, settings: this.settings });
+    this.train = new Train(app.flat, { id: t.id, route: t.route || part.routes[0].id, s: t.s, cars: this.cars, settings: this.settings });
     this.train.autoReverse = !!this.auto;
     this.train.stopAtWrong = !!this.wrong;
     app.hint(this.train.fits ? '' : 'The train is longer than this piece of track');
@@ -98,7 +99,7 @@ export class TrainMode {
     this.loop = requestAnimationFrame((q) => this.tick(q));
   }
   tell() {
-    const t = this.train, n = this.len(t ? t.length : consist(this.app.doc, this.cars, D.SCALES[this.app.doc.settings.scale][1]).length);
+    const t = this.train, n = this.len(t ? t.length : consist(this.app.flat, this.cars, D.SCALES[this.app.flat.settings.scale][1]).length);
     this.readout.textContent = `Train ${n}${t ? `, driven ${(t.odometer / 1000).toFixed(1)} m` : ''}${this.laps?.last ? `, last lap ${this.laps.last[0].toFixed(1)} s, ${this.len(this.laps.last[1])}` : ''}`;
   }
   paint(ctx, px, doc) {

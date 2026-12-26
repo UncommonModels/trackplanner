@@ -1,7 +1,7 @@
 ---
 layout: planner
 ---
-<div id="app" data-name="{{ site.title | escape }}" data-guide="{{ '/guide/' | relative_url }}" data-libraries="{{ '/libraries/' | relative_url }}" data-examples="{{ '/examples/' | relative_url }}">
+<div id="app" data-name="{{ site.title | escape }}" data-guide="{{ '/guide/' | relative_url }}" data-libraries="{{ '/libraries/' | relative_url }}" data-modules="{{ '/modules/' | relative_url }}" data-examples="{{ '/examples/' | relative_url }}">
   <header id="topbar">
     <a class="logo" href="{{ site.org_site }}/" title="Uncommon Models"><img src="{{ '/assets/UncommonModels.svg' | relative_url }}" alt="Uncommon Models" height="24"></a>
     <h1>{{ site.title }}</h1>
@@ -15,6 +15,8 @@ layout: planner
   </header>
   <div id="tabs" role="tablist" aria-label="Commands"></div>
   <div id="ribbon" role="tabpanel"></div>
+  <div id="module-bar" role="region" aria-label="Module opened from a set-up" hidden></div>
+  <div id="train-bar" role="toolbar" aria-label="Train" hidden></div>
   <div id="main">
     <aside id="left" aria-label="Track palette">
       <div id="lib-tabs" role="tablist" aria-label="Open track libraries"></div>
@@ -31,12 +33,13 @@ layout: planner
         <button type="button" id="touch-box" aria-pressed="false">Box select</button>
         <button type="button" id="touch-add" aria-pressed="false">Add to selection</button>
       </div>
-      <div id="train-bar" role="toolbar" aria-label="Train" hidden></div>
       <div id="warnings" role="region" aria-label="Warnings" hidden></div>
     </section>
     <div id="split-right" class="split" role="separator" aria-orientation="vertical" aria-label="Width of the panels" tabindex="0"></div>
     <aside id="right" aria-label="Panels">
       <details open class="grow"><summary>Inspector</summary><div id="inspector"></div></details>
+      <details open class="grow" id="rules-box" hidden><summary>Rules</summary><div id="rules"></div></details>
+      <details open class="grow" id="results-box" hidden><summary>Set-up</summary><div id="results"></div></details>
       <details open><summary>Layers<button type="button" id="layer-add" class="mini" title="Add a layer" aria-label="Add a layer"></button></summary><div id="layers"></div></details>
       <details open><summary>Overview</summary><div class="map"><canvas id="overview" aria-label="Overview. Click to move the view"></canvas></div></details>
     </aside>
