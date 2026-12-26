@@ -75,6 +75,6 @@ Use published dimensions and name the source. Leave out what you cannot confirm.
 
 ## Licence
 
-The owner has not chosen a licence for this project yet, so there is none in the repository. The OMRIF schema in `docs/` has its own licence next to it.
+MIT: see [LICENSE](LICENSE). The OMRIF schema in `docs/` has its own licence next to it. The Uncommon Models name and logo are not covered by the licence.
 
 Track Planner is independent. It is not affiliated with or endorsed by any track manufacturer or by the makers of other planning software.
