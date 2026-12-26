@@ -1434,6 +1434,22 @@ test('LB2 the library list works by keyboard and finds maker, scale and code', a
   await p.keyboard.press('Escape');
   assert.deepEqual(p.problems, []);
 });
+test('LB4 the ribbon keeps one height on every tab, and nothing in it is cut off', async () => {
+  const p = await open();
+  await p.plan([[S, 600, 600, 270]]);
+  await p.mouse.click(...await p.at(720, 600));
+  for (const width of [800, 1100, 1366, 1920]) {
+    await p.setViewportSize({ width, height: 768 });
+    const seen = {};
+    for (const id of await p.locator('#tabs [role=tab]:visible').evaluateAll((a) => a.map((e) => e.id))) {
+      await p.click(`#${id}`);
+      const [height, cut] = await p.locator('#ribbon').evaluate((e) => [e.getBoundingClientRect().height, e.scrollHeight - e.clientHeight]);
+      seen[id] = height;
+      assert.ok(cut <= 0, `${id} is cut off by ${cut} px at ${width}`);
+    }
+    assert.equal(new Set(Object.values(seen)).size, 1, `${width}: ${JSON.stringify(seen)}`);
+  }
+});
 test('LB3 every ribbon command is on screen or behind a visible arrow', async () => {
   for (const w of [800, ...WIDTHS]) {
     const p = await open({ w, h: 768 });
