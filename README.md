@@ -1,45 +1,88 @@
-# WebTrackCAD
+# Track Planner
 
-[XTrackCAD](https://sourceforge.net/projects/xtrkcad-fork/) 5.3.1 compiled to WebAssembly, as a static Jekyll site by
-[Uncommon Models](https://www.uncommonmodels.com/). It runs entirely in the browser.
+A model railroad track planner that runs in the browser: real track pieces, snapping, flex track, heights, hills and water, module standards (Free-Trak, T-TRAK, Free-mo, Free-moN), 3D view, trains, true-size printing and OMRIF export. It is a static Jekyll site with plain CSS and native ES modules. There is no build step, no third-party code and no server part.
 
-**Unofficial: not affiliated with, endorsed by or supported by the XTrackCAD project.**
+The name is a working title. Change `title` in `_config.yml` and it changes everywhere.
 
 ## Preview
 
-```sh
-./preview.sh        # http://127.0.0.1:4000/trackplanner/
-```
+    ./preview.sh          # http://127.0.0.1:4001/trackplanner/
+    ./preview.sh 4005     # another port
+    ./preview.sh logs
+    ./preview.sh stop
 
-Runs Jekyll in a container (podman or docker).
-Without a container: `bundle install && bundle exec jekyll serve`.
+This needs podman or docker. It runs the same Jekyll that GitHub Pages uses, with the project mounted read-only. With Ruby installed, `bundle exec jekyll serve` works too.
 
-## Layout
+GitHub Pages can publish the branch as it is. The site expects to live at `/trackplanner/`; for another path change `baseurl`.
 
-| Path | Contents |
+## Tests
+
+    node --test "tests/*.test.js"
+
+They need Node 20 or later and nothing else. They cover the geometry, the document operations, the file format and the exports, with the tolerances of the specification.
+
+The browser tests run against the preview. They need Playwright, which is not part of the project:
+
+    mkdir /tmp/pw && cd /tmp/pw && npm init -y && npm i playwright && npx playwright install firefox chromium
+    PLAYWRIGHT_DIR=/tmp/pw node tests/browser/run.mjs firefox
+    PLAYWRIGHT_DIR=/tmp/pw node tests/browser/run.mjs chromium
+
+A second word runs only the tests with that text in the name. `SHOTS=/some/dir` saves screenshots.
+
+## Structure
+
+| Folder | Content |
 |---|---|
-| `index.html`, `assets/js/xtc/` | The planner page: windows, controls, menus, drawing, files |
-| `assets/xtrkcad/` | Build output: program, data and icons. Not in git: built from `src/` |
-| `src/port/` | Build scripts, and the browser implementation of XTrackCAD's `wlib` toolkit (replaces GTK) |
-| `src/third_party/` | Unmodified upstream source archives (XTrackCAD, libzip, Mini-XML), with checksums |
+| `js/core/` | Geometry and the plan document. Pure functions without DOM access |
+| `js/modules/` | Module standards: making modules, checking rules, joining modules into set-ups, templates |
+| `js/export/` | OMRIF with its checks, SVG, DXF and print pages |
+| `js/app/` | Canvas view, pointer tools, commands, ribbon, panels, dialogs, storage |
+| `js/view3d/` | Mesh builder and a small WebGL 2 renderer, loaded when first used |
+| `libraries/` | Track libraries, one JSON file each |
+| `modules/` | The four module standards as data: sizes, rules with their clause, ready-made modules |
+| `examples/` | Example layouts, written by `node tests/make-examples.mjs` |
+| `guide/`, `_layouts/`, `_includes/`, `css/`, `assets/` | The site around it |
+| `docs/` | Specification, track data with sources, and `decisions.md`. Not published |
 
-The C program runs one event loop, suspended with Asyncify while it waits. The page only puts events in a queue, and a modal
-dialog is a nested loop, as with `gtk_main()`.
+A plan document is never changed in place: every operation returns a new one that shares what stayed the same. Undo is a list of documents, and derived data is cached per object. Coordinates are millimetres with y pointing down; headings are degrees, 0 is up, counterclockwise.
 
-## Build and deploy
+Terrain lives in `js/core/terrain.js`: hills, lakes and rivers are outlines and lines with heights, and every height, contour and warning is calculated from them. `js/view3d/land.js` turns them into a surface.
 
-A push to `main` runs [`deploy.yml`](.github/workflows/deploy.yml): it compiles the program from `src/`, builds the site and
-deploys it to GitHub Pages. If the build fails, the live site stays as it was. Pull requests are built but not deployed.
+`js/app/commands.js` holds every command once. Ribbon, menus and keys refer to it.
 
-To build the program locally, which the preview needs once:
+## Adding a track library
 
-Needs Emscripten (built with 7.0.5), a C compiler, cmake and Python 3. Writes to `assets/xtrkcad/`.
+1. Create `libraries/my-track.json`:
 
-```sh
-EMSDK=~/emsdk src/port/build.sh
-```
+       {
+         "id": "my-track",
+         "name": "My track",
+         "scale": "H0",
+         "gauge": 16.5,
+         "manufacturer": "Maker",
+         "source": "where the dimensions come from",
+         "parts": [
+           {"number": "100", "name": "Straight", "kind": "straight", "length": 230},
+           {"number": "200", "name": "Curve", "kind": "curve", "radius": 360, "angle": 30},
+           {"number": "301", "name": "Turnout left", "kind": "turnout", "side": "left", "length": 230, "radius": 870, "angle": 15, "mirror": "302"},
+           {"number": "302", "name": "Turnout right", "kind": "turnout", "side": "right", "length": 230, "radius": 870, "angle": 15, "mirror": "301"},
+           {"number": "900", "name": "Flex", "kind": "flex", "stockLength": 900, "minRadius": 360}
+         ]
+       }
+
+2. Add a line for it to `libraries/index.json`, with the number of parts. An optional `"unit": "inch"` suggests inches for new plans.
+3. Run the tests. They load every library in the index.
+
+No code changes are needed. `kind` is one of the names in `KIND_NAMES` in `js/core/parts.js`. Optional fields: `lead` and `tail` for turnouts whose curve does not start at the toe, `group` for a heading of its own in the palette, `family` to let several libraries join each other, `spacing` for double track, `roadbedWidth`, `pack` for pieces sold only in assortments, `"rails": 3` for three-rail track, `nominal` for a size as the maker names it, `minRadii` for a system with limits of its own, `note`, and `"status": "derived"` for values that the maker does not publish. A shape that no kind covers can spell out its routes with `tracks`; see the Unitram pieces.
+
+Use published dimensions and name the source. Leave out what you cannot confirm.
 
 ## Licence
 
-The planner is GPL version 2, like XTrackCAD: see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-Keep this repository public: the GPL requires the source of the deployed program to be available.
+MIT: see [LICENSE](LICENSE). The OMRIF schema in `docs/` has its own licence next to it. The Uncommon Models name and logo are not covered by the licence.
+
+Track Planner is independent. It is not affiliated with or endorsed by any track manufacturer or by the makers of other planning software.
+
+## WebTrackCAD
+
+The earlier WebAssembly port of XTrackCAD, under the GPL version 2, is on the [`webtrackcad`](https://github.com/UncommonModels/trackplanner/tree/webtrackcad) branch. This planner shares no code with it.

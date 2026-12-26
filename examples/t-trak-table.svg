@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="247.691" viewBox="490.725 350.725 1418.55 798.55"><g fill="none"><g id="layer-L1" fill="none" stroke-linecap="butt"><title>Track</title><path d="M891 905.5L1509 905.5L1509 1115.5L891 1115.5Z" fill="#f4efe4" stroke="#8a7a5c" stroke-width="6.7059"/>
+<path d="M1511 751L1875.5 751L1875.5 1115.5L1511 1115.5Z" fill="#f4efe4" stroke="#8a7a5c" stroke-width="6.7059"/>
+<path d="M1511 749L1511 384.5L1875.5 384.5L1875.5 749Z" fill="#f4efe4" stroke="#8a7a5c" stroke-width="6.7059"/>
+<path d="M1509 594.5L891 594.5L891 384.5L1509 384.5Z" fill="#f4efe4" stroke="#8a7a5c" stroke-width="6.7059"/>
+<path d="M889 749L524.5 749L524.5 384.5L889 384.5Z" fill="#f4efe4" stroke="#8a7a5c" stroke-width="6.7059"/>
+<path d="M889 751L889 1115.5L524.5 1115.5L524.5 751Z" fill="#f4efe4" stroke="#8a7a5c" stroke-width="6.7059"/>
+<g data-part="20-000"><path class="centre" d="M890 1065L1138 1065" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-000"><path class="centre" d="M1138 1065L1386 1065" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-020"><path class="centre" d="M1386 1065L1510 1065" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-000"><path class="centre" d="M890 1032L1138 1032" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-000"><path class="centre" d="M1138 1032L1386 1032" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-020"><path class="centre" d="M1386 1032L1510 1032" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-120"><path class="centre" d="M1510 1065A315 315 0 0 0 1732.7386 972.7386" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-120"><path class="centre" d="M1732.7386 972.7386A315 315 0 0 0 1825 750" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-110"><path class="centre" d="M1510 1032A282 282 0 0 0 1709.4041 949.4041" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-110"><path class="centre" d="M1709.4041 949.4041A282 282 0 0 0 1792 750" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-120"><path class="centre" d="M1825 750A315 315 0 0 0 1732.7386 527.2614" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-120"><path class="centre" d="M1732.7386 527.2614A315 315 0 0 0 1510 435" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-110"><path class="centre" d="M1792 750A282 282 0 0 0 1709.4041 550.5959" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-110"><path class="centre" d="M1709.4041 550.5959A282 282 0 0 0 1510 468" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-000"><path class="centre" d="M1510 435L1262 435" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-000"><path class="centre" d="M1262 435L1014 435" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-020"><path class="centre" d="M1014 435L890 435" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-000"><path class="centre" d="M1510 468L1262 468" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-000"><path class="centre" d="M1262 468L1014 468" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-020"><path class="centre" d="M1014 468L890 468" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-120"><path class="centre" d="M890 435A315 315 0 0 0 667.2614 527.2614" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-120"><path class="centre" d="M667.2614 527.2614A315 315 0 0 0 575 750" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-110"><path class="centre" d="M890 468A282 282 0 0 0 690.5959 550.5959" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-110"><path class="centre" d="M690.5959 550.5959A282 282 0 0 0 608 750" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-120"><path class="centre" d="M575 750A315 315 0 0 0 667.2614 972.7386" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-120"><path class="centre" d="M667.2614 972.7386A315 315 0 0 0 890 1065" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-110"><path class="centre" d="M608 750A282 282 0 0 0 690.5959 949.4041" stroke="#1d4a6b" stroke-width="10.0588"/></g>
+<g data-part="20-110"><path class="centre" d="M690.5959 949.4041A282 282 0 0 0 890 1032" stroke="#1d4a6b" stroke-width="10.0588"/></g></g></g></svg>

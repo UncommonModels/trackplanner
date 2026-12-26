@@ -1,0 +1,39 @@
+{
+ "id": "t-trak-z",
+ "version": "1.8",
+ "name": "T-TRAK-Z",
+ "scale": "Z",
+ "url": "http://ttrak.wikidot.com/t-trak-z",
+ "family": "generic",
+ "interfaces": {"double": {"lanes": [12.5, -12.5]}},
+ "spacing": 25,
+ "extraTracks": false,
+ "faceInset": {"default": 1, "min": 1},
+ "railInset": 0,
+ "front": true,
+ "frontEdge": 88.5,
+ "plate": {"width": 270, "height": 70},
+ "roadbed": 0,
+ "endStraight": 0,
+ "minRadius": 195,
+ "minReverse": 0,
+ "defaultTracks": 2,
+ "standHeight": 70,
+ "railAboveReference": 0,
+ "track": {"flex": "generic/flex-Z"},
+ "libraries": ["generic"],
+ "types": [
+  {"id": "straight", "name": "Straight", "defaults": {"length": 220, "depth": 270}, "quick": {"length": [220, 440, 660, 880]}, "only": "length"},
+  {"id": "corner", "name": "Outside corner, 90°", "defaults": {"radius": 195}, "quick": {"radius": [195, 220, 245]}, "only": "radius"}
+ ],
+ "rules": [
+  {"id": "TZ-M1", "title": "Straight track length and body", "original": "220k; body 2 less", "limit": "218 / 438 / 658 / 878", "level": "required", "clause": "T-TRAK-Z", "check": "bodyLength", "values": [218, 438, 658, 878], "tol": 0.5, "types": ["straight"]},
+  {"id": "TZ-M2", "title": "Depth of a straight", "original": "270", "limit": "270", "level": "required", "clause": "T-TRAK-Z", "check": "bodyDepth", "min": 270, "max": 270, "types": ["straight"]},
+  {"id": "TZ-M4", "title": "Corner body", "original": "294, 319 or 344 square", "limit": "294 / 319 / 344", "level": "required", "clause": "T-TRAK-Z", "check": "bodyRadius", "sizes": [[195, 294], [220, 319], [245, 344]], "tol": 1.5, "types": ["corner"]},
+  {"id": "TZ-T1", "title": "Rokuhan track at the ends", "original": "Rokuhan", "limit": "", "level": "required", "clause": "T-TRAK-Z", "check": "hand"},
+  {"id": "TZ-T2", "title": "Spacing", "original": "25 mm, just under 1 inch", "limit": "25", "level": "required", "clause": "T-TRAK-Z", "check": "spacing", "value": 25, "tol": 0.1},
+  {"id": "TZ-T4", "title": "Front edge to centre of the front track", "original": "3 in, 76 mm", "limit": "76", "level": "required", "clause": "T-TRAK-Z", "check": "setback", "value": 76, "tol": 0.6, "roadbed": 0},
+  {"id": "TZ-T6", "title": "Corner radii", "original": "195, 220, 245, 270", "limit": "195, 220, 245, 270", "level": "required", "clause": "T-TRAK-Z", "check": "cornerRadii", "values": [195, 220, 245, 270], "types": ["corner"]},
+  {"id": "TZ-H1", "title": "Height, plus 32 adjustment", "original": "70", "limit": "70 to 102", "level": "required", "clause": "T-TRAK-Z", "check": "standHeight", "min": 70, "max": 102}
+ ]
+}

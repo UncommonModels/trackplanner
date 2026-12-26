@@ -1,0 +1,16 @@
+/* Pages for the browser's print dialog. */
+#print-root { display: none; }
+@media print {
+  html, body.planner { height: auto !important; overflow: visible !important; background: #fff !important; margin: 0 !important; padding: 0 !important; color: #000; }
+  #app, #toast, .menu, dialog { display: none !important; }
+  #print-root { display: block; }
+  .sheet { break-after: page; break-inside: avoid; overflow: hidden; line-height: 0; }
+  .sheet:last-child { break-after: auto; }
+  .sheet > svg { display: block; }
+  .print-list { font: 11pt system-ui, sans-serif; }
+  .print-list h1 { font-size: 15pt; margin: 0 0 4mm; }
+  .print-list table.list { font-size: 9.5pt; }
+  .print-list table.list thead th { position: static; }
+}
+.sheet-pic svg { width: 100%; max-height: 90mm; }
+.mating-label { border: 1.5pt solid #000; padding: 4mm; width: 120mm; break-inside: avoid; }

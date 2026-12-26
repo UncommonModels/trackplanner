@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include head.html %}
+  <style>
+    /* The brand sheet sits in a layer of its own, so the planner's own rules always win
+       and nothing breaks when it cannot be loaded. */
+    @import url("{{ site.brand_fonts }}");
+    @import url("{{ site.brand_css }}") layer(brand);
+  </style>
+  <link rel="stylesheet" href="{{ '/css/app.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/css/print.css' | relative_url }}">
+</head>
+<body class="planner">
+{{ content }}
+</body>
+</html>

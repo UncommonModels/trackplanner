@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include head.html %}
+  <link rel="stylesheet" href="{{ '/css/page.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ site.brand_fonts }}">
+  <link rel="stylesheet" href="{{ site.brand_css }}">
+</head>
+<body class="doc">
+  <a class="skip" href="#content">Skip to the text</a>
+  <nav class="title-bar" aria-label="Main">
+    <div class="title-bar-inner">
+      <a href="{{ site.org_site }}/" class="brand"><img class="title-logo" src="{{ '/assets/UncommonModels_with_text.svg' | relative_url }}" alt="Uncommon Models"></a>
+      <div class="nav-links">
+        <a class="nav-link" href="{{ '/guide/' | relative_url }}">Guide</a>
+        <a class="btn btn-primary" href="{{ '/' | relative_url }}">Open {{ site.title }}</a>
+      </div>
+    </div>
+  </nav>
+  <main id="content" class="doc-main">
+{{ content }}
+  </main>
+  <footer class="doc-foot">
+    <p>{{ site.title }} is an independent program. It is not affiliated with or endorsed by any track manufacturer or by the makers of other planning software. Product names are used only to identify the track.</p>
+    <p><a href="{{ site.org_site }}/">Uncommon Models</a></p>
+  </footer>
+</body>
+</html>

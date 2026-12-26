@@ -1,0 +1,23 @@
+{
+  "id": "peco-setrack-n",
+  "name": "Peco Setrack N code 80",
+  "manufacturer": "Peco",
+  "scale": "N",
+  "gauge": 9,
+  "spacing": 35.5,
+  "source": "Peco product pages, read from search extracts",
+  "parts": [
+    {"number": "ST-1", "name": "Standard straight", "kind": "straight", "length": 87},
+    {"number": "ST-11", "name": "Double straight", "kind": "straight", "length": 174},
+    {"number": "ST-20", "name": "Level crossing", "kind": "straight", "length": 87},
+    {"number": "ST-3", "name": "1st radius", "kind": "curve", "radius": 228, "angle": 22.5, "status": "derived", "note": "Number seen only on an 8-pack"},
+    {"number": "ST-12", "name": "1st radius double", "kind": "curve", "radius": 228, "angle": 45},
+    {"number": "ST-14", "name": "2nd radius", "kind": "curve", "radius": 263.5, "angle": 22.5},
+    {"number": "ST-15", "name": "2nd radius double", "kind": "curve", "radius": 263.5, "angle": 45},
+    {"number": "ST-17", "name": "3rd radius double", "kind": "curve", "radius": 298.5, "angle": 45},
+    {"number": "ST-5", "name": "Turnout right, 1st radius", "kind": "turnout", "side": "right", "length": 87, "radius": 228, "angle": 22.5, "mirror": "ST-6"},
+    {"number": "ST-6", "name": "Turnout left, 1st radius", "kind": "turnout", "side": "left", "length": 87, "radius": 228, "angle": 22.5, "mirror": "ST-5", "status": "derived", "note": "Mirror image of ST-5"},
+    {"number": "ST-50", "name": "Crossing right", "kind": "crossing", "side": "right", "length": 87, "angle": 22.5, "mirror": "ST-51", "status": "derived", "note": "Length of the second route derived"},
+    {"number": "ST-51", "name": "Crossing left", "kind": "crossing", "side": "left", "length": 87, "angle": 22.5, "mirror": "ST-50", "status": "derived", "note": "Mirror image of ST-50"}
+  ]
+}

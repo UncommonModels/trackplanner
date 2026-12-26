@@ -1,0 +1,29 @@
+{
+  "id": "peco-setrack-00",
+  "name": "Peco Setrack OO/HO code 100",
+  "manufacturer": "Peco",
+  "scale": "00",
+  "gauge": 16.5,
+  "spacing": 67,
+  "source": "Peco product pages, read from search extracts",
+  "parts": [
+    {"number": "ST-200", "name": "Standard straight", "kind": "straight", "length": 168},
+    {"number": "ST-201", "name": "Double straight", "kind": "straight", "length": 335},
+    {"number": "ST-202", "name": "Short straight", "kind": "straight", "length": 79},
+    {"number": "ST-203", "name": "Special short straight", "kind": "straight", "length": 41},
+    {"number": "ST-220", "name": "1st radius", "kind": "curve", "radius": 371, "angle": 22.5},
+    {"number": "ST-221", "name": "1st radius double", "kind": "curve", "radius": 371, "angle": 45},
+    {"number": "ST-222", "name": "1st radius half", "kind": "curve", "radius": 371, "angle": 11.25},
+    {"number": "ST-225", "name": "2nd radius", "kind": "curve", "radius": 438, "angle": 22.5},
+    {"number": "ST-226", "name": "2nd radius double", "kind": "curve", "radius": 438, "angle": 45, "status": "derived", "note": "Stated by a retailer only"},
+    {"number": "ST-227", "name": "2nd radius half", "kind": "curve", "radius": 438, "angle": 11.25, "status": "derived", "note": "Stated by a retailer only"},
+    {"number": "ST-230", "name": "3rd radius", "kind": "curve", "radius": 505, "angle": 22.5},
+    {"number": "ST-231", "name": "3rd radius double", "kind": "curve", "radius": 505, "angle": 45},
+    {"number": "ST-235", "name": "4th radius", "kind": "curve", "radius": 571.5, "angle": 22.5},
+    {"number": "ST-238", "name": "Special curve", "kind": "curve", "radius": 859.6, "angle": 11.25, "status": "derived", "note": "Sources differ; 859.6 matches the wye turnout ST-247"},
+    {"number": "ST-240", "name": "Turnout right, 2nd radius", "kind": "turnout", "side": "right", "length": 168, "radius": 438, "angle": 22.5, "mirror": "ST-241"},
+    {"number": "ST-241", "name": "Turnout left, 2nd radius", "kind": "turnout", "side": "left", "length": 168, "radius": 438, "angle": 22.5, "mirror": "ST-240"},
+    {"number": "ST-247", "name": "Wye turnout", "kind": "wye", "radius": 859.6, "angle": 11.25, "status": "derived", "note": "Stated length 170; about 2 mm at one end is not modelled"},
+    {"number": "ST-250", "name": "Crossing", "kind": "crossing", "length": 168, "angle": 22.5, "status": "derived", "note": "Length of the second route derived"}
+  ]
+}

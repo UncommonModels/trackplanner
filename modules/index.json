@@ -1,0 +1,37 @@
+[
+ {
+  "id": "free-trak",
+  "name": "Free-Trak",
+  "scale": "N",
+  "version": "2026.12.25",
+  "file": "free-trak.json"
+ },
+ {
+  "id": "t-trak",
+  "name": "T-TRAK",
+  "scale": "N",
+  "version": "3.0.001",
+  "file": "t-trak.json"
+ },
+ {
+  "id": "t-trak-z",
+  "name": "T-TRAK-Z",
+  "scale": "Z",
+  "version": "1.8",
+  "file": "t-trak-z.json"
+ },
+ {
+  "id": "free-mo",
+  "name": "Free-mo",
+  "scale": "H0",
+  "version": "2026-08-02",
+  "file": "free-mo.json"
+ },
+ {
+  "id": "free-mon",
+  "name": "Free-moN",
+  "scale": "N",
+  "version": "20230206",
+  "file": "free-mon.json"
+ }
+]

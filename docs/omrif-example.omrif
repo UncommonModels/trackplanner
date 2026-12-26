@@ -1,0 +1,108 @@
+{
+ "version": "1.0",
+ "layout": {
+  "attributes": { "units": "mm", "length": 1200, "width": 600 },
+  "endpoints": [
+   { "id": 0, "coord": [100.0, 300.0, 0.0], "direction": 90.0 },
+   { "id": 1, "coord": [330.93, 300.0, 0.0], "direction": 270.0 },
+   { "id": 2, "coord": [330.93, 300.0, 0.0], "direction": 90.0 },
+   { "id": 3, "coord": [570.0, 300.0, 0.0], "direction": 270.0 },
+   { "id": 4, "coord": [565.93, 269.062, 0.0], "direction": 285.0 },
+   { "id": 5, "coord": [565.93, 269.062, 0.0], "direction": 105.0 },
+   { "id": 6, "coord": [800.93, 238.123, 4.754], "direction": 270.0 }
+  ],
+  "connections": [
+   [1, 2],
+   [4, 5]
+  ],
+  "parts": [
+   {
+    "attributes": { "id": 0, "guid": "00000000-0000-4000-8000-000000000001", "type": "straight", "bridge": false, "hidden": false },
+    "drawing": {
+     "lines": [
+      { "p1": [100.0, 300.0, 0.0], "p2": [330.93, 300.0, 0.0], "width": 16.5 }
+     ]
+    },
+    "endpoint-ids": [0, 1],
+    "routes": [
+     {
+      "from": 0,
+      "to": 1,
+      "direction-of-travel": "both",
+      "length": 230.93,
+      "section": 0,
+      "route": [
+       { "type": "line", "p1": [100.0, 300.0, 0.0], "p2": [330.93, 300.0, 0.0] }
+      ]
+     }
+    ]
+   },
+   {
+    "attributes": { "id": 1, "guid": "00000000-0000-4000-8000-000000000002", "type": "turnout-left", "bridge": false, "hidden": false },
+    "drawing": {
+     "lines": [
+      { "p1": [330.93, 300.0, 0.0], "p2": [570.0, 300.0, 0.0], "width": 16.5 }
+     ],
+     "arcs": [
+      { "p1": [330.93, 300.0, 0.0], "p2": [565.93, 269.062, 0.0], "center": [330.93, -607.97], "radius": 907.97, "angle": 15, "direction": 270, "width": 16.5 }
+     ]
+    },
+    "endpoint-ids": [2, 3, 4],
+    "routes": [
+     {
+      "from": 2,
+      "to": 3,
+      "direction-of-travel": "both",
+      "length": 239.07,
+      "section": 0,
+      "route": [
+       { "type": "line", "p1": [330.93, 300.0, 0.0], "p2": [570.0, 300.0, 0.0] }
+      ]
+     },
+     {
+      "from": 2,
+      "to": 4,
+      "direction-of-travel": "both",
+      "length": 237.706,
+      "section": 0,
+      "route": [
+       { "type": "arc", "p1": [330.93, 300.0, 0.0], "p2": [565.93, 269.062, 0.0], "center": [330.93, -607.97], "radius": 907.97, "angle": 15, "direction": 270 }
+      ]
+     }
+    ],
+    "switchpoints": [
+     { "from": 2, "to": 3, "leg": "N" },
+     { "from": 2, "to": 4, "leg": "L" }
+    ]
+   },
+   {
+    "attributes": { "id": 2, "guid": "00000000-0000-4000-8000-000000000003", "type": "curve", "bridge": false, "hidden": false },
+    "drawing": {
+     "arcs": [
+      { "p1": [800.93, 238.123, 4.754], "p2": [565.93, 269.062, 0.0], "center": [800.93, 1146.093], "radius": 907.97, "angle": 15, "direction": 90, "width": 16.5 }
+     ]
+    },
+    "endpoint-ids": [5, 6],
+    "routes": [
+     {
+      "from": 5,
+      "to": 6,
+      "direction-of-travel": "both",
+      "length": 237.706,
+      "section": 0,
+      "route": [
+       { "type": "arc", "p1": [565.93, 269.062, 0.0], "p2": [800.93, 238.123, 4.754], "center": [800.93, 1146.093], "radius": 907.97, "angle": 15, "direction": 285 }
+      ]
+     }
+    ]
+   }
+  ],
+  "sections": [
+   { "id": 0, "name": "Example", "length": 945.412 }
+  ],
+  "stretches": [
+   [0, 1],
+   [5, 6]
+  ]
+ }
+}

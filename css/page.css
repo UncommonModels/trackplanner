@@ -1,0 +1,20 @@
+/* Text pages. The brand sheet follows and refines this; alone it is still readable. */
+:root { --bg: #10171e; --panel: #18222c; --text: #e9eef2; --accent: #f5a524; }
+body.doc { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 Jost, system-ui, sans-serif; }
+.doc .title-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.doc .title-logo { height: 40px; width: auto; }
+.doc .nav-links { display: flex; gap: 10px; align-items: center; }
+.doc-main { max-width: 800px; margin: 0 auto; padding: 28px 20px 40px; }
+.doc-main h1, .doc-main h2 { font-family: "League Spartan", Jost, system-ui, sans-serif; line-height: 1.2; }
+.doc-main h1 { font-size: 2.1rem; }
+.doc-main h2 { margin-top: 2rem; font-size: 1.4rem; }
+.doc-main a { color: var(--accent); }
+.doc-main .doc-shot { width: 100%; height: auto; border-radius: 6px; border: 1px solid #344250; }
+.doc-main kbd { font: 600 .82em system-ui, sans-serif; border: 1px solid #55636f; border-radius: 4px; padding: 1px 6px; background: #243039; color: #f0f4f7; }
+.doc-main li { margin: 4px 0; }
+.doc-main table { border-collapse: collapse; width: 100%; }
+.doc-main td, .doc-main th { border-bottom: 1px solid #344250; padding: 6px 8px; text-align: left; vertical-align: top; }
+.doc-foot { max-width: 800px; margin: 0 auto; padding: 20px; border-top: 1px solid #344250; font-size: 15px; color: #b9c4cd; }
+.doc-foot a { color: var(--accent); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: #fff; color: #000; padding: 6px; z-index: 9; }

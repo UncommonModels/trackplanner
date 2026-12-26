@@ -1,16 +1,59 @@
 ---
-layout: app
+layout: planner
 ---
-<main id="xtc" aria-label="XTrackCAD"
-  data-assets="{{ '/assets/' | relative_url }}" data-guide="{{ '/guide.html' | relative_url }}">
-  <div id="xtc-splash">
-    <h1>WebTrackCAD</h1>
-    <p class="lead"><strong>XTrackCAD compiled to WebAssembly, running in your browser.</strong><br>An unofficial port by {{ site.org }}, not affiliated with or endorsed by the XTrackCAD project.</p>
-    <p id="xtc-status" role="status">Loading XTrackCAD…</p>
-    <noscript><p>The planner needs JavaScript and WebAssembly.</p></noscript>
-    <p class="legal">Based on XTrackCAD 5.3.1, &copy; Dave Bullis, Sillub Technology, Bob Blackwell, Martin Fischer, Adam Richards and contributors; browser port &copy; 2026 {{ site.org }}.
-      Free software under the GNU GPL version 2, with absolutely no warranty.
-      <a href="{{ '/licenses.html' | relative_url }}" target="_blank" rel="noopener">Source and licences</a></p>
+<div id="app" data-name="{{ site.title | escape }}" data-guide="{{ '/guide/' | relative_url }}" data-libraries="{{ '/libraries/' | relative_url }}" data-modules="{{ '/modules/' | relative_url }}" data-examples="{{ '/examples/' | relative_url }}">
+  <header id="topbar">
+    <a class="logo" href="{{ site.org_site }}/" title="Uncommon Models"><img src="{{ '/assets/UncommonModels.svg' | relative_url }}" alt="Uncommon Models" height="24"></a>
+    <h1>{{ site.title }}</h1>
+    <div id="quick" role="toolbar" aria-label="Quick access"></div>
+    <button type="button" id="plan-name">Untitled plan</button>
+    <div class="switch" role="group" aria-label="View">
+      <button type="button" id="mode-2d" aria-pressed="true">Plan</button>
+      <button type="button" id="mode-3d" aria-pressed="false">3D</button>
+    </div>
+    <button type="button" id="help" class="btn-tp flat" title="Help and keys (?)" aria-label="Help"></button>
+  </header>
+  <div id="tabs" role="tablist" aria-label="Commands"></div>
+  <div id="ribbon" role="tabpanel"></div>
+  <div id="module-bar" role="region" aria-label="Module opened from a set-up" hidden></div>
+  <div id="train-bar" role="toolbar" aria-label="Train" hidden></div>
+  <div id="main">
+    <aside id="left" aria-label="Track palette">
+      <div id="lib-tabs" role="tablist" aria-label="Open track libraries"></div>
+      <div class="searchbox"><input id="lib-search" type="search" placeholder="Number, name, length, radius" aria-label="Search this library" autocomplete="off"></div>
+      <div id="lib-list"></div>
+    </aside>
+    <div id="split-left" class="split" role="separator" aria-orientation="vertical" aria-label="Width of the palette" tabindex="0"></div>
+    <section id="stage" aria-label="Plan">
+      <canvas id="plan" tabindex="0" aria-label="Track plan. Tab moves between open ends, arrow keys move the selection"></canvas>
+      <div id="view3d" hidden></div>
+      <button type="button" id="fold-left" class="fold" title="Show or hide the palette" aria-label="Palette" aria-controls="left"></button>
+      <button type="button" id="fold-right" class="fold" title="Show or hide the panels" aria-label="Panels" aria-controls="right"></button>
+      <div id="touch-tools" role="group" aria-label="Touch tools">
+        <button type="button" id="touch-box" aria-pressed="false">Box select</button>
+        <button type="button" id="touch-add" aria-pressed="false">Add to selection</button>
+      </div>
+      <div id="warnings" role="region" aria-label="Warnings" hidden></div>
+    </section>
+    <div id="split-right" class="split" role="separator" aria-orientation="vertical" aria-label="Width of the panels" tabindex="0"></div>
+    <aside id="right" aria-label="Panels">
+      <details open class="grow"><summary>Inspector</summary><div id="inspector"></div></details>
+      <details open class="grow" id="rules-box" hidden><summary>Rules</summary><div id="rules"></div></details>
+      <details open class="grow" id="results-box" hidden><summary>Set-up</summary><div id="results"></div></details>
+      <details open><summary>Layers<button type="button" id="layer-add" class="mini" title="Add a layer" aria-label="Add a layer"></button></summary><div id="layers"></div></details>
+      <details open><summary>Overview</summary><div class="map"><canvas id="overview" aria-label="Overview. Click to move the view"></canvas></div></details>
+    </aside>
   </div>
-</main>
-<script type="module" src="{{ '/assets/js/xtc/boot.js' | relative_url }}"></script>
+  <footer id="status">
+    <span id="st-pos"></span>
+    <span id="st-info" role="status"></span>
+    <span id="st-lock"></span>
+    <span id="units" role="group" aria-label="Units"></span>
+    <button type="button" id="st-warn" title="Show the list of warnings"></button>
+    <label class="zoom"><span>Zoom</span><input id="zoom" type="range" min="0" max="1000" aria-label="Zoom"><output id="zoom-text"></output></label>
+  </footer>
+</div>
+<div id="toast" role="alert"></div>
+<div id="print-root" aria-hidden="true"></div>
+<noscript><p class="noscript">This planner runs in your browser and needs JavaScript.</p></noscript>
+<script type="module" src="{{ '/js/app/main.js' | relative_url }}"></script>

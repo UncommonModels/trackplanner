@@ -1,0 +1,65 @@
+[
+ {
+  "id": "kato-n-passing-track",
+  "file": "kato-n-passing-track.trackplan.json",
+  "image": "kato-n-passing-track.svg",
+  "title": "Kato N oval with a passing track",
+  "text": "1650 × 850 mm. Two trains can pass; a goods siding inside the oval. Shows sections and isolated joints."
+ },
+ {
+  "id": "kato-n-figure-eight",
+  "file": "kato-n-figure-eight.trackplan.json",
+  "image": "kato-n-figure-eight.svg",
+  "title": "Kato N figure eight with a bridge",
+  "text": "1500 × 780 mm. One line crossing over itself on calculated grades. Good for the 3D view and the height profile."
+ },
+ {
+  "id": "kato-n-valley",
+  "file": "kato-n-valley.trackplan.json",
+  "image": "kato-n-valley.svg",
+  "title": "Kato N valley line",
+  "text": "1650 × 900 mm. A hill with a tunnel, a river and a bridge. Look at it in the 3D view."
+ },
+ {
+  "id": "piko-a-double-oval",
+  "file": "piko-a-double-oval.trackplan.json",
+  "image": "piko-a-double-oval.svg",
+  "title": "Piko A double-track oval",
+  "text": "2300 × 1250 mm in H0. Two ovals joined by crossovers in both directions, with a siding at the front."
+ },
+ {
+  "id": "lionel-o36-siding",
+  "file": "lionel-o36-siding.trackplan.json",
+  "image": "lionel-o36-siding.svg",
+  "title": "Lionel FasTrack oval with a passing siding",
+  "text": "9 × 4 feet in O gauge. O36 curves and switches on three-rail track."
+ },
+ {
+  "id": "free-trak-loop",
+  "file": "free-trak-loop.trackplan.json",
+  "image": "free-trak-loop.svg",
+  "title": "Free-Trak double-track loop",
+  "text": "A set-up of eight N scale modules. Double-click one to open it."
+ },
+ {
+  "id": "t-trak-table",
+  "file": "t-trak-table.trackplan.json",
+  "image": "t-trak-table.svg",
+  "title": "T-TRAK loop on one table",
+  "text": "Six N scale modules with four outside corners, 1351 × 731 mm."
+ },
+ {
+  "id": "free-mo-loop",
+  "file": "free-mo-loop.trackplan.json",
+  "image": "free-mo-loop.svg",
+  "title": "Free-mo loop",
+  "text": "18 × 10 feet in H0: six modules with 24 in end plates and bridge rails."
+ },
+ {
+  "id": "free-mon-loop",
+  "file": "free-mon-loop.trackplan.json",
+  "image": "free-mon-loop.svg",
+  "title": "Free-moN loop",
+  "text": "112 × 64 in in N: six modules with 12 in end plates."
+ }
+]

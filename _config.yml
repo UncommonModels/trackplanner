@@ -1,22 +1,21 @@
-title: WebTrackCAD
-description: An unofficial WebAssembly version of XTrackCAD, not affiliated with the XTrackCAD project. Design a model railroad layout. Nothing to install, and your layouts stay on your computer.
+# The product name. Change it here only; every page and the planner itself read it.
+title: Track Planner
+description: Plan model railroad layouts in the browser with real track pieces.
 url: "https://www.uncommonmodels.com"
 baseurl: "/trackplanner"
 
-# Shared Uncommon Models brand layer, published from the org site.
-# For local work against an unreleased brand.css, point this at a local copy.
+org_site: "https://www.uncommonmodels.com"
 brand_css: "https://www.uncommonmodels.com/css/brand.css"
-org: Uncommon Models
-org_url: "https://www.uncommonmodels.com/"
-repo_url: "https://github.com/UncommonModels/trackplanner"
-# Where the GPL source of the compiled program is published. The repository must stay public.
-source_url: "https://github.com/UncommonModels/trackplanner/tree/main/src"
+brand_fonts: "https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&family=League+Spartan:wght@100..900&display=swap"
 
+markdown: kramdown
 exclude:
-  - src
+  - docs
+  - tests
   - README.md
+  - THIRD_PARTY_NOTICES.md
+  - preview.sh
   - Gemfile
   - Gemfile.lock
+  - node_modules
   - vendor
-  - preview.sh
-  - THIRD_PARTY_NOTICES.md

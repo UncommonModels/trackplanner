@@ -1,0 +1,15 @@
+[
+  {"id": "kato-n", "file": "kato-n.json", "name": "Kato Unitrack N", "manufacturer": "Kato", "scale": "N", "parts": 110},
+  {"id": "kato-n-double", "file": "kato-n-double.json", "name": "Kato Unitrack N double track", "manufacturer": "Kato", "scale": "N", "parts": 41},
+  {"id": "kato-unitram", "file": "kato-unitram.json", "name": "Kato Unitram N street track", "manufacturer": "Kato", "scale": "N", "parts": 13},
+  {"id": "kato-ho", "file": "kato-ho.json", "name": "Kato Unitrack HO", "manufacturer": "Kato", "scale": "H0", "parts": 53},
+  {"id": "kato-narrow", "file": "kato-narrow.json", "name": "Kato Unitrack narrow gauge", "manufacturer": "Kato", "scale": "H0e", "parts": 7},
+  {"id": "lionel-fastrack", "file": "lionel-fastrack.json", "name": "Lionel FasTrack O", "manufacturer": "Lionel", "scale": "O", "unit": "inch", "parts": 72},
+  {"id": "lionel-flyer", "file": "lionel-flyer.json", "name": "American Flyer FasTrack S", "manufacturer": "Lionel", "scale": "S", "unit": "inch", "parts": 25},
+  {"id": "piko-a", "file": "piko-a.json", "name": "Piko A-Track", "manufacturer": "Piko", "scale": "H0", "parts": 27},
+  {"id": "maerklin-c", "file": "maerklin-c.json", "name": "Märklin C-Track", "manufacturer": "Märklin", "scale": "H0", "parts": 37},
+  {"id": "peco-setrack-00", "file": "peco-setrack-00.json", "name": "Peco Setrack OO/HO code 100", "manufacturer": "Peco", "scale": "00", "parts": 18},
+  {"id": "peco-setrack-n", "file": "peco-setrack-n.json", "name": "Peco Setrack N code 80", "manufacturer": "Peco", "scale": "N", "parts": 12},
+  {"id": "atlas-n-80", "file": "atlas-n-80.json", "name": "Atlas N code 80", "manufacturer": "Atlas", "scale": "N", "parts": 1},
+  {"id": "generic", "file": "generic.json", "name": "Generic flex track", "manufacturer": "Generic", "scale": "Any scale", "parts": 14}
+]

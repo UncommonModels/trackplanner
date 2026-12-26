@@ -1,0 +1,18 @@
+{
+  "id": "kato-narrow",
+  "name": "Kato Unitrack narrow gauge",
+  "scale": "H0e",
+  "gauge": 9,
+  "manufacturer": "Kato",
+  "fitTolerance": 1.0,
+  "source": "Kato USA track catalogue, October 2026, and Kato plan sheets",
+  "parts": [
+    {"number": "52-120", "name": "NS124", "kind": "straight", "length": 124},
+    {"number": "52-140", "name": "NS62", "kind": "straight", "length": 62},
+    {"number": "52-141", "name": "NS62F feeder", "kind": "straight", "length": 62},
+    {"number": "52-220", "name": "NR183-45", "kind": "curve", "radius": 183, "angle": 45},
+    {"number": "52-250", "name": "NR481-15", "kind": "curve", "radius": 481, "angle": 15},
+    {"number": "52-300", "name": "NEP481-15 turnout, #4 left", "kind": "turnout", "side": "left", "mirror": "52-301", "length": 126, "radius": 481, "angle": 15, "status": "derived", "note": "Assumed equal to the N #4 turnout"},
+    {"number": "52-301", "name": "NEP481-15 turnout, #4 right", "kind": "turnout", "side": "right", "mirror": "52-300", "length": 126, "radius": 481, "angle": 15, "status": "derived", "note": "Assumed equal to the N #4 turnout"}
+  ]
+}
