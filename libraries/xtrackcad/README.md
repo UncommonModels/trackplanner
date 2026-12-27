@@ -1,0 +1,65 @@
+# Libraries from XTrackCAD
+
+The files `x-*.json` in this folder are converted from the parameter files of [XTrackCAD](https://sourceforge.net/projects/xtrkcad-fork/) 5.3.1. Each names the file it comes from.
+
+They are not under the MIT licence of the planner. They are derived from XTrackCAD, copyright its authors, and are distributed under the GNU General Public License, version 2 or (at your option) any later version: see [LICENSE.txt](LICENSE.txt). There is no warranty. Changed in December 2026: converted to millimetres and to the planner's format, drawings left out, small gaps between track and stated ends closed.
+
+`tools/xtrackcad/import.mjs` makes them again from the original files. Nobody has checked these sizes against the makers' data, so every piece is marked ≈.
+
+Not converted: structures, bridges, module sets, street templates, control panels, slot cars, flex track, and sets that repeat a library already here.
+
+## Pieces left out
+
+- **huebner-1**: T1042 Right 10° Crossing (its ends and its track do not match); T1042 Left 10° Crossing (its ends and its track do not match)
+- **4dbrix**: P26.7-LH Lefthand Switch S26.7/R40 (some track ends are not connected); P26.7-RH Righthand Switch S26.7/R40 (some track ends are not connected); P32-LH Lefthand Switch S32/R40 (some track ends are not connected); P32-RH Righthand Switch S32/R40 (some track ends are not connected)
+- **brio**: 33360 Turn Table 144mm (its path is incomplete); 33361 Turn Table 144mm (its path is incomplete); 33460 Turn Table 216mm (its path is incomplete)
+- **playmobil**: 4390 Cross Over Track (its ends and its track do not match)
+- **lgb**: 14000 Turntable (turntable or transfer table)
+- **nmra-gn15**: 4R #4 Right (its ends and its track do not match); 4L #4 Left (its ends and its track do not match); 5R #5 Right (its ends and its track do not match); 5L #5 Left (its ends and its track do not match); 6R #6 Right (its ends and its track do not match); 6L #6 Left (its ends and its track do not match); 7R #7 Right (its ends and its track do not match); 7L #7 Left (its ends and its track do not match); 8R #8 Right (its ends and its track do not match); 8L #8 Left (its ends and its track do not match); 9R #9 Right (its ends and its track do not match); 9L #9 Left (its ends and its track do not match); 10R #10 Right (its ends and its track do not match); 10L #10 Left (its ends and its track do not match); * (nothing usable)
+- **nmra-o-lapped**: Lapped #4R + #4R (its ends and its track do not match); Lapped #4L + #4L (its ends and its track do not match)
+- **atlas-roco-n**: 2558 #6 Left Remote Switch (some track ends are not connected); 2559 #6 Right Remote Switch (some track ends are not connected)
+- **minitrix-60**: 14574 Rerailer Track 104.2mm (its path is incomplete)
+- **minitrix**: 14974 Grade Crossing Track 104.2mm (its path is incomplete); 66570 Turntable 24 Pos 15d (turntable or transfer table); 66571 Turntable Extension Track 19mm (turntable or transfer table); 66540 Transfer Table 7 Pos (turntable or transfer table)
+- **modellbahn-union-n**: MU-N-B00085 Turn Table 100mm Bridge 15d (turntable or transfer table); MU-N-B00069 Sector Plate 113mm Bridge (18d 106.5mm Radius) (some track ends are not connected); MU-N-B00113 Sector Plate 113mm Bridge (18d 106.5mm Radius) (some track ends are not connected); * (nothing usable)
+- **peco-n-55**: NB-55 Turn Table (turntable or transfer table)
+- **peco-n-80**: SL-1734/386 Curved Right (its ends and its track do not match); SL-1735/387 Curved Left (its ends and its track do not match); NB-55 Turn Table (turntable or transfer table)
+- **tomix**: 3266(Red)/3267(Grn) Iron Truss Deck Girder Bridge 11.02 280mm (its path is incomplete); 3255(Red)/3256(Grn) Deck Grider Bridge 5.51 140mm (its path is incomplete); 3273(Red)/3274(Grn) Deck Grider Bridge 2.76 70mm (its path is incomplete); 3264(Red)/3265(Grn) Girder Bridge 1.38 35mm (its path is incomplete); 1631 Turn Table 8.34 212mm (its path is incomplete)
+- **fast-tracks-ho**: FT-8-L-18-15 #8 Left Curve 18-15 Turnout (its ends and its track do not match); FT-8-R-18-15 #8 Right Curve 18-15 Turnout (its ends and its track do not match)
+- **fleischmann-modell**: 6050 Turntable(Discontinued) 165mm Dia 15d 24 Pos (turntable or transfer table); 6051 Turntable Extension(Discontinued) 41.5mm (turntable or transfer table); 6052 Turntable(Discontinued) 310mm Dia 7.5d 48 Pos (turntable or transfer table); 6053 Turntable Extension 77mm (turntable or transfer table); 6150 Turntable 165mm Dia 15d 24 Pos (turntable or transfer table); 6151 Turntable Extension 28.5mm (turntable or transfer table); 6152 Turntable 310mm Dia 7.5d 48 Pos (turntable or transfer table); 6153 Turntable Extension 77.5mm (turntable or transfer table); 665201 Turntable 340mm Dia 7.5d 48 Positions (turntable or transfer table); 665301 Turntable Extension 77.5mm (turntable or transfer table)
+- **fleischmann-profi**: 6154 Turntable 183mm Dia 15d 24 Positions (turntable or transfer table); 6155 Turntable Extension 37mm (turntable or transfer table); 6152 Turntable 310mm Dia 7.5d 48 Pos (turntable or transfer table); 9153 Turntable Extension 77.5mm (turntable or transfer table)
+- **frateschi**: 4500 Turntable 220mm 20d (turntable or transfer table)
+- **jouef**: R.8077 Left Hand Express(Long) Point (its ends and its track do not match); R.8078 Right Hand Express(Long) Point (its ends and its track do not match)
+- **maerklin-k**: 2268 Left Curved Turnout (its ends and its track do not match); 7286 K/M-Track Turntable 12.2" Dia 7.5d 48 Positions (turntable or transfer table); 7287 Turntable Position Track 38mm (turntable or transfer table); 7287 Turntable Position Dummy Track 38mm (turntable or transfer table)
+- **maerklin-m**: 7186 Turntable (its path is incomplete); 7294 Transfer Table (turntable or transfer table)
+- **maerklin-modell**: 3800A 1/2 11.25°MGP (its ends and its track do not match)
+- **peco-ho-100**: SL-87 Curved Left Turnout (its ends and its track do not match); SL-86 Curved Right Turnout (its ends and its track do not match); SL-97 Short Y Turnout (its ends and its track do not match); SL-98 Large Y Turnout (its ends and its track do not match); SL-84 RH CatchPoint (some track ends are not connected); SL-85 LH CatchPoint (some track ends are not connected)
+- **peco-ho-75**: SL-E187 Curved Left Turnout, Electrofrog (its ends and its track do not match); SL-E186 Curved Right Turnout, Electrofrog (its ends and its track do not match); SL-E197 Short Y Turnout, Electrofrog (its ends and its track do not match); SL-E198 Medium Y Turnout, Electrofrog (its ends and its track do not match); SL-184 RH CatchPoint (some track ends are not connected); SL-185 LH CatchPoint (some track ends are not connected)
+- **piko-a-bed**: 55424 DKW 239mm 15d (its ends and its track do not match)
+- **roco-83**: 42615 Turntable 253mm Dia 9d 40P (turntable or transfer table); 42616/617 TurnTable Track Connector (turntable or transfer table)
+- **tillig-luna**: 87648/87649 YWR 250R 15d / 204R 25d (its ends and its track do not match); 87593/87594 PWL-204R (some track ends are not connected); 87598/87599 PWR-204R (some track ends are not connected); 87701 Double-Track T-Crossing (its ends and its track do not match); 87766/87767 Double-Track Curve DK1 250/204mm 45d (its ends and its track do not match)
+- **trix-express**: 84 Curve Isolation Track 24° 4/5 R1=342.5mm (some track ends are not connected)
+- **lima**: R.607 2nd Radius Dbl Curve (some track ends are not connected); R.8077 Left Hand Express Point (its ends and its track do not match); R.8078 Right Hand Express Point (its ends and its track do not match)
+- **hornby-dublo-3**: 3734 Right Hand Diamond Crossing (its ends and its track do not match); 3735 Leftt Hand Diamond Crossing (its ends and its track do not match); 32180 Turntable (turntable or transfer table)
+- **hornby-oo**: R.620 Railer/Uncopler Track (its path is incomplete); R.645 Single Track Level Crossing (its path is incomplete); R.636 Double Track Level Crossing (its path is incomplete); R.394 Buffer Stop (no length); X918 Turntable Extensions Straight 82.5mm (its path is incomplete); R070 Motorised Turntable 14 Pos 22.5d (turntable or transfer table)
+- **atlas-o2**: At-7016 54" Radius Full Curve (some track ends are not connected); AT-6910 24" Turntable (its path is incomplete)
+- **atlas-o3**: 6918 18" Single Track Plate Girder Bridge (some track ends are not connected); 6910 24" Turntable (its path is incomplete)
+- **ets**: 863 240mm 22°30' Turntable (turntable or transfer table)
+- **peco-o-bullhead**: SLE-785BH Lefthand Catch Point (some track ends are not connected); SLE-784BH Righthand Catch Point (some track ends are not connected)
+- **ross**: 170 4-Way (its ends and its track do not match); O92 O92 Curve Track (some track ends are not connected); TUTA18M/A 18" 7.5d Turn Table (turntable or transfer table); TUTA24M/A 24" 7.5d Turn Table (turntable or transfer table); TUTA27M/A 27" 7.5d Turn Table (turntable or transfer table); TUTA33M/A 33" 7.5d Turn Table (turntable or transfer table); TT185 18" 5 Stop Transfer Table (3.5" Trk Center) (turntable or transfer table); TT1810 18" 10 Stop Transfer Table (3.5" Trk Center) (turntable or transfer table); TT275 27" 5 Stop Transfer Table (3.5" Trk Center) (turntable or transfer table); TT2710 27" 10 Stop Transfer Table (3.5" Trk Center) (turntable or transfer table); TT365 36" 5 Stop Transfer Table (3.5" Trk Center) (turntable or transfer table); TT3610 36" 10 Stop Transfer Table (3.5" Trk Center) (turntable or transfer table); RH336 33" 6 Stall Roundhouse (some track ends are not connected); RH336A 33" 6 Stall Add-On Roundhouse (some track ends are not connected); RH333 33" 3 Stall Roundhouse (some track ends are not connected); RH333A 33" 3 Stall Add-On Roundhouse (some track ends are not connected)
+- **lionel-super-o**: 38 Super O Accessory Adapter (some track ends are not connected)
+- **on30-trackwork**: 4R #4 Right (its ends and its track do not match); 4L #4 Left (its ends and its track do not match); 5R #5 Right (its ends and its track do not match); 5L #5 Left (its ends and its track do not match); 6R #6 Right (its ends and its track do not match); 6L #6 Left (its ends and its track do not match); 7R #7 Right (its ends and its track do not match); 7L #7 Left (its ends and its track do not match); 8R #8 Right (its ends and its track do not match); 8L #8 Left (its ends and its track do not match)
+- **hornby-tt**: TT8010 Buffer Stop (its path is incomplete)
+- **modellbahn-union-tt**: MU-TT-B00085 Turn Table 135mm 15d Bridge (turntable or transfer table); * (nothing usable)
+- **roco-tt**: 35900 Turn Table (turntable or transfer table); 35901 TurnTable Straight Transition 37mm (turntable or transfer table)
+- **maerklin-z**: 8994 Transfer Table (turntable or transfer table); 8599 Turntable (turntable or transfer table)
+- **peco-z**: SL-200 Straight Track 609mm (its ends and its track do not match); * (nothing usable)
+- **rokuhan**: R091 Curved Track W/O Bed 45mm 180d (some track ends are not connected); S019 Viaduct Double Straight 110mm (some track ends are not connected); S013 Viaduct Curved 195/220mm 30d (its path is incomplete); R0x Viaduct Curved 195/220mm 45d (its path is incomplete); S037 Turntable 170mm (turntable or transfer table)
+- **atlas-ho-100-more**: 172 25D Crossing (some track ends are not connected); 305 Turntable 9" Dia 15d 21 Positions (turntable or transfer table)
+- **atlas-n-80-more**: 2790 Turn Table (its path is incomplete)
+- **kato-n-more**: 20-283A Track Turntable Section (turntable or transfer table)
+- **kato-unitram-more**: 40-101 Right Curve 180mm (some track ends are not connected); 40-102 Left Curve 180mm (some track ends are not connected); 40-211 Right turnout 180mm (some track ends are not connected); 40-210 Left Turnout 180mm (some track ends are not connected)
+- **maerklin-c-more**: 74861 C-Track Turntable 10.35" Dia 12d 30 Positions (turntable or transfer table); 74871 Turntable Position Track 57.5mm (turntable or transfer table)
+- **piko-a-more**: * (nothing usable)
+- **lionel-fastrack-more**: * (nothing usable)
+- **bachmann-ez-ho-more**: 46299 Turntable 16 Pos 20d (turntable or transfer table)
+- **bachmann-ez-n-more**: 46799 Turntable 25.71d 12Pos (turntable or transfer table)

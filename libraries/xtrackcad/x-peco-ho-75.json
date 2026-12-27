@@ -1,0 +1,28 @@
+{
+  "id": "x-peco-ho-75",
+  "name": "Peco Code 75 Finescale HO",
+  "manufacturer": "Peco",
+  "scale": "H0",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "HO-Peco-Code75Finescale.xtp",
+  "parts": [
+    {"number":"SL-E192","name":"LH Small Turnout, Electrofrog","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",185]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4744],["arc",466.4806,12.0002],["line",73.1359]]}],"mirror":"SL-E191"},
+    {"number":"SL-E191","name":"RH Small Turnout, Electrofrog","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",185]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4744],["arc",466.4806,-12.0002],["line",73.1359]]}],"mirror":"SL-E192"},
+    {"number":"SL-E196","name":"LH Medium Turnout, Electrofrog","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",219]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4744],["arc",789.9712,12.0002],["line",39.1346]]}],"mirror":"SL-E195"},
+    {"number":"SL-E195","name":"RH Medium Turnout, Electrofrog","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",219]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4744],["arc",789.9712,-12.0002],["line",39.1346]]}],"mirror":"SL-E196"},
+    {"number":"SL-E189","name":"LH Long Turnout, Electrofrog","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",258]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",32.8127],["arc",1005.5861,12.0002],["line",16.4718]]}],"mirror":"SL-E188"},
+    {"number":"SL-E188","name":"RH Long Turnout, Electrofrog","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",258]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",32.8127],["arc",1005.5861,-12.0002],["line",16.4718]]}],"mirror":"SL-E189"},
+    {"number":"SL-E199","name":"Asymmetric 3 Way Turnout","kind":"threeway","tracks":[{"id":"main","from":"A","to":"D","start":[0,0,0],"path":[["line",272.68]]},{"id":"t2","from":"A","to":"B","leg":"left","path":[["line",78.76],["arc",609.4099,8.8551],["arc",1768.9175,3.0514],["line",5.08]]},{"id":"t3","from":"A","to":"C","leg":"right","path":[["line",25.54],["arc",609.4932,-8.8544],["arc",1768.5791,-3.0521],["line",5.08]]}]},
+    {"number":"SL-180","name":"Single Slip, Insulfrog","kind":"singleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",249]]},{"id":"t2","from":"C","to":"D","start":[2.7206,25.8848,-12],"path":[["line",249]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",32.949929290698755],["arc",871.0313141589011,-12],["line",32.95190826603909]]}]},
+    {"number":"SL-E190","name":"Double Slip, Electrofrog","kind":"doubleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",249]]},{"id":"t2","from":"C","to":"D","start":[2.7206,25.8848,-12],"path":[["line",249]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",32.949929290698755],["arc",871.0313141589011,-12],["line",32.95190826603909]]},{"id":"t4","from":"B","to":"C","leg":"right","path":[["line",32.95191032942869],["arc",871.031314592903,-12],["line",32.94993135408827]]}]},
+    {"number":"SL-193","name":"Short Crossing, Insulfrog","kind":"crossing","crossings":[["main","t2"]],"angle":24,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",127]]},{"id":"t2","from":"C","to":"D","start":[5.4898,25.8277,-24],"path":[["line",127]]}]},
+    {"number":"SL-194","name":"Long Crossing, Insulfrog","kind":"crossing","crossings":[["main","t2"]],"angle":12,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",249]]},{"id":"t2","from":"C","to":"D","start":[2.7206,25.8848,-12],"path":[["line",249]]}]},
+    {"number":"LK-156","name":"Inspection Pit","kind":"straight","length":297},
+    {"number":"LK-156A","name":"Inspection Pit(Stair End)","kind":"straight","length":49.5},
+    {"number":"LK-156B","name":"Inspection Pit(Mid Section)","kind":"straight","length":49.5}
+  ]
+}

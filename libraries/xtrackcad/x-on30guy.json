@@ -1,0 +1,32 @@
+{
+  "id": "x-on30guy",
+  "name": "On30Guy On30",
+  "manufacturer": "On30Guy",
+  "scale": "On30",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "On30-Guy.xtp",
+  "parts": [
+    {"number":"LH Ind Switch","name":"LH Ind Switch","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",156.8651]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",35.6754],["arc",172.6854,30.0002],["line",16.474]]}],"mirror":"RH Ind Switch"},
+    {"number":"RH Ind Switch","name":"RH Ind Switch","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",156.8651]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",35.6754],["arc",172.6854,-30.0002],["line",16.474]]}],"mirror":"LH Ind Switch"},
+    {"number":"9\" Y Ind Switch","name":"9\" Y Ind Switch","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",40.4611],["arc",165.1682,30.0002],["line",16.4741]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",40.4611],["arc",165.1682,-30.0002],["line",16.4741]]}]},
+    {"number":"12\" Industrial Curve","name":"12\" Industrial Curve","kind":"curve","radius":304.8,"angle":30},
+    {"number":"9\" Industrial Curve","name":"9\" Industrial Curve","kind":"curve","radius":228.6,"angle":30},
+    {"number":"4\" Ind Straight","name":"4\" Ind Straight","kind":"straight","length":101.6},
+    {"number":"60deg Ind. Crossing","name":"60deg Ind. Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":60,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",152.4]]},{"id":"t2","from":"C","to":"D","start":[38.0998,65.9911,-60],"path":[["line",152.4]]}]},
+    {"number":"90deg Ind. Crossing","name":"90deg Ind. Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",101.6]]},{"id":"t2","from":"C","to":"D","start":[50.8001,50.8,-90],"path":[["line",101.6]]}]},
+    {"number":"30deg Ind. Crossing","name":"30deg Ind. Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":30,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",152.4]]},{"id":"t2","from":"C","to":"D","start":[10.2088,38.0999,-30],"path":[["line",152.4]]}]},
+    {"number":"45deg Ind. Crossing","name":"45deg Ind. Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":45,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",152.4]]},{"id":"t2","from":"C","to":"D","start":[22.3183,53.8814,-45],"path":[["line",152.4]]}]},
+    {"number":"12\" Ind. LH Switch","name":"12\" Ind. LH Switch","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",152.4]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",17.8803],["arc",232.3772,30.0002],["line",16.4739]]}],"mirror":"12\" Ind. RH Switch"},
+    {"number":"12\" Ind. RH Switch","name":"12\" Ind. RH Switch","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",152.4]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",17.8803],["arc",232.3772,-30.0002],["line",16.4739]]}],"mirror":"12\" Ind. LH Switch"},
+    {"number":"12\" Ind. Y Switch","name":"12\" Ind. Y Switch","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",17.8803],["arc",232.3772,30.0002],["line",16.4739]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",17.8803],["arc",232.3772,-30.0002],["line",16.4739]]}]},
+    {"number":"8\" Ind. Straight","name":"8\" Ind. Straight","kind":"straight","length":203.2},
+    {"number":"9\" Ind. Half Curve","name":"9\" Ind. Half Curve","kind":"curve","radius":228.6,"angle":15},
+    {"number":"12\" Ind. Half Curve","name":"12\" Ind. Half Curve","kind":"curve","radius":304.8,"angle":15},
+    {"number":"6\" Industrial Straight","name":"6\" Industrial Straight","kind":"straight","length":152.4},
+    {"number":"2\" Industrial Straight","name":"2\" Industrial Straight","kind":"straight","length":50.8}
+  ]
+}

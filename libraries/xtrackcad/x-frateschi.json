@@ -1,0 +1,31 @@
+{
+  "id": "x-frateschi",
+  "name": "Frateschi HO",
+  "manufacturer": "Frateschi",
+  "scale": "H0",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "HO-Frateschi.xtp",
+  "parts": [
+    {"number":"4880/4980","name":"Straight 880mm","kind":"straight","length":880},
+    {"number":"4220/4920","name":"Straight 220mm","kind":"straight","length":220},
+    {"number":"4110/4910","name":"Straight 110mm","kind":"straight","length":110},
+    {"number":"4055/4955","name":"Straight 55mm","kind":"straight","length":55},
+    {"number":"4045","name":"Straight(old geometry) 45mm","kind":"straight","length":45},
+    {"number":"4110D/4910D","name":"Uncoupler Straight 110mm","kind":"straight","length":110},
+    {"number":"4188/4988","name":"Curve 360mm 30°","kind":"curve","radius":360,"angle":30},
+    {"number":"4219/4919","name":"Curve 418mm 30°","kind":"curve","radius":418,"angle":30},
+    {"number":"4166/4966","name":"Curve 480mm 20°","kind":"curve","radius":480,"angle":20},
+    {"number":"4083/4983","name":"Curve 480mm 10°","kind":"curve","radius":480,"angle":10},
+    {"number":"4166","name":"Curve(old) 482mm 20°","kind":"curve","radius":482,"angle":20},
+    {"number":"4083","name":"Curve(old) 482mm 10°","kind":"curve","radius":482,"angle":10},
+    {"number":"4200L/4900L","name":"Left Remote Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",220]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",723.6613,15.0002],["line",16.7727]]}],"mirror":"4200R/4900R"},
+    {"number":"4222/4922","name":"Curve 850mm 15°","kind":"curve","radius":850,"angle":15},
+    {"number":"4200R/4900R","name":"Right Remote Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",220]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",723.6613,-15.0002],["line",16.7727]]}],"mirror":"4200L/4900L"},
+    {"number":"4165L","name":"Left Turnout (OLD)","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",165]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.6472],["arc",388.422,20.0002],["line",16.4989]]}],"mirror":"4165R"},
+    {"number":"4165R","name":"Right Turnout (OLD)","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",165]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.6472],["arc",388.422,-20.0002],["line",16.4989]]}],"mirror":"4165L"}
+  ]
+}

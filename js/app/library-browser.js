@@ -10,6 +10,8 @@ const family = (scale) => (scale === '00' ? 'H0' : scale);
 const wordsOf = (scale) => [plain(scale), ...(ALSO[scale] || [])];
 const SCALE_WORDS = new Set(Object.keys(SCALES).flatMap((s) => wordsOf(family(s))));
 const ANY = 'Any scale';
+/** Scales shown at once. The others wait behind "More". */
+const COMMON = new Set(['Z', 'N', 'TT', 'H0', 'S', 'O', 'G']);
 
 export function matches(lib, text) {
   const all = plain(`${lib.name} ${lib.line} ${lib.maker || lib.manufacturer} scale gauge track`);
@@ -54,6 +56,14 @@ export async function browseLibraries(app, opener) {
   let scale = scales.includes(now) ? now : '';
   const chip = (value, label) => h('label', { class: 'chip' }, h('input', { type: 'radio', name: 'lib-scale', value, checked: value === scale, onchange: () => { scale = value; search.value = ''; show(); } }), h('span', null, label));
   const chips = h('div', { class: 'chips', role: 'radiogroup', 'aria-label': 'Scale' }, chip('', 'All'), scales.map((s) => chip(s, name(s))));
+  const more = h('button', { type: 'button', class: 'chip-more', 'aria-expanded': 'false', onclick: () => fold(more.getAttribute('aria-expanded') === 'true') });
+  const fold = (yes) => {
+    for (const i of chips.querySelectorAll('input')) i.parentElement.hidden = yes && !!i.value && !COMMON.has(i.value) && i.value !== now && !i.checked;
+    more.textContent = yes ? 'More' : 'Fewer';
+    more.setAttribute('aria-expanded', String(!yes));
+  };
+  if (scales.some((s) => !COMMON.has(s))) chips.append(more);
+  fold(true);
   const row = (l) => {
     const state = h('span', { class: 'state', 'aria-hidden': 'true' }), draw = () => { state.textContent = tick.checked ? '✓ Added' : 'Add'; };
     const tick = h('input', { type: 'checkbox', value: l.id, checked: app.openLibs.includes(l.id), 'aria-label': l.name, onchange: async () => {
@@ -67,7 +77,7 @@ export async function browseLibraries(app, opener) {
   const makers = (list) => {
     const by = new Map();
     for (const l of list) { const k = l.maker || l.manufacturer; (by.get(k) || by.set(k, []).get(k)).push(l); }
-    return h('div', { class: 'makers' }, [...by].map(([maker, l]) => h('fieldset', null, h('legend', null, maker), l.map(row))));
+    return h('div', { class: 'makers' }, [...by].sort(([a], [b]) => (a === 'Generic') - (b === 'Generic') || a.localeCompare(b)).map(([maker, l]) => h('fieldset', null, h('legend', null, maker), l.map(row))));
   };
   const show = () => {
     const text = search.value.trim(), at = text ? '' : scale, list = offered(app).filter((l) => (text ? matches(l, text) : !at || l.scale === ANY || family(l.scale) === at));

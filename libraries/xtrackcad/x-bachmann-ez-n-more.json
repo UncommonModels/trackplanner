@@ -1,0 +1,21 @@
+{
+  "id": "x-bachmann-ez-n-more",
+  "name": "Bachmann E-Z Track, more N",
+  "manufacturer": "Bachmann",
+  "scale": "N",
+  "gauge": 9,
+  "family": "bachmann-ez-n",
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "N-Bachmann EZ.xtp",
+  "parts": [
+    {"number":"44899B","name":"Straight 1 1/4","kind":"straight","length":31.75},
+    {"number":"44823","name":"Half-Curve 14R 15°","kind":"curve","radius":355.6,"angle":15},
+    {"number":"44824","name":"Curve 15.5R 15°","kind":"curve","radius":393.7,"angle":15},
+    {"number":"44891","name":"Hayes Bumper","kind":"buffer","length":31.75},
+    {"number":"44869","name":"#6 Wye Turnout","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",55.895],["arc",891.5501,9.5942],["line",8.9969]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",55.895],["arc",891.5501,-9.5942],["line",8.9969]]}]},
+    {"number":"44869D","name":"Wye Turnout Curve 19R 4.75°","kind":"curve","radius":482.6,"angle":4.75}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "x-mth-s-trax",
+  "name": "MTH S-Trax",
+  "manufacturer": "MTH",
+  "scale": "S",
+  "gauge": 22.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "S-MTH S-Trax.xtp",
+  "parts": [
+    {"number":"35-1003","name":"5\" Straight","kind":"straight","length":127},
+    {"number":"35-1002","name":"10\" Straight","kind":"straight","length":254},
+    {"number":"35-1001","name":"15\" Straight","kind":"straight","length":381},
+    {"number":"35-1004/5","name":"40\" Flex Straight","kind":"straight","length":1016},
+    {"number":"35-1006","name":"20\" 30D Curve","kind":"curve","radius":508,"angle":30},
+    {"number":"35-1007","name":"20\" 15D Curve","kind":"curve","radius":508,"angle":15},
+    {"number":"35-1008","name":"25\" 30D Curve","kind":"curve","radius":635,"angle":30},
+    {"number":"35-1009","name":"25\" 15D Curve","kind":"curve","radius":635,"angle":15},
+    {"number":"35-1010","name":"30\" 30D Curve","kind":"curve","radius":762,"angle":30},
+    {"number":"35-1011","name":"30\" 15D Curve","kind":"curve","radius":762,"angle":15},
+    {"number":"35-1021","name":"5\" Bumper","kind":"buffer","length":127},
+    {"number":"35-1022","name":"5\" Uncoupler","kind":"straight","length":127},
+    {"number":"35-1023","name":"5\" Acc. Operator","kind":"straight","length":127},
+    {"number":"35-1019","name":"#3 Left Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",39.2155],["arc",391.1186,30.0002],["line",22.1987]]}],"mirror":"35-1018"},
+    {"number":"35-1018","name":"#3 Right Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",39.2155],["arc",391.1186,-30.0002],["line",22.1987]]}],"mirror":"35-1019"}
+  ]
+}

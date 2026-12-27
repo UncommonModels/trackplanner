@@ -1,0 +1,18 @@
+{
+  "id": "x-maerklin-c-more",
+  "name": "Märklin C-Track, more HO",
+  "manufacturer": "Märklin",
+  "scale": "H0",
+  "gauge": 16.5,
+  "family": "maerklin-c",
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "HO-Marklin C-Track.xtp",
+  "parts": [
+    {"number":"24001","name":"End Piece 16.5mm","kind":"buffer","length":16.5},
+    {"number":"24922","name":"K-track Adaptor 180mm","kind":"straight","length":180},
+    {"number":"24951","name":"M-Track Adaptor 180mm","kind":"straight","length":180}
+  ]
+}

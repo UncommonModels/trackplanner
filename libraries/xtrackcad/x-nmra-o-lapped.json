@@ -1,0 +1,16 @@
+{
+  "id": "x-nmra-o-lapped",
+  "name": "NMRA Lapped turnouts O",
+  "manufacturer": "NMRA",
+  "scale": "O",
+  "gauge": 31.75,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "O-nmra-lapped.xtp",
+  "parts": [
+    {"number":"Lapped #5R + #5R","name":"Lapped #5R + #5R","kind":"singleSlip","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",454.025]]},{"id":"t2","from":"A","to":"D","leg":"right","path":[["line",135.128],["arc",1248.3846,-11.279],["line",76.1997]]},{"id":"t3","from":"B","to":"C","leg":"right","path":[["line",135.128],["arc",1248.3846,-11.279],["line",76.1997]]}],"mirror":"Lapped #5L + #5L"},
+    {"number":"Lapped #5L + #5L","name":"Lapped #5L + #5L","kind":"singleSlip","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",454.025]]},{"id":"t2","from":"A","to":"D","leg":"left","path":[["line",135.128],["arc",1248.3846,11.279],["line",76.1997]]},{"id":"t3","from":"B","to":"C","leg":"left","path":[["line",135.128],["arc",1248.3846,11.279],["line",76.1997]]}],"mirror":"Lapped #5R + #5R"}
+  ]
+}

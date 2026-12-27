@@ -1,0 +1,59 @@
+{
+  "id": "lionel-o27",
+  "name": "Lionel tubular O-27",
+  "manufacturer": "Lionel",
+  "scale": "O",
+  "gauge": 31.75,
+  "rails": 3,
+  "fitTolerance": 6,
+  "unit": "inch",
+  "minRadii": [
+    317,
+    359,
+    533
+  ],
+  "source": "Lionel's 1965 manual and product pages, dealers, owners and XTrackCAD; see docs/track-data-tubular.md",
+  "note": "O27 is measured over the ends of the ties, not on the centre line",
+  "omitted": [
+    {
+      "numbers": [
+        "1121"
+      ],
+      "name": "postwar O27 switch",
+      "why": "length not published"
+    },
+    {
+      "numbers": [
+        "260",
+        "6-12715",
+        "6-12717"
+      ],
+      "name": "bumper",
+      "why": "clips onto ordinary track and adds no length"
+    }
+  ],
+  "parts": [
+    {"number": "6-65024", "name": "35\" straight", "kind": "straight", "length": 889.0},
+    {"number": "6-65038", "name": "8 3/4\" straight", "kind": "straight", "length": 222.25},
+    {"number": "6-65019", "name": "4 7/8\" half straight", "kind": "straight", "length": 123.825},
+    {"number": "6-12841", "name": "insulated straight", "kind": "straight", "length": 222.25, "status": "derived", "sure": "Length from XTrackCAD, not published"},
+    {"number": "6-65149", "name": "uncoupling track, remote", "kind": "straight", "length": 222.25},
+    {"number": "6-12746", "name": "operating and uncoupling track", "kind": "straight", "length": 222.25, "status": "derived", "sure": "Length from a dealer"},
+    {"number": "6-65033", "name": "O27 curve", "kind": "curve", "radius": 317.5, "angle": 45, "nominal": "O27", "status": "derived", "sure": "Radius worked out from Lionel's 1965 drawing"},
+    {"number": "6-65014", "name": "O27 half curve", "kind": "curve", "radius": 317.5, "angle": 22.5, "nominal": "O27", "status": "derived", "sure": "Angle assumed as half a curve. Real ones may turn about 25°"},
+    {"number": "6-65049", "name": "O42 curve", "kind": "curve", "radius": 533.4, "angle": 30, "nominal": "O42", "status": "derived", "sure": "Sources give a radius from 20.28 to 21.01 in"},
+    {"number": "6-65113", "name": "O54 curve", "kind": "curve", "radius": 675.39, "angle": 22.5, "nominal": "O54", "status": "derived", "sure": "Lionel's length gives this radius, an owner measured 25.83 in"},
+    {"number": "6-65021", "mirror": "6-65022", "name": "O27 switch, manual, left", "kind": "turnout", "side": "left", "length": 222.25, "lead": 0, "radius": 317.5, "angle": 45, "nominal": "O27", "status": "derived", "sure": "Radius worked out from Lionel's 1965 drawing"},
+    {"number": "6-65022", "mirror": "6-65021", "name": "O27 switch, manual, right", "kind": "turnout", "side": "right", "length": 222.25, "lead": 0, "radius": 317.5, "angle": 45, "nominal": "O27", "status": "derived", "sure": "Radius worked out from Lionel's 1965 drawing"},
+    {"number": "6-65121", "mirror": "6-65122", "name": "O27 switch, remote, left", "kind": "turnout", "side": "left", "length": 222.25, "lead": 0, "radius": 317.5, "angle": 45, "nominal": "O27", "status": "derived", "sure": "Radius worked out from Lionel's 1965 drawing"},
+    {"number": "6-65122", "mirror": "6-65121", "name": "O27 switch, remote, right", "kind": "turnout", "side": "right", "length": 222.25, "lead": 0, "radius": 317.5, "angle": 45, "nominal": "O27", "status": "derived", "sure": "Radius worked out from Lionel's 1965 drawing"},
+    {"number": "1122/L", "mirror": "1122/R", "name": "postwar O27 switch, remote, left", "kind": "turnout", "side": "left", "length": 222.25, "lead": 0, "radius": 317.5, "angle": 45, "nominal": "O27", "status": "derived", "sure": "Radius worked out from Lionel's 1965 drawing", "note": "XTrackCAD has the branch 1/2 in longer. Measure yours"},
+    {"number": "1122/R", "mirror": "1122/L", "name": "postwar O27 switch, remote, right", "kind": "turnout", "side": "right", "length": 222.25, "lead": 0, "radius": 317.5, "angle": 45, "nominal": "O27", "status": "derived", "sure": "Radius worked out from Lionel's 1965 drawing", "note": "XTrackCAD has the branch 1/2 in longer. Measure yours"},
+    {"number": "1022/L", "mirror": "1022/R", "name": "postwar O27 switch, manual, left", "kind": "turnout", "side": "left", "length": 222.25, "lead": 0, "radius": 317.5, "angle": 45, "nominal": "O27", "status": "derived", "sure": "Radius worked out from Lionel's 1965 drawing"},
+    {"number": "1022/R", "mirror": "1022/L", "name": "postwar O27 switch, manual, right", "kind": "turnout", "side": "right", "length": 222.25, "lead": 0, "radius": 317.5, "angle": 45, "nominal": "O27", "status": "derived", "sure": "Radius worked out from Lionel's 1965 drawing"},
+    {"number": "6-65167", "mirror": "6-65168", "name": "O42 switch, remote, left", "kind": "turnout", "side": "left", "length": 346.075, "lead": 0, "radius": 533.4, "angle": 30, "nominal": "O42", "status": "derived", "sure": "Sources give a radius from 20.28 to 21.01 in"},
+    {"number": "6-65168", "mirror": "6-65167", "name": "O42 switch, remote, right", "kind": "turnout", "side": "right", "length": 346.075, "lead": 0, "radius": 533.4, "angle": 30, "nominal": "O42", "status": "derived", "sure": "Sources give a radius from 20.28 to 21.01 in"},
+    {"number": "6-65020", "name": "90° crossing", "kind": "crossing", "length": 187.325, "angle": 90, "status": "derived", "sure": "Length from XTrackCAD, not published"},
+    {"number": "6-65023", "name": "45° crossing", "kind": "crossing", "length": 260.35, "angle": 45, "status": "derived", "sure": "Length from XTrackCAD, not published"}
+  ]
+}

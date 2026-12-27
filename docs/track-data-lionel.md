@@ -158,7 +158,7 @@ The numbers of the O31 manual switches come from L4; their size is taken from th
 
 | Number | Name | Inches | Lead a | R | θ each side | t |
 |---|---|---|---|---|---|---|
-| 6-81954 | O72 wye, remote/command | length 12, 22 1/2 degree wye | 92.16 `der` | 914.4 | 11.25 `der` | 34.925 |
+| 6-81954 | O72 wye, remote/command | length 12, 22 1/2 degree wye | 0 `der` (corrected, see `track-check.md`) | 914.4 | 11.25 `der` | 128.9 |
 
 Derivation: 22.5° on each side of an O72 curve would already need 13.78", more than the 12" given, so 22.5° is the angle between the legs. Then 12" = a + 36" sin 11.25° + 1.375" cos 11.25° gives a = 3.628". An owner's forum measurement of 10 5/8" without extensions gives 3.60". Ends with tails: (304.8, ±24.38, ±11.25). Uncertainty ±2.
 

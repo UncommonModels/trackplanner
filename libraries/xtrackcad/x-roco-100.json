@@ -1,0 +1,18 @@
+{
+  "id": "x-roco-100",
+  "name": "Roco Code 100 HO",
+  "manufacturer": "Roco",
+  "scale": "H0",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "rocho100.xtp",
+  "parts": [
+    {"number":"490-180/625-42379","name":"#6 L Curved","kind":"curvedTurnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",62.4909],["arc",424.3342,30.0002],["line",16.4734]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",25.2321],["arc",370.8882,32.0002],["line",16.4735]]}],"mirror":"490-181/625-42381"},
+    {"number":"490-181/625-42381","name":"#6 R Curved","kind":"curvedTurnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",62.4909],["arc",424.3342,-30.0002],["line",16.4734]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",25.2321],["arc",370.8882,-32.0002],["line",16.4735]]}],"mirror":"490-180/625-42379"},
+    {"number":"490-189","name":"#6 Double SlipSwitch","kind":"doubleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.5999]]},{"id":"t2","from":"C","to":"D","start":[2.7093,24.7389,-12.5],"path":[["line",228.6001]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",32.94992951903234],["arc",742.7954944671466,-12.5],["line",32.95144612509103]]},{"id":"t4","from":"B","to":"C","leg":"right","path":[["line",32.95129748336462],["arc",742.7954838129652,-12.5],["line",32.94998087730502]]}]},
+    {"number":"490-198","name":"#4 3-Way Turnout","kind":"threeway","tracks":[{"id":"main","from":"A","to":"D","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"B","leg":"left","path":[["line",16.4744],["arc",598.6429,11.0002],["line",75.4718]]},{"id":"t3","from":"A","to":"C","leg":"right","path":[["line",16.4744],["arc",598.6429,-11.0002],["line",75.4718]]}]}
+  ]
+}

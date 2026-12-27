@@ -1,0 +1,17 @@
+{
+  "id": "x-atlas-z-55-more",
+  "name": "Atlas Code 55, more Z",
+  "manufacturer": "Atlas",
+  "scale": "Z",
+  "gauge": 6.5,
+  "family": "atlas-z-55",
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "Z-Atlas55.xtp",
+  "parts": [
+    {"number":"2811","name":"#6 Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",105.8316]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",327.6786,9.5274],["line",45.7226]]}],"mirror":"2812"},
+    {"number":"2812","name":"#6 Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",105.8316]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",327.6786,-9.5274],["line",45.7226]]}],"mirror":"2811"}
+  ]
+}

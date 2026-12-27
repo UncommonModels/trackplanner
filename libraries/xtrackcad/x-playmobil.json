@@ -1,0 +1,20 @@
+{
+  "id": "x-playmobil",
+  "name": "Playmobil RC track G",
+  "manufacturer": "Playmobil",
+  "scale": "G",
+  "gauge": 45,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "G-Playmobil RC Track.xtp",
+  "parts": [
+    {"number":"4384/4386","name":"Straight Track","kind":"straight","length":270},
+    {"number":"7357","name":"Straight Adjustment Track","kind":"straight","length":15},
+    {"number":"4385/4387","name":"Curve Track","kind":"curve","radius":540,"angle":30},
+    {"number":"4388","name":"Left Switch","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",270]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",540,30]]}],"mirror":"4389"},
+    {"number":"4389","name":"Right Switch","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",270]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",540,-30]]}],"mirror":"4388"},
+    {"number":"4391","name":"Track Bumper","kind":"buffer","length":60}
+  ]
+}

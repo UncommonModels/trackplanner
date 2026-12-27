@@ -1,0 +1,20 @@
+{
+  "id": "x-central-valley",
+  "name": "Central Valley Turnout kits HO",
+  "manufacturer": "Central Valley",
+  "scale": "H0",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "Central Valley turnout kits.xtp",
+  "parts": [
+    {"number":"2601/2671/2681","name":"#6 LH","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",220.6625]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",723.7826,9.4622],["line",87.96]]}],"mirror":"2602/2672/2682"},
+    {"number":"2602/2672/2682","name":"#6 RH","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",220.6625]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",723.7826,-9.4622],["line",87.96]]}],"mirror":"2601/2671/2681"},
+    {"number":"2501/2571/2581","name":"#5 LH","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",203.2]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",740.9686,11.3102],["line",60.4143]]}],"mirror":"2502/2572/2582"},
+    {"number":"2502/2572/2582","name":"#5 RH","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",203.2]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",740.9686,-11.3102],["line",60.4143]]}],"mirror":"2501/2571/2581"},
+    {"number":"2501/2571/2581/2","name":"#5 LH","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",204.8002]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",591.2598,11.3102],["line",75.6922]]}],"mirror":"2502/2572/2582/2"},
+    {"number":"2502/2572/2582/2","name":"#5 RH","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",204.8002]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",591.2598,-11.3102],["line",75.6922]]}],"mirror":"2501/2571/2581/2"}
+  ]
+}

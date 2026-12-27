@@ -1,0 +1,28 @@
+{
+  "id": "x-me-ho",
+  "name": "Micro Engineering HO",
+  "manufacturer": "Micro Engineering",
+  "scale": "H0",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "HO-MicroEngineering.xtp",
+  "parts": [
+    {"number":"14-806","name":"#6 Code 70 RH","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",275.7678]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4846],["arc",838.3016,-9.527],["line",117.831]]}],"mirror":"14-805"},
+    {"number":"14-805","name":"#6 Code 70 LH","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",275.7678]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4846],["arc",838.3016,9.527],["line",117.831]]}],"mirror":"14-806"},
+    {"number":"14-706","name":"#6 Code 83 RH","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",275.7678]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4846],["arc",838.3016,-9.527],["line",117.831]]}],"mirror":"14-805"},
+    {"number":"14-705","name":"#6 Code 83 LH","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",275.7678]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4846],["arc",838.3016,9.527],["line",117.831]]}],"mirror":"14-806"},
+    {"number":"14-710","name":"#5A Code 83 LH Std Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",264.2351]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",927.8631,11.4212],["line",62.1446]]}],"mirror":"14-711"},
+    {"number":"14-711","name":"#5A Code 83 RH Std Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",264.2351]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",927.8631,-11.4212],["line",62.1446]]}],"mirror":"14-710"},
+    {"number":"14-712","name":"#5B Code 83 LH Curved Diverging Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",235.1814]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",28.0078],["arc",662.3326,16.2002],["line",16.4981]]}],"mirror":"14-713"},
+    {"number":"14-713","name":"#5B Code 83 RH Curved Diverging Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",235.1814]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",28.0078],["arc",662.3326,-16.2002],["line",16.4981]]}],"mirror":"14-712"},
+    {"number":"14-714","name":"#5C Code 83 LH Lead Trk Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",185.0136]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",27.9242],["arc",662.3556,16.2002],["line",16.4981]]}],"mirror":"14-715"},
+    {"number":"14-715","name":"#5C Code 83 RH Lead Trk Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",185.0136]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",27.9242],["arc",662.3556,-16.2002],["line",16.4981]]}],"mirror":"14-714"},
+    {"number":"14-716","name":"#5D Code 83 LH Intermediate Trk Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",190.2206]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",33.6321],["arc",662.3555,16.2002],["line",16.4981]]}],"mirror":"14-717"},
+    {"number":"14-717","name":"#5D Code 83 RH Intermediate Trk Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",190.2206]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",33.6321],["arc",662.3555,-16.2002],["line",16.4981]]}],"mirror":"14-716"},
+    {"number":"14-718","name":"#5E Code 83 LH Last Trk Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",240.6396]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",33.7795],["arc",662.3554,16.2002],["line",16.4981]]}],"mirror":"14-719"},
+    {"number":"14-719","name":"#5E Code 83 RH Last Trk Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",240.6396]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",33.7795],["arc",662.3554,-16.2002],["line",16.4981]]}],"mirror":"14-718"}
+  ]
+}

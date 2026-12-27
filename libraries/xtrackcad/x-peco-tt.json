@@ -1,0 +1,27 @@
+{
+  "id": "x-peco-tt",
+  "name": "Peco Code 55 TT",
+  "manufacturer": "Peco",
+  "scale": "TT",
+  "gauge": 12,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "TT-Peco.xtp",
+  "parts": [
+    {"number":"SL-1200","name":"Flex Straight 914mm","kind":"straight","length":914},
+    {"number":"ST-1270","name":"Short Straight 59mm","kind":"straight","length":59},
+    {"number":"ST-1271","name":"Standard Straight 118mm","kind":"straight","length":118},
+    {"number":"ST-1272","name":"Double Straight 236mm","kind":"straight","length":236},
+    {"number":"ST-1250","name":"2nd Radius Half Curve R310mm 11.25d","kind":"curve","radius":310,"angle":11.25},
+    {"number":"ST-1251","name":"2nd Radius Standard Curve R310mm 22.5d","kind":"curve","radius":310,"angle":22.5},
+    {"number":"ST-1252","name":"2nd Radius Double Curve R310mm 45d","kind":"curve","radius":310,"angle":45},
+    {"number":"SL-U1295","name":"Medium Radius Right Turnout 180mm 11.25d","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",180]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",11.9985],["arc",800.8756,-11.25],["line",11.9888]]}],"mirror":"SL-U1296"},
+    {"number":"SL-U1296","name":"Medium Radius Left Turnout 180mm 11.25d","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",180]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",11.9985],["arc",800.8756,11.25],["line",11.9888]]}],"mirror":"SL-U1295"},
+    {"number":"SL-U1291","name":"Small Radius Right Turnout 135mm 11.25d","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",135]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",11.9888],["arc",344.0814,-11.25],["line",56.9791]]}],"mirror":"SL-U1292"},
+    {"number":"SL-U1292","name":"Small Radius Left Turnout 135mm 11.25d","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",135]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",11.9888],["arc",344.0814,11.25],["line",56.9791]]}],"mirror":"SL-U1291"},
+    {"number":"SL-U1294","name":"11.25d Crossing 180mm","kind":"crossing","crossings":[["main","t2"]],"angle":11.25,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",180]]},{"id":"t2","from":"C","to":"D","start":[1.7293,17.5581,-11.25],"path":[["line",180]]}]},
+    {"number":"SL-U1240","name":"Buffer Stop 27.5mm","kind":"buffer","length":27.5}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "x-fast-tracks-nn3",
+  "name": "Fast Tracks Nn3 turnouts",
+  "manufacturer": "Fast Tracks",
+  "scale": "Nn3",
+  "gauge": 6.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "Nn3-FastTrack.xtp",
+  "parts": [
+    {"number":"TT-NN3-T-4L","name":"#4 Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",100.076]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",325.869,14.2502],["line",13.7831]]}],"mirror":"TT-NN3-T-4R"},
+    {"number":"TT-NN3-T-4R","name":"#4 Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",100.076]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",325.869,-14.2502],["line",13.7831]]}],"mirror":"TT-NN3-T-4L"},
+    {"number":"TT-NN3-T-5L","name":"#5 Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",100.4431]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",337.4186,11.4213],["line",27.6723]]}],"mirror":"TT-NN3-T-5R"},
+    {"number":"TT-NN3-T-5R","name":"#5 Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",100.4431]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",337.4186,-11.4213],["line",27.6723]]}],"mirror":"TT-NN3-T-5L"},
+    {"number":"TT-NN3-T-6L","name":"#6 Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",115.57]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",523.3588,9.5274],["line",22.7553]]}],"mirror":"TT-NN3-T-6R"},
+    {"number":"TT-NN3-T-6R","name":"#6 Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",115.57]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",523.3588,-9.5274],["line",22.7553]]}],"mirror":"TT-NN3-T-6L"},
+    {"number":"TT-NN3-T-7L","name":"#7 Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",139.457]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",750.3204,8.1714],["line",26.578]]}],"mirror":"TT-NN3-T-7R"},
+    {"number":"TT-NN3-T-7R","name":"#7 Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",139.457]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",750.3204,-8.1714],["line",26.578]]}],"mirror":"TT-NN3-T-7L"},
+    {"number":"TT-NN3-T-8L","name":"#8 Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",138.303]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",813.87,7.1528],["line",30.6996]]}],"mirror":"TT-NN3-T-8L/2"},
+    {"number":"TT-NN3-T-8L/2","name":"#8 Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",138.303]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",813.87,-7.1528],["line",30.6996]]}],"mirror":"TT-NN3-T-8L"},
+    {"number":"TT-NN3-Y-4","name":"#4 WYE","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",6.5024],["arc",583.9005,7.1252],["line",31.031]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",583.9005,-7.1252],["line",31.031]]}]},
+    {"number":"TT-NN3-Y-5","name":"#5 WYE","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",6.5024],["arc",858.9045,5.7107],["line",32.0896]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",858.9045,-5.7107],["line",32.0896]]}]},
+    {"number":"TT-NN3-Y-6","name":"#6 WYE","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",6.5024],["arc",779.463,4.7638],["line",39.6634]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",779.4628,-4.7638],["line",39.6634]]}]},
+    {"number":"TT-NN3-Y-8","name":"#8 WYE","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",6.5024],["arc",1519.2889,3.5765],["line",37.7045]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",1519.2889,-3.5765],["line",37.7045]]}]}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "x-peco-hom",
+  "name": "Peco HOm",
+  "manufacturer": "Peco",
+  "scale": "H0m",
+  "gauge": 12,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "pecohom.xtp",
+  "parts": [
+    {"number":"SL-E1487","name":"10 Deg. LH","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",160]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",11.9888],["arc",502.1146,10.0002],["line",59.7261]]}],"mirror":"SL-E1486"},
+    {"number":"SL-E1486","name":"10 Deg. RH","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",160]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",11.9888],["arc",502.1146,-10.0002],["line",59.7261]]}],"mirror":"SL-E1487"},
+    {"number":"SL-E1493","name":"Crossing 20 Deg. Angle","kind":"crossing","crossings":[["main","t2"]],"angle":20,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",117]]},{"id":"t2","from":"C","to":"D","start":[3.528,20.0081,-20],"path":[["line",117]]}]},
+    {"number":"SL-E1486/2","name":"Curved RH","kind":"curvedTurnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",22.7599],["arc",530.8934,-22.5002],["line",11.9875]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",12.8537],["arc",424.2095,-29.0002],["line",11.9878]]}],"mirror":"SL-E1487/2"},
+    {"number":"SL-E1487/2","name":"Curved LH","kind":"curvedTurnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",22.7599],["arc",530.8934,22.5002],["line",11.9875]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",12.8537],["arc",424.2095,29.0002],["line",11.9878]]}],"mirror":"SL-E1486/2"}
+  ]
+}

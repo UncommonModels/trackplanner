@@ -1,0 +1,16 @@
+{
+  "id": "x-central-valley-2",
+  "name": "Central Valley Turnouts HO",
+  "manufacturer": "Central Valley",
+  "scale": "H0",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "Central Valley turnouts.xtp",
+  "parts": [
+    {"number":"2502/2572/2582","name":"#5 RH","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",204.8002]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",586.649,-11.5371],["line",72.4325]]}],"mirror":"2501/2571/2581"},
+    {"number":"2501/2571/2581","name":"#5 LH","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",204.8002]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",586.649,11.5371],["line",72.4325]]}],"mirror":"2502/2572/2582"}
+  ]
+}

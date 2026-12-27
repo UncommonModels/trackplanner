@@ -1,0 +1,25 @@
+{
+  "id": "x-marcway-em",
+  "name": "Marcway EM",
+  "manufacturer": "Marcway",
+  "scale": "EM",
+  "gauge": 18.2,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "marcway-EM.xtp",
+  "parts": [
+    {"number":"36\" LH","name":"36\" LH","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",233.9999]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",907.4445,10.0002],["line",58.8154]]}],"mirror":"36\" RH"},
+    {"number":"36\" RH","name":"36\" RH","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",233.9999]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",907.4445,-10.0002],["line",58.8154]]}],"mirror":"36\" LH"},
+    {"number":"48\" LH","name":"48\" LH","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",264]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",1144.0108,8.5002],["line",77.3514]]}],"mirror":"48\" RH"},
+    {"number":"48\" RH","name":"48\" RH","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",264]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",1144.0108,-8.5002],["line",77.3514]]}],"mirror":"48\" LH"},
+    {"number":"60\" LH","name":"60\" LH","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",303]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",1563.9247,7.5002],["line",81.3592]]}],"mirror":"60\" RH"},
+    {"number":"60\" RH","name":"60\" RH","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",303]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",1563.9247,-7.5002],["line",81.3592]]}],"mirror":"60\" LH"},
+    {"number":"72\" LH","name":"72\" LH","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",322.9999]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",1790.9509,7.0002],["line",87.385]]}],"mirror":"72\" RH"},
+    {"number":"72\" RH","name":"72\" RH","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",322.9999]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",1790.9509,-7.0002],["line",87.385]]}],"mirror":"72\" LH"},
+    {"number":"Diamond Crossing","name":"Diamond Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":8.5,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",328]]},{"id":"t2","from":"C","to":"D","start":[1.8014,24.2405,-8.5],"path":[["line",328]]}]},
+    {"number":"48\" Single Slip","name":"48\" Single Slip","kind":"singleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",328]]},{"id":"t2","from":"C","to":"D","start":[1.8014,24.2405,-8.5],"path":[["line",328]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",33.00200595758648],["arc",1762.7690259437231,-8.5],["line",33.005280048697024]]}]},
+    {"number":"48\" Double Slip","name":"48\" Double Slip","kind":"doubleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",328]]},{"id":"t2","from":"C","to":"D","start":[1.8014,24.2405,-8.5],"path":[["line",327.9999]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",33.00200650380683],["arc",1762.76901859345,-8.5],["line",33.00518059491597]]},{"id":"t4","from":"B","to":"C","leg":"right","path":[["line",33.005260582705795],["arc",1762.769023050756,-8.5],["line",33.00198649159396]]}]}
+  ]
+}

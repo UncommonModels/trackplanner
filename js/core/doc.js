@@ -24,9 +24,11 @@ export const endKey = ek;
 export const SCALES = {
   Z: [220, 6.5], N: [160, 9], TT: [120, 12], H0: [87, 16.5], '00': [76.2, 16.5], 'OO (US)': [76.2, 19.05], S: [64, 22.5],
   0: [45, 32], O: [48, 31.75], 1: [32, 45], II: [22.5, 64], H0m: [87, 12], H0e: [87, 9], H0i: [87, 6.5], HOn2: [87.1, 7], Nn3: [160, 6.5],
+  T: [450, 3.2], TTi: [120, 4.5], H0n3: [87, 10.5], EM: [76.2, 18.2], P4: [76.2, 18.83], Sn3: [64, 14.3], On3: [48, 19.05], On30: [48, 16.5], On14: [43.5, 14],
+  G: [22.5, 45], G2: [22.5, 50.8], F: [20.32, 70.6], LEGO: [38, 37.5], Wood: [55, 26], '5 1/2 in': [10, 139.7], '5 in': [11.3, 127], '7 1/4 in': [8, 184.15], '7 1/2 in': [8, 190.5],
 };
 /** Scales as people write them. Files keep the keys above. */
-export const scaleName = (s) => ({ '00': 'OO', 'OO (US)': 'American OO' })[s] || s.replace(/^H0/, 'HO');
+export const scaleName = (s) => ({ '00': 'OO', 'OO (US)': 'American OO', G2: 'G, 2 in', LEGO: 'LEGO', Wood: 'Wooden toy' })[s] || s.replace(/^H0/, 'HO');
 /** NEM 111 permitted minima, rounded as the specification quotes them. */
 export const defaultRadii = (gauge) =>
   gauge === 16.5 ? [355, 413, 495] : gauge === 9 ? [194, 225, 270] : [21.5, 25, 30].map((k) => Math.round(k * gauge));

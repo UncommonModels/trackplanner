@@ -1,0 +1,18 @@
+{
+  "id": "x-me-on30",
+  "name": "Micro Engineering On30",
+  "manufacturer": "Micro Engineering",
+  "scale": "On30",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "On30-MicroEngineering.xtp",
+  "parts": [
+    {"number":"14-403","name":"#5 Left-Hand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",283.5966]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",862.3297,11.4212],["line",88.1583]]}],"mirror":"14-404"},
+    {"number":"14-404","name":"#5 Right-Hand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",283.5966]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",862.3297,-11.4212],["line",88.1583]]}],"mirror":"14-403"},
+    {"number":"14-453","name":"#5 Left-Hand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",283.5966]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",862.3297,11.4212],["line",88.1583]]}],"mirror":"14-404"},
+    {"number":"14-454","name":"#5 Right-Hand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",283.5966]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",862.3297,-11.4212],["line",88.1583]]}],"mirror":"14-403"}
+  ]
+}

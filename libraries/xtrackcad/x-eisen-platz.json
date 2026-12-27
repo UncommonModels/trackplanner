@@ -1,0 +1,16 @@
+{
+  "id": "x-eisen-platz",
+  "name": "Eisen Platz Z",
+  "manufacturer": "Eisen Platz",
+  "scale": "Z",
+  "gauge": 6.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "Z-Eisen Platz Track.xtp",
+  "parts": [
+    {"number":"ZP-002","name":"Straight 110mm","kind":"straight","length":110},
+    {"number":"ZP-001","name":"Curved 195mm 45°","kind":"curve","radius":195,"angle":45}
+  ]
+}

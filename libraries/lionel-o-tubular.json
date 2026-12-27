@@ -1,0 +1,77 @@
+{
+  "id": "lionel-o-tubular",
+  "name": "Lionel tubular O",
+  "manufacturer": "Lionel",
+  "scale": "O",
+  "gauge": 31.75,
+  "rails": 3,
+  "fitTolerance": 6,
+  "unit": "inch",
+  "minRadii": [
+    317,
+    359,
+    533
+  ],
+  "source": "Lionel's 1965 manual and product pages, dealers, owners and XTrackCAD; see docs/track-data-tubular.md",
+  "note": "O31 is measured over the ends of the ties, not on the centre line",
+  "omitted": [
+    {
+      "numbers": [
+        "6-5132",
+        "6-5133",
+        "6-23010",
+        "6-23011"
+      ],
+      "name": "O31 switches, other versions",
+      "why": "length not published"
+    },
+    {
+      "numbers": [
+        "711",
+        "721"
+      ],
+      "name": "postwar O72 switches",
+      "why": "length not published"
+    },
+    {
+      "numbers": [
+        "260",
+        "6-12715",
+        "6-12717"
+      ],
+      "name": "bumper",
+      "why": "clips onto ordinary track and adds no length"
+    },
+    {
+      "numbers": [
+        "6-62283"
+      ],
+      "name": "bumper",
+      "why": "length not published"
+    }
+  ],
+  "parts": [
+    {"number": "6-65523", "name": "40\" straight", "kind": "straight", "length": 1016.0, "status": "derived", "sure": "Length from a dealer"},
+    {"number": "6-65500", "name": "10\" straight", "kind": "straight", "length": 254.0},
+    {"number": "6-65505", "name": "5 1/2\" half straight", "kind": "straight", "length": 139.7},
+    {"number": "6-12840", "name": "insulated straight", "kind": "straight", "length": 254.0},
+    {"number": "6-65530", "name": "remote control track", "kind": "straight", "length": 254.0, "status": "derived", "sure": "Length from XTrackCAD, not published"},
+    {"number": "6-65501", "name": "O31 curve", "kind": "curve", "radius": 359.21, "angle": 45, "nominal": "O31", "status": "derived", "sure": "Radius worked out from Lionel's 1965 drawing"},
+    {"number": "6-65504", "name": "O31 half curve", "kind": "curve", "radius": 359.21, "angle": 22.5, "nominal": "O31", "status": "derived", "sure": "Angle assumed as half a curve. Real ones may turn about 25°"},
+    {"number": "6-12925", "name": "O42 curve", "kind": "curve", "radius": 515.11, "angle": 30, "nominal": "O42", "status": "derived", "sure": "Sources give a radius from 20.28 to 21.01 in"},
+    {"number": "6-65554", "name": "O54 curve", "kind": "curve", "radius": 675.39, "angle": 22.5, "nominal": "O54", "status": "derived", "sure": "Lionel's length gives this radius, an owner measured 25.83 in"},
+    {"number": "6-65572", "name": "O72 curve", "kind": "curve", "radius": 911.35, "angle": 22.5, "nominal": "O72", "status": "derived", "sure": "Radius worked out from Lionel's 1965 drawing"},
+    {"number": "6-14062", "mirror": "6-14063", "name": "O31 switch, remote, left", "kind": "turnout", "side": "left", "length": 254.0, "lead": 0, "radius": 359.21, "angle": 45, "nominal": "O31", "status": "derived", "sure": "Length from a dealer"},
+    {"number": "6-14063", "mirror": "6-14062", "name": "O31 switch, remote, right", "kind": "turnout", "side": "right", "length": 254.0, "lead": 0, "radius": 359.21, "angle": 45, "nominal": "O31", "status": "derived", "sure": "Length from a dealer"},
+    {"number": "022/L", "mirror": "022/R", "name": "postwar O31 switch, remote, left", "kind": "turnout", "side": "left", "length": 254.0, "lead": 0, "radius": 359.21, "angle": 45, "nominal": "O31", "status": "derived", "sure": "Length from an owner"},
+    {"number": "022/R", "mirror": "022/L", "name": "postwar O31 switch, remote, right", "kind": "turnout", "side": "right", "length": 254.0, "lead": 0, "radius": 359.21, "angle": 45, "nominal": "O31", "status": "derived", "sure": "Length from an owner"},
+    {"number": "042/L", "mirror": "042/R", "name": "postwar O31 switch, manual, left", "kind": "turnout", "side": "left", "length": 254.0, "lead": 0, "radius": 359.21, "angle": 45, "nominal": "O31", "status": "derived", "sure": "Length worked out", "note": "An O31 switch, not O42"},
+    {"number": "042/R", "mirror": "042/L", "name": "postwar O31 switch, manual, right", "kind": "turnout", "side": "right", "length": 254.0, "lead": 0, "radius": 359.21, "angle": 45, "nominal": "O31", "status": "derived", "sure": "Length worked out", "note": "An O31 switch, not O42"},
+    {"number": "6-12081", "mirror": "6-12080", "name": "O42 switch, remote, left", "kind": "turnout", "side": "left", "length": 346.075, "lead": 0, "radius": 515.11, "angle": 30, "nominal": "O42", "status": "derived", "sure": "Length from XTrackCAD, not published"},
+    {"number": "6-12080", "mirror": "6-12081", "name": "O42 switch, remote, right", "kind": "turnout", "side": "right", "length": 346.075, "lead": 0, "radius": 515.11, "angle": 30, "nominal": "O42", "status": "derived", "sure": "Length from XTrackCAD, not published"},
+    {"number": "6-65166", "mirror": "6-65165", "name": "O72 switch, remote, left", "kind": "turnout", "side": "left", "length": 368.3, "lead": 0, "radius": 911.35, "angle": 22.5, "nominal": "O72", "status": "derived", "sure": "Radius worked out from Lionel's 1965 drawing"},
+    {"number": "6-65165", "mirror": "6-65166", "name": "O72 switch, remote, right", "kind": "turnout", "side": "right", "length": 368.3, "lead": 0, "radius": 911.35, "angle": 22.5, "nominal": "O72", "status": "derived", "sure": "Radius worked out from Lionel's 1965 drawing"},
+    {"number": "6-65540", "name": "90° crossing", "kind": "crossing", "length": 211.137, "angle": 90},
+    {"number": "6-65545", "name": "45° crossing", "kind": "crossing", "length": 298.45, "angle": 45, "status": "derived", "sure": "Length from a dealer"}
+  ]
+}

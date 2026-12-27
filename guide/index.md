@@ -6,7 +6,7 @@ description: How to plan a model railroad layout in the browser.
 ---
 # Planning your first layout
 
-{{ site.title }} works in the browser with real track pieces from Kato, Piko, Märklin, Peco, Atlas, Bachmann, Micro-Trains, Micro Engineering and Lionel. Nothing is installed and nothing is sent anywhere: your plan stays on your computer.
+{{ site.title }} works in the browser with real track pieces from Kato, Piko, Märklin, Peco, Atlas, Bachmann, Micro-Trains, Micro Engineering and Lionel, and from many more makers through XTrackCAD's parts list. Nothing is installed and nothing is sent anywhere: your plan stays on your computer.
 
 <img class="doc-shot" src="{{ '/assets/planner.png' | relative_url }}" width="1366" height="768" alt="The planner with an oval of Kato N track, the palette on the left and the inspector on the right">
 
@@ -135,4 +135,4 @@ If a loop misses by a little because of such a piece, the planner shows the gap 
 
 ## Licence
 
-{{ site.title }} is free software under the MIT licence.
+{{ site.title }} is free software under the MIT licence. Many of its track libraries are converted from [XTrackCAD](https://sourceforge.net/projects/xtrkcad-fork/) and are under the GNU GPL, version 2 or later. The planner is not affiliated with XTrackCAD.

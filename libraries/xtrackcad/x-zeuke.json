@@ -1,0 +1,33 @@
+{
+  "id": "x-zeuke",
+  "name": "Zeuke TT",
+  "manufacturer": "Zeuke",
+  "scale": "TT",
+  "gauge": 12,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "TT-Zeuke.xtp",
+  "parts": [
+    {"number":"545/159-103","name":"Straight 228mm","kind":"straight","length":228},
+    {"number":"545/159-101","name":"Straight 114mm","kind":"straight","length":114},
+    {"number":"545/159-106","name":"Straight 105mm","kind":"straight","length":105},
+    {"number":"545/159-105","name":"Straight 57mm","kind":"straight","length":57},
+    {"number":"545/159-111","name":"Curve 572mm 11.25°","kind":"curve","radius":572,"angle":11.25},
+    {"number":"545/159-102","name":"Curve 572mm 22.5°","kind":"curve","radius":572,"angle":22.5},
+    {"number":"545/159-104","name":"Curve 572mm 45°","kind":"curve","radius":572,"angle":45},
+    {"number":"545/159-150","name":"Curve 660mm 11.25°","kind":"curve","radius":660,"angle":11.25},
+    {"number":"545/159-143","name":"Curve 660mm 22.5°","kind":"curve","radius":660,"angle":22.5},
+    {"number":"545/159-107","name":"Power Feed 57mm","kind":"straight","length":57},
+    {"number":"545/159-144","name":"Unbreaker 57mm","kind":"straight","length":57},
+    {"number":"545/159-145","name":"Separation 57mm","kind":"straight","length":57},
+    {"number":"545/159-110","name":"Buffer 82mm","kind":"buffer","length":57},
+    {"number":"545/159-142","name":"Uncopler 114mm","kind":"straight","length":114},
+    {"number":"545/159-109L","name":"Left Turnout R286 22.5d","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",114]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",286,22.5]]}],"mirror":"545/159-109R"},
+    {"number":"545/159-109R","name":"Right Turnout R286 22.5d","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",114]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",286,-22.5]]}],"mirror":"545/159-109L"},
+    {"number":"545/159-108L","name":"Left Turnout R286 22.5d","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",114]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",286,22.5]]}],"mirror":"545/159-109R"},
+    {"number":"545/159-108R","name":"Right Turnout R286 22.5d","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",114]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",286,-22.5]]}],"mirror":"545/159-109L"},
+    {"number":"545/159-112","name":"Crossing 114mm 22.5d","kind":"crossing","crossings":[["main","t2"]],"angle":22.5,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",114]]},{"id":"t2","from":"C","to":"D","start":[4.3388,21.8129,-22.5],"path":[["line",114]]}]}
+  ]
+}

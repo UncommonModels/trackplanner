@@ -1,0 +1,30 @@
+{
+  "id": "x-ntram-nm",
+  "name": "N-Tram Nm Nn3",
+  "manufacturer": "N-Tram",
+  "scale": "Nn3",
+  "gauge": 6.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "Nm-NTram.xtp",
+  "parts": [
+    {"number":"A4-Nm","name":"Straight Track 4mm","kind":"straight","length":4},
+    {"number":"LB3-Nm","name":"Straight Track 48mm","kind":"straight","length":48},
+    {"number":"LW3-Nm","name":"Straight Track 52mm","kind":"straight","length":52},
+    {"number":"LX-Nm","name":"Straight Track 100mm","kind":"straight","length":100},
+    {"number":"R1-Nm-22.5","name":"Curve Track R1 22.5d 91.4mm","kind":"curve","radius":91.4,"angle":22.5},
+    {"number":"R1-Nm-45","name":"Curve Track R1 45d 91.4mm","kind":"curve","radius":91.4,"angle":45},
+    {"number":"R2-Nm-22.5","name":"Curve Track R2 22.5d 111.4mm","kind":"curve","radius":111.5,"angle":22.5},
+    {"number":"R2-Nm-45","name":"Curve Track R2 45d 111.4mm","kind":"curve","radius":111.5,"angle":45},
+    {"number":"R3-Nm-22.5","name":"Curve Track R3 22.5d 131.4mm","kind":"curve","radius":131.4,"angle":22.5},
+    {"number":"R3-Nm-45","name":"Curve Track R3 45d 131.4mm","kind":"curve","radius":131.4,"angle":45},
+    {"number":"R4-Nm-22.5","name":"Curve Track R4 22.5d 151.4mm","kind":"curve","radius":151.4,"angle":22.5},
+    {"number":"R4-Nm-45","name":"Curve Track R4 45d 151.4mm","kind":"curve","radius":151.4,"angle":45},
+    {"number":"R10-Nm-11.25","name":"Curve Track R10 11.25d 475mm","kind":"curve","radius":475,"angle":11.25},
+    {"number":"R10-Nm-22.5","name":"Curve Track R10 22.5d 475mm","kind":"curve","radius":475,"angle":22.5},
+    {"number":"W3R-Nm","name":"Righthand R3 Turnout 52mm/R131mm","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",52]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",97.3073,-22.5],["line",6.7753]]}],"mirror":"W3L-Nm"},
+    {"number":"W3L-Nm","name":"Lefthand R3 Turnout 52mm/R131mm","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",52]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",97.3073,22.5],["line",6.7753]]}],"mirror":"W3R-Nm"}
+  ]
+}

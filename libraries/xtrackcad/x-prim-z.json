@@ -1,0 +1,17 @@
+{
+  "id": "x-prim-z",
+  "name": "Prim Z",
+  "manufacturer": "Prim",
+  "scale": "Z",
+  "gauge": 6.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "Z-Prim Track.xtp",
+  "parts": [
+    {"number":"5001","name":"Straight 220mm","kind":"straight","length":220},
+    {"number":"5002","name":"Curved 195mm 45°","kind":"curve","radius":195,"angle":45},
+    {"number":"5003","name":"Curved 220mm 45°","kind":"curve","radius":220,"angle":45}
+  ]
+}

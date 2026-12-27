@@ -1,0 +1,25 @@
+{
+  "id": "x-marx",
+  "name": "Marx O27 / O34 O",
+  "manufacturer": "Marx",
+  "scale": "O",
+  "gauge": 31.75,
+  "rails": 3,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "Marx.xtp",
+  "parts": [
+    {"number":"27C","name":"Standard curve","kind":"curve","radius":319.024,"angle":45},
+    {"number":"34C","name":"Wide curve","kind":"curve","radius":402.336,"angle":45},
+    {"number":"27S","name":"Standard straight","kind":"straight","length":226.06},
+    {"number":"34S","name":"Wide straight","kind":"straight","length":284.734},
+    {"number":"27L","name":"Standard left turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",226.06]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",35.0602],["arc",279.2986,45.0002],["line",16.4992]]}],"mirror":"27R"},
+    {"number":"27R","name":"Standard right turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",226.06]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",35.0602],["arc",279.2986,-45.0002],["line",16.4992]]}],"mirror":"27L"},
+    {"number":"34L","name":"Wide left turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",284.734]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",39.9462],["arc",362.5506,45.0002],["line",16.4991]]}],"mirror":"34R"},
+    {"number":"34R","name":"Wide right turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",284.734]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",39.9462],["arc",362.5506,-45.0002],["line",16.4991]]}],"mirror":"34L"},
+    {"number":"34X","name":"Wide crossing","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",235.712]]},{"id":"t2","from":"C","to":"D","start":[117.8563,117.856,-90],"path":[["line",235.712]]}]},
+    {"number":"27X","name":"Standard crossing","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",186.944]]},{"id":"t2","from":"C","to":"D","start":[93.4723,93.472,-90],"path":[["line",186.944]]}]}
+  ]
+}

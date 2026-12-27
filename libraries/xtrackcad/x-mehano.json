@@ -1,0 +1,26 @@
+{
+  "id": "x-mehano",
+  "name": "Mehano HO",
+  "manufacturer": "Mehano",
+  "scale": "H0",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "HO-Mehano.xtp",
+  "parts": [
+    {"number":"F245","name":"Flex Section 914.4mm","kind":"straight","length":914.4},
+    {"number":"F223","name":"Straight Track 228.6mm","kind":"straight","length":228.6},
+    {"number":"F238","name":"Straight Track 152.4mm","kind":"straight","length":152.4},
+    {"number":"F239","name":"Straight Track 76.2mm","kind":"straight","length":76.2},
+    {"number":"F210","name":"Curve Track 457.2mm 30d","kind":"curve","radius":457.2,"angle":30},
+    {"number":"F269","name":"Curved Terminal/Rerailer Track","kind":"curve","radius":457.2,"angle":30},
+    {"number":"F233","name":"Curved Track 457.2mm 10d","kind":"curve","radius":457.2,"angle":10},
+    {"number":"F228","name":"45d Crossing Track 152.4mm","kind":"crossing","crossings":[["main","t2"]],"angle":45,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",152.4]]},{"id":"t2","from":"C","to":"D","start":[22.3185,53.8815,-45],"path":[["line",152.4]]}]},
+    {"number":"F278","name":"Left Remote Switch","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",54.6025],["arc",363.6212,20],["line",16.4989]]}],"mirror":"F279"},
+    {"number":"F279","name":"Right Remote Switch","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",54.6025],["arc",363.6212,-20],["line",16.4989]]}],"mirror":"F278"},
+    {"number":"F282","name":"Left Manual Switch","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",54.6025],["arc",363.6212,20],["line",16.4989]]}],"mirror":"F279"},
+    {"number":"F283","name":"Right Manual Switch","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",54.6025],["arc",363.6212,-20],["line",16.4989]]}],"mirror":"F278"}
+  ]
+}

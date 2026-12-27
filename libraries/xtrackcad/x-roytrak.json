@@ -1,0 +1,24 @@
+{
+  "id": "x-roytrak",
+  "name": "RoyTrak HOn3",
+  "manufacturer": "RoyTrak",
+  "scale": "H0n3",
+  "gauge": 10.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "HOn3-RoyTrak.xtp",
+  "parts": [
+    {"number":"HOn3_straight_246mm","name":"Straight 246mm","kind":"straight","length":246},
+    {"number":"HOn3_straight_228mm","name":"Straight 228mm","kind":"straight","length":228},
+    {"number":"HOn3_straight_191mm","name":"Straight 191mm","kind":"straight","length":191},
+    {"number":"HOn3_straight_135mm","name":"Straight 135mm","kind":"straight","length":135},
+    {"number":"HOn3_straight_103mm","name":"Straight 103mm","kind":"straight","length":103},
+    {"number":"HOn3_straight_37mm","name":"Straight 37mm","kind":"straight","length":37},
+    {"number":"HOn3_curve_19","name":"Curve 19\" 22.5d","kind":"curve","radius":480,"angle":22.5},
+    {"number":"Curve 16\" 22.5d  HOn3_curve_16","name":"Curve 16\" 22.5d  HOn3_curve_16","kind":"curve","radius":406.4,"angle":22.5},
+    {"number":"HOn3_Turnout_LH_19","name":"Left-Hand 19\" Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",191]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",480,-22.5]]}],"mirror":"HOn3_Turnout_RH_19"},
+    {"number":"HOn3_Turnout_RH_19","name":"Right-Hand 19\" Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",191]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",480,22.5]]}],"mirror":"HOn3_Turnout_LH_19"}
+  ]
+}

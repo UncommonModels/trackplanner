@@ -1,0 +1,20 @@
+{
+  "id": "x-accutie-7-5",
+  "name": "AccuTie 7 1/2 in turnouts",
+  "manufacturer": "AccuTie",
+  "scale": "7 1/2 in",
+  "gauge": 190.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "7.5-AccuTie.xtp",
+  "parts": [
+    {"number":"5L","name":"AccuTie #5 Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",2768.6]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",480.0365],["arc",10365.6475,11.7],["line",190.5]]}],"mirror":"5R"},
+    {"number":"5R","name":"AccuTie #5 Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",2768.6]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",480.0365],["arc",10365.6475,-11.7],["line",190.5]]}],"mirror":"5L"},
+    {"number":"7L","name":"AccuTie #7 Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",4089.4]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",779.2568],["arc",21624.5544,8.3],["line",190.5]]}],"mirror":"7R"},
+    {"number":"7R","name":"AccuTie #7 Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",4089.4]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",779.2568],["arc",21624.5544,-8.3],["line",190.5]]}],"mirror":"7L"},
+    {"number":"9L","name":"AccuTie #9 Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",4851.4]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",351.9244],["arc",39908.4775,6.2],["line",190.5]]}],"mirror":"9R"},
+    {"number":"9R","name":"AccuTie #9 Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",4851.4]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",351.9244],["arc",39908.4775,-6.2],["line",190.5]]}],"mirror":"9L"}
+  ]
+}

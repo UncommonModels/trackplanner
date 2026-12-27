@@ -1,0 +1,19 @@
+{
+  "id": "x-remco",
+  "name": "Remco Mighty Casey 5 1/2 in",
+  "manufacturer": "Remco",
+  "scale": "5 1/2 in",
+  "gauge": 139.7,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "RemcoMightyCasey.xtp",
+  "parts": [
+    {"number":"7510","name":"Straight Track","kind":"straight","length":552.45},
+    {"number":"7517","name":"Curve Track","kind":"curve","radius":838.2,"angle":45},
+    {"number":"7508","name":"Crossing Track","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",552.45]]},{"id":"t2","from":"C","to":"D","start":[276.225,276.225,-90],"path":[["line",552.45]]}]},
+    {"number":"7524L","name":"Left Switch","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",552.45]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",838.2,45]]}],"mirror":"7524R"},
+    {"number":"7524R","name":"Right Switch","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",552.45]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",838.2,-45]]}],"mirror":"7524L"}
+  ]
+}

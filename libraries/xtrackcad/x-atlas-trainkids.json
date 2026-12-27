@@ -1,0 +1,20 @@
+{
+  "id": "x-atlas-trainkids",
+  "name": "Atlas Trainkids HO",
+  "manufacturer": "Atlas",
+  "scale": "H0",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "HO-AtlasTrainKidsTrk.xtp",
+  "parts": [
+    {"number":"15000005","name":"Straight 9in","kind":"straight","length":228.6},
+    {"number":"15000006/07","name":"Curved 18in 30d","kind":"curve","radius":457.2,"angle":30},
+    {"number":"15000008/07","name":"Left Hand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",457.2,30]]}],"mirror":"15000009"},
+    {"number":"15000009","name":"Right Hand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",457.2,-30]]}],"mirror":"15000008/07"},
+    {"number":"150000xx","name":"Crossing 30d","kind":"crossing","crossings":[["main","t2"]],"angle":30,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",245.0127]]},{"id":"t2","from":"C","to":"D","start":[16.4127,61.2532,-30],"path":[["line",245.0127]]}]},
+    {"number":"15000010","name":"Rerailer","kind":"straight","length":228.6}
+  ]
+}

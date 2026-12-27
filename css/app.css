@@ -424,6 +424,7 @@ table.list .click:hover { background: var(--tp-accent-soft); }
 .libraries input[type=search] { width: 100%; flex: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; flex: none; }
 .chip { position: relative; }
+.chip-more { border: 0; background: none; padding: 3px 8px; color: var(--tp-accent); text-decoration: underline; }
 .chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .chip span { display: block; min-width: 40px; padding: 3px 12px; text-align: center; border: 1px solid #a7b3bd; border-radius: 14px; background: #fff; }
 .chip input:hover + span { background: var(--tp-accent-soft); }
