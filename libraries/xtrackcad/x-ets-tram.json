@@ -9,16 +9,15 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "O-ETS TramTrack.xtp",
   "parts": [
-    {"number":"15","name":"360mm (14.173\") Straight","kind":"straight","length":360},
-    {"number":"11","name":"120mm (4.724\") Straight","kind":"straight","length":120},
-    {"number":"12","name":"70mm (2.755\") Straight","kind":"straight","length":70},
-    {"number":"13","name":"50mm (1.968\") Straight","kind":"straight","length":50},
-    {"number":"14","name":"120mm Connecting Track","kind":"straight","length":120},
-    {"number":"27","name":"120mm 90° Crosss","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",120]]},{"id":"t2","from":"C","to":"D","start":[60,60,-90],"path":[["line",120]]}]},
-    {"number":"31","name":"R170mm 45° Curve","kind":"curve","radius":170,"angle":45},
-    {"number":"24","name":"190mm/R170mm 45° Left Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",190]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",170,45]]}],"mirror":"23"},
-    {"number":"23","name":"190mm/R170mm 45° Right Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",190]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",170,-45]]}],"mirror":"24"}
+    {"number":"15","name":"Straight 360 mm","kind":"straight","length":360},
+    {"number":"11","name":"Straight 120 mm","kind":"straight","length":120},
+    {"number":"12","name":"Straight 70 mm","kind":"straight","length":70},
+    {"number":"13","name":"Straight 50 mm","kind":"straight","length":50},
+    {"number":"14","name":"Straight 120 mm","kind":"straight","length":120},
+    {"number":"27","name":"Crossing 120 mm, 90°","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",120]]},{"id":"t2","from":"C","to":"D","start":[60,60,-90],"path":[["line",120]]}]},
+    {"number":"31","name":"Curve R 170 mm, 45°","kind":"curve","radius":170,"angle":45},
+    {"number":"24","name":"Turnout left 190 mm, 45°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",190]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",170,45]]}],"mirror":"23"},
+    {"number":"23","name":"Turnout right 190 mm, 45°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",190]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",170,-45]]}],"mirror":"24"}
   ]
 }

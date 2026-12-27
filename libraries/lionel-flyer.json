@@ -6,7 +6,7 @@
   "gauge": 22.5,
   "fitTolerance": 1.5,
   "unit": "inch",
-  "source": "Lionel's product pages and manuals, December 2026",
+  "source": "Lionel's product pages and manuals, December 2026, some pieces from XTrackCAD",
   "note": "R20 and R27 are radii in inches",
   "parts": [
     {"number": "6-49862", "name": "30\" straight", "kind": "straight", "length": 762.0},
@@ -33,6 +33,7 @@
     {"number": "6-49885", "name": "R27 switch, remote, left", "kind": "turnout", "side": "left", "length": 381.0, "radius": 685.8, "angle": 30, "nominal": "R27", "mirror": "6-49886", "status": "derived"},
     {"number": "6-49886", "name": "R27 switch, remote, right", "kind": "turnout", "side": "right", "length": 381.0, "radius": 685.8, "angle": 30, "nominal": "R27", "mirror": "6-49885", "status": "derived"},
     {"number": "6-49864", "name": "90° crossing", "kind": "crossing", "length": 127, "angle": 90, "status": "derived", "note": "Approximate: the maker gives about 5 × 5\". Allow 3 mm"},
-    {"number": "6-49863", "name": "45° crossing", "kind": "crossing", "length": 228.6, "angle": 45, "status": "derived", "note": "Approximate: the maker gives about 9 × 9\". Allow 3 mm"}
+    {"number": "6-49863", "name": "45° crossing", "kind": "crossing", "length": 228.6, "angle": 45, "status": "derived", "note": "Approximate: the maker gives about 9 × 9\". Allow 3 mm"},
+    {"number": "6-47986", "name": "4 1/2\" straight", "kind": "straight", "length": 114.3, "status": "derived", "sure": "Size from XTrackCAD"}
   ]
 }

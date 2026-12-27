@@ -8,9 +8,8 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "hon3-peco.xtp",
   "parts": [
-    {"number":"SL-1552","name":"Medium Radius Turnout Left Hand","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",163]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",10.4978],["arc",519.9302,11.5371],["line",47.474]]}],"mirror":"SL-1551"},
-    {"number":"SL-1551","name":"Medium Radius Turnout RightHand","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",163]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",10.4978],["arc",519.9302,-11.5371],["line",47.474]]}],"mirror":"SL-1552"}
+    {"number":"SL-1552","name":"Turnout left 163 mm, 11.5°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",163]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",10.4978],["arc",519.9302,11.5371],["line",47.474]]}],"mirror":"SL-1551"},
+    {"number":"SL-1551","name":"Turnout right 163 mm, 11.5°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",163]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",10.4978],["arc",519.9302,-11.5371],["line",47.474]]}],"mirror":"SL-1552"}
   ]
 }

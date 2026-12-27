@@ -8,11 +8,10 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "G-Lionel Ready-To-Play Track.xtp",
   "parts": [
-    {"number":"7-11826","name":"Straight Track","kind":"straight","length":156},
-    {"number":"7-11827","name":"Curve Track","kind":"curve","radius":590,"angle":15},
-    {"number":"7-11832-LH","name":"Left Switch","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",351]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",590,30]]}],"mirror":"7-11832-RH"},
-    {"number":"7-11832-RH","name":"Right Switch","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",351]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",590,-30]]}],"mirror":"7-11832-LH"}
+    {"number":"7-11826","name":"Straight 156 mm","kind":"straight","length":156},
+    {"number":"7-11827","name":"Curve R 590 mm, 15°","kind":"curve","radius":590,"angle":15},
+    {"number":"7-11832-LH","name":"Turnout left 351 mm, 30°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",351]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",590,30]]}],"mirror":"7-11832-RH"},
+    {"number":"7-11832-RH","name":"Turnout right 351 mm, 30°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",351]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",590,-30]]}],"mirror":"7-11832-LH"}
   ]
 }

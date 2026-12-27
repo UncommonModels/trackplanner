@@ -8,8 +8,11 @@
   "unit": "inch",
   "fitTolerance": 1.5,
   "spacing": 38.1,
-  "source": "Atlas order form 2024, product pages and catalogue 2016; see docs/track-data-more.md",
+  "source": "Atlas order form 2024, product pages and catalogue 2016, some pieces from XTrackCAD; see docs/track-data-more.md",
   "note": "Track on roadbed. A number with G is the same piece in grey ballast. Track spacing of 1 1/2\" is derived from the radii",
+  "omitted": [
+    {"numbers":["2498","G2498"],"name":"2\" bevelled sections for #5","why":"use not described"}
+  ],
   "parts": [
     {"number": "2403", "name": "10\" straight", "kind": "straight", "length": 254.0, "aliases": ["G2403"]},
     {"number": "2401", "name": "6\" straight", "kind": "straight", "length": 152.4, "aliases": ["G2401"]},
@@ -27,13 +30,11 @@
     {"number": "2416", "name": "15.5\"", "kind": "curve", "radius": 393.7, "angle": 22.5, "aliases": ["G2416"]},
     {"number": "2495", "name": "17\"", "kind": "curve", "radius": 431.8, "angle": 22.5, "aliases": ["G2495"]},
     {"number": "2430", "name": "12.5\" turnout left", "kind": "turnout", "side": "left", "mirror": "2431", "length": 152.4, "lead": 25.4, "radius": 317.5, "angle": 22.5, "status": "derived", "note": "Lead of 1\" and angle derived", "aliases": ["G2430"]},
-    {"number": "2431", "name": "12.5\" turnout right", "kind": "turnout", "side": "right", "mirror": "2430", "length": 152.4, "lead": 25.4, "radius": 317.5, "angle": 22.5, "status": "derived", "note": "Lead of 1\" and angle derived", "aliases": ["G2431"]}
-  ],
-  "omitted": [
-    {"numbers": ["2420", "G2420"], "name": "90° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 90}},
-    {"numbers": ["2432", "2433", "G2432", "G2433"], "name": "return curves for #5", "why": "dimensions not published"},
-    {"numbers": ["2498", "G2498"], "name": "2\" bevelled sections for #5", "why": "use not described"},
-    {"numbers": ["2493", "G2493"], "name": "#5 turnout left", "why": "length not published", "input": {"type": "left", "frogNumber": 5}},
-    {"numbers": ["2494", "G2494"], "name": "#5 turnout right", "why": "length not published", "input": {"type": "right", "frogNumber": 5}}
+    {"number": "2431", "name": "12.5\" turnout right", "kind": "turnout", "side": "right", "mirror": "2430", "length": 152.4, "lead": 25.4, "radius": 317.5, "angle": 22.5, "status": "derived", "note": "Lead of 1\" and angle derived", "aliases": ["G2431"]},
+    {"number": "2420", "name": "90° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 90, "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",50.8]]},{"id": "t2", "from": "C", "to": "D", "start": [25.4,25.4,-90], "path": [["line",50.8]]}], "status": "derived", "sure": "Size from XTrackCAD", "aliases": ["G2420"]},
+    {"number": "2493", "name": "#5 turnout left", "kind": "turnout", "side": "left", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",177.8]]},{"id": "t2", "from": "A", "to": "C", "leg": "left", "path": [["line",8.9992],["arc",741.4977,11.2502],["line",24.6129]]}], "status": "derived", "sure": "Size from XTrackCAD", "aliases": ["G2493"], "mirror": "2494"},
+    {"number": "2494", "name": "#5 turnout right", "kind": "turnout", "side": "right", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",177.8]]},{"id": "t2", "from": "A", "to": "C", "leg": "right", "path": [["line",8.9992],["arc",741.4977,-11.2502],["line",24.6129]]}], "status": "derived", "sure": "Size from XTrackCAD", "aliases": ["G2494"], "mirror": "2493"},
+    {"number": "2432", "name": "return curves for #5", "kind": "curve", "radius": 787.4, "angle": 11.25, "status": "derived", "sure": "Size from XTrackCAD", "aliases": ["G2432"]},
+    {"number": "2433", "name": "return curves for #5", "kind": "curve", "radius": 787.4, "angle": 11.25, "status": "derived", "sure": "Size from XTrackCAD", "aliases": ["G2433"]}
   ]
 }

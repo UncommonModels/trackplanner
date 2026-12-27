@@ -8,16 +8,15 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "HO-LifeLike-Power-Loc.xtp",
   "parts": [
-    {"number":"21317/21347","name":"Straight 3in","kind":"straight","length":76.2},
-    {"number":"21302/21332","name":"Straight 9in","kind":"straight","length":228.6},
-    {"number":"21303/21333","name":"Curved 18in 30°","kind":"curve","radius":457.2,"angle":30},
-    {"number":"21318/21348","name":"Curved 22in 22.5°","kind":"curve","radius":558.8,"angle":22.5},
-    {"number":"21306/21336","name":"Left Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",457.2,30]]}],"mirror":"21305/21335"},
-    {"number":"21305/21335","name":"Right Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",457.2,-30]]}],"mirror":"21306/21336"},
-    {"number":"21715","name":"Crossing 90°","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",101.6]]},{"id":"t2","from":"C","to":"D","start":[50.8,50.8,-90],"path":[["line",101.6]]}]},
-    {"number":"21304/21334","name":"Terminal/Rerailer Curved 18in 30°","kind":"curve","radius":457.2,"angle":30},
-    {"number":"21314/21334","name":"Power-Link Adapter","kind":"straight","length":50.8}
+    {"number":"21317/21347","name":"Straight 3 in","kind":"straight","length":76.2},
+    {"number":"21302/21332","name":"Straight 9 in","kind":"straight","length":228.6},
+    {"number":"21303/21333","name":"Curve R 18 in, 30°","kind":"curve","radius":457.2,"angle":30},
+    {"number":"21318/21348","name":"Curve R 22 in, 22.5°","kind":"curve","radius":558.8,"angle":22.5},
+    {"number":"21306/21336","name":"Turnout left 9 in, 30°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",457.2,30]]}],"mirror":"21305/21335"},
+    {"number":"21305/21335","name":"Turnout right 9 in, 30°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",457.2,-30]]}],"mirror":"21306/21336"},
+    {"number":"21715","name":"Crossing 4 in, 90°","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",101.6]]},{"id":"t2","from":"C","to":"D","start":[50.8,50.8,-90],"path":[["line",101.6]]}]},
+    {"number":"21304/21334","name":"Curve R 18 in, 30°","kind":"curve","radius":457.2,"angle":30},
+    {"number":"21314/21334","name":"Straight 2 in","kind":"straight","length":50.8}
   ]
 }

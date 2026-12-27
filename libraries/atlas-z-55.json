@@ -7,14 +7,12 @@
   "code": 55,
   "unit": "inch",
   "fitTolerance": 1.5,
-  "source": "Atlas order form 2024, product pages and catalogue 2016; see docs/track-data-more.md",
+  "source": "Atlas order form 2024, product pages and catalogue 2016, some pieces from XTrackCAD; see docs/track-data-more.md",
   "note": "Track without roadbed",
   "parts": [
     {"number": "2813", "name": "19° crossing", "kind": "crossing", "length": 78, "angle": 19, "status": "derived", "note": "78 mm is published for one track; that both are equal is assumed"},
-    {"number": "2810", "name": "Super-Flex, Z", "kind": "flex", "stockLength": 609.6, "defaultLength": 117}
-  ],
-  "omitted": [
-    {"numbers": ["2811"], "name": "#6 turnout left", "why": "branch end not published", "input": {"type": "left", "frogNumber": 6}},
-    {"numbers": ["2812"], "name": "#6 turnout right", "why": "branch end not published", "input": {"type": "right", "frogNumber": 6}}
+    {"number": "2810", "name": "Super-Flex, Z", "kind": "flex", "stockLength": 609.6, "defaultLength": 117},
+    {"number": "2811", "name": "#6 turnout left", "kind": "turnout", "side": "left", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",105.8316]]},{"id": "t2", "from": "A", "to": "C", "leg": "left", "path": [["line",6.5024],["arc",327.6786,9.5274],["line",45.7226]]}], "status": "derived", "sure": "Size from XTrackCAD", "mirror": "2812"},
+    {"number": "2812", "name": "#6 turnout right", "kind": "turnout", "side": "right", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",105.8316]]},{"id": "t2", "from": "A", "to": "C", "leg": "right", "path": [["line",6.5024],["arc",327.6786,-9.5274],["line",45.7226]]}], "status": "derived", "sure": "Size from XTrackCAD", "mirror": "2811"}
   ]
 }

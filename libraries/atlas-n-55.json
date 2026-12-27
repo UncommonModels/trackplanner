@@ -8,7 +8,7 @@
   "unit": "inch",
   "fitTolerance": 1.5,
   "spacing": 31.75,
-  "source": "Atlas order form 2024, product pages and catalogue 2016; see docs/track-data-more.md",
+  "source": "Atlas order form 2024, product pages and catalogue 2016, some pieces from XTrackCAD; see docs/track-data-more.md",
   "note": "Track without roadbed. Track spacing of 1 1/4\" is derived from the radii",
   "parts": [
     {"number": "2002", "name": "6\" straight", "kind": "straight", "length": 152.4},
@@ -47,18 +47,19 @@
     {"number": "2053", "name": "#7 turnout right", "kind": "turnout", "side": "right", "mirror": "2052", "length": 152.4, "angle": 8.17, "branch": [152.4, 15.875], "drawRadius": 585.64, "checkRadius": null, "status": "derived", "note": "Length and angle from the maker's catalogue; the end of the branch is derived, the maker does not publish it. The curve is only drawn to fit"},
     {"number": "2054", "name": "#10 turnout left", "kind": "turnout", "side": "left", "mirror": "2055", "length": 203.2, "angle": 5.72, "branch": [203.2, 15.875], "drawRadius": 895.01, "checkRadius": null, "status": "derived", "note": "Length and angle from the maker's catalogue; the end of the branch is derived, the maker does not publish it. The curve is only drawn to fit"},
     {"number": "2055", "name": "#10 turnout right", "kind": "turnout", "side": "right", "mirror": "2054", "length": 203.2, "angle": 5.72, "branch": [203.2, 15.875], "drawRadius": 895.01, "checkRadius": null, "status": "derived", "note": "Length and angle from the maker's catalogue; the end of the branch is derived, the maker does not publish it. The curve is only drawn to fit"},
-    {"number": "2000", "name": "Super-Flex", "kind": "flex", "stockLength": 762, "defaultLength": 162}
-  ],
-  "omitted": [
-    {"numbers": ["2056"], "name": "#2.5 wye", "why": "length not published", "input": {"type": "wye", "angle": 22.5}},
-    {"numbers": ["2057"], "name": "#3.5 wye", "why": "length not published", "input": {"type": "wye", "angle": 16.26}},
-    {"numbers": ["2058"], "name": "curved turnout left", "why": "arc lengths not published", "input": {"type": "curved", "side": "left", "outerRadius": 539.75, "innerRadius": 381}},
-    {"numbers": ["2059"], "name": "curved turnout right", "why": "arc lengths not published", "input": {"type": "curved", "side": "right", "outerRadius": 539.75, "innerRadius": 381}},
-    {"numbers": ["2040"], "name": "11.25° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 11.25}},
-    {"numbers": ["2041"], "name": "22.5° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 22.5}},
-    {"numbers": ["2042"], "name": "30° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 30}},
-    {"numbers": ["2043"], "name": "45° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 45}},
-    {"numbers": ["2044"], "name": "60° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 60}},
-    {"numbers": ["2045"], "name": "90° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 90}}
+    {"number": "2000", "name": "Super-Flex", "kind": "flex", "stockLength": 762, "defaultLength": 162},
+    {"number": "2040", "name": "11.25° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 11.25, "tracks": [{"id": "main", "from": "C", "to": "D", "start": [1.5618,15.8569,-11.25], "path": [["line",162.56]]},{"id": "t2", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",162.56]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2041", "name": "22.5° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 22.5, "tracks": [{"id": "main", "from": "B", "to": "D", "start": [174.0871,34.6281,-157.5], "path": [["line",180.975]]},{"id": "t2", "from": "A", "to": "C", "start": [0,0,0], "path": [["line",180.975]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2042", "name": "30° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 30, "tracks": [{"id": "main", "from": "B", "to": "D", "start": [142.1911,38.1,-150], "path": [["line",152.4]]},{"id": "t2", "from": "A", "to": "C", "start": [0,0,0], "path": [["line",152.4]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2043", "name": "45° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 45, "tracks": [{"id": "main", "from": "B", "to": "D", "start": [86.721,35.921,-135], "path": [["line",101.6]]},{"id": "t2", "from": "A", "to": "C", "start": [0,0,0], "path": [["line",101.6]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2044", "name": "60° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 60, "tracks": [{"id": "main", "from": "B", "to": "D", "start": [114.3,65.9911,-120], "path": [["line",152.4]]},{"id": "t2", "from": "A", "to": "C", "start": [0,0,0], "path": [["line",152.4]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2045", "name": "90° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 90, "tracks": [{"id": "main", "from": "B", "to": "D", "start": [19.05,19.05,-90], "path": [["line",38.1]]},{"id": "t2", "from": "A", "to": "C", "start": [0,0,0], "path": [["line",38.1]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2056", "name": "#2.5 wye", "kind": "wye", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",12.8893],["arc",735.1183,11.2502],["line",8.9668]], "leg": "left"},{"id": "t2", "from": "A", "to": "C", "leg": "right", "path": [["line",12.8893],["arc",735.1183,-11.2502],["line",8.9668]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2057", "name": "#3.5 wye", "kind": "wye", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",8.9687],["arc",563.0022,8.1002],["line",39.0922]], "leg": "left"},{"id": "t2", "from": "A", "to": "C", "leg": "right", "path": [["line",8.9687],["arc",563.0022,-8.1002],["line",39.0922]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2058", "name": "curved turnout left", "kind": "curvedTurnout", "side": "left", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",9.0001],["arc",488.1552,22.5002],["line",8.998]]},{"id": "t2", "from": "A", "to": "C", "leg": "left", "path": [["line",9.0001],["arc",348.5486,31.0002],["line",8.9984]]}], "status": "derived", "sure": "Size from XTrackCAD", "mirror": "2059"},
+    {"number": "2059", "name": "curved turnout right", "kind": "curvedTurnout", "side": "right", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",9.0001],["arc",488.1552,-22.5002],["line",8.998]]},{"id": "t2", "from": "A", "to": "C", "leg": "right", "path": [["line",9.0001],["arc",348.5486,-31.0002],["line",8.9984]]}], "status": "derived", "sure": "Size from XTrackCAD", "mirror": "2058"},
+    {"number": "2081", "name": "6\" double-track bridge", "kind": "doubleStraight", "separate":true, "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",152.4]]},{"id": "t2", "from": "C", "to": "D", "start": [0,-31.75,0], "path": [["line",152.4]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2095", "name": "90° crossing, 6\"", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 90, "tracks": [{"id": "main", "from": "B", "to": "D", "start": [76.2,76.2,-90], "path": [["line",152.4]]},{"id": "t2", "from": "A", "to": "C", "start": [0,0,0], "path": [["line",152.4]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2070", "name": "10\" bridge", "kind": "straight", "length": 254, "aliases": ["2071"], "status": "derived", "sure": "Size from XTrackCAD"}
   ]
 }

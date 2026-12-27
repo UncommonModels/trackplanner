@@ -1273,24 +1273,23 @@ test('CT4 insert a turnout into flex and curves with the pointer; refusal gives 
 });
 test('CT5 a search for a piece the maker left out offers a generic one', async () => {
   const p = await open(), find = async (l, q) => { await p.state(({ app }, i) => app.openLibrary(i), l); await p.fill('#lib-search', q); };
-  // First the library with more of the same track, once.
-  await find('atlas-n-55', '30° crossing'); await p.click('.stand-in button:has-text("more")');
-  await p.waitForFunction(() => document.querySelector('#app').planner.app.activeLib === 'x-atlas-n-55-more');
-  await find('atlas-n-55', '30° crossing');
-  assert.match(await p.locator('.stand-ins').innerText(), /2042.*30° crossing/s);
+  await find('atlas-ho-100', '25° crossing');
+  assert.match(await p.locator('.stand-ins').innerText(), /0172.*25° crossing/s);
   await p.click('.stand-in button');
-  assert.equal(await p.inputValue(dlg('Angle')), '30');
-  assert.match(await p.locator('dialog .info').first().innerText(), /Stands in for Atlas N code 55 2042/);
+  assert.equal(await p.inputValue(dlg('Angle')), '25');
+  assert.match(await p.locator('dialog .info').first().innerText(), /Stands in for Atlas HO code 100 0172/);
   assert.match(await p.inputValue(dlg('Name')), /^Generic/);
   await p.click('dialog footer .primary');
   await p.waitForFunction(() => document.querySelector('#app').planner.app.doc.pieces.length === 1);
-  await find('atlas-n-55', '2058'); await p.click('.stand-in button');
-  assert.match(await p.locator('dialog .facts').innerText(), /#8\.62/);
+  await find('atlas-n-80', '2719'); await p.click('.stand-in button');
+  assert.match(await p.locator('dialog .facts').innerText(), /7\.15/);
   await p.keyboard.press('Escape');
-  await find('atlas-n-55', 'wye'); assert.equal(await p.locator('.stand-in button').count(), 2);
+  await find('atlas-ho-true', 'snap-switch'); assert.equal(await p.locator('.stand-in').count(), 2);
+  // Pieces with a size from XTrackCAD are in the library itself.
+  await find('atlas-n-55', '30° crossing'); assert.equal(await p.locator('#lib-list .part[data-part="atlas-n-55/2042"]').count(), 1); assert.equal(await p.locator('.stand-in').count(), 0);
   await find('atlas-n-55', '#5'); assert.equal(await p.locator('.stand-in').count(), 0);
   // A maker without such a piece, and without a list of what is missing.
-  await find('micro-trains-z', 'wye'); await p.click('.stand-in button:has-text("generic")');
+  await find('micro-trains-z', 'wye'); await p.click('.stand-in button');
   assert.equal(await p.inputValue(dlg('Scale')), 'Z');
   await p.keyboard.press('Escape');
   // Kato has crossings, so none is suggested there.

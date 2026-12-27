@@ -14,7 +14,7 @@ const rt = (x) => [x, 'B'];
 
 test('Kato pieces loaded per group', () => {
   const count = (id, f = () => true) => lib(id).parts.filter(f).length;
-  assert.deepEqual([count('kato-n'), count('kato-n-double'), count('kato-unitram'), count('kato-ho'), count('kato-narrow')], [110, 41, 13, 53, 7]);
+  assert.deepEqual([count('kato-n'), count('kato-n-double'), count('kato-unitram'), count('kato-ho'), count('kato-narrow')], [117, 41, 18, 55, 7]);
   assert.equal(count('kato-n', (p) => p.group === 'Viaducts and bridges'), 40);
   for (const omit of ['20-099', '20-421']) assert.ok(!lib('kato-n').byId.has(`kato-n/${omit}`));
   for (const omit of ['40-212', '40-213', '40-212-E', '40-213-E']) assert.ok(!lib('kato-unitram').byId.has(`kato-unitram/${omit}`));

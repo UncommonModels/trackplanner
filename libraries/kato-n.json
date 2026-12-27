@@ -6,8 +6,8 @@
   "spacing": 33,
   "roadbedWidth": 25,
   "manufacturer": "Kato",
-  "fitTolerance": 1.0,
-  "source": "Kato USA track catalogue, October 2026, and Kato plan sheets",
+  "fitTolerance": 1,
+  "source": "Kato USA track catalogue, October 2026, and Kato plan sheets, some pieces from XTrackCAD",
   "parts": [
     {"number": "20-000", "name": "S248", "kind": "straight", "length": 248},
     {"number": "20-007", "name": "S248PC concrete tie", "kind": "straight", "length": 248},
@@ -118,6 +118,13 @@
     {"number": "20-301", "name": "X15 crossing right", "kind": "crossing", "side": "right", "mirror": "20-300", "length": 186, "length2": 192.56136955627545, "angle": 15, "status": "derived", "note": "Length of the second route derived"},
     {"number": "20-320", "name": "X90 crossing with four S45", "kind": "crossing", "length": 124, "angle": 90},
     {"number": "20-320/X90", "name": "X90 crossing, core alone", "kind": "crossing", "length": 33, "angle": 90, "pack": {"number": "20-320", "per": 1}},
-    {"number": "20-283", "name": "Electric turntable, 36 positions", "kind": "turntable", "length": 496, "angle": 10, "bridge": 160, "housing": 217, "status": "derived", "note": "Track ends placed 248 mm from the centre, from a catalogue drawing"}
+    {"number": "20-283", "name": "Electric turntable, 36 positions", "kind": "turntable", "length": 496, "angle": 10, "bridge": 160, "housing": 217, "status": "derived", "note": "Track ends placed 248 mm from the centre, from a catalogue drawing"},
+    {"number": "20-035", "name": "bumper C", "kind": "buffer", "length": 34, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "20-058", "name": "S78", "kind": "straight", "length": 78, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "20-823", "name": "R448-60 viaduct curve", "kind": "curve", "radius": 448, "angle": 60, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "20-824", "name": "R481-60 viaduct curve", "kind": "curve", "radius": 481, "angle": 60, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "20-285", "name": "S139.5", "kind": "straight", "length": 139.5, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "20-286/L", "mirror": "20-286/R", "name": "R660-10 curve, left", "kind": "curve", "angle": 10, "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",23.762],["arc",660.4,-10],["line",3.0701]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "20-286/R", "mirror": "20-286/L", "name": "R660-10 curve, right", "kind": "curve", "angle": 10, "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",23.762],["arc",660.4,10],["line",3.0701]]}], "status": "derived", "sure": "Size from XTrackCAD"}
   ]
 }

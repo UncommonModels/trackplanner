@@ -8,14 +8,13 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "ACG19.350 Track.xtp",
   "parts": [
-    {"number":"700","name":"Full Straight","kind":"straight","length":254},
-    {"number":"701","name":"Half Straight","kind":"straight","length":127},
-    {"number":"702","name":"Full Curve","kind":"curve","radius":491.49,"angle":30},
-    {"number":"703","name":"Half Curve","kind":"curve","radius":491.49,"angle":15},
-    {"number":"678","name":"Left Switch","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",22.2394],["arc",408.5608,30.0002],["line",22.1986]]}],"mirror":"679"},
-    {"number":"679","name":"Right Switch","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",22.2394],["arc",408.5608,-30.0002],["line",22.1986]]}],"mirror":"678"},
-    {"number":"725","name":"90 Degree Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"C","to":"D","start":[127.0003,127,-90],"path":[["line",254]]}]}
+    {"number":"700","name":"Straight 254 mm","kind":"straight","length":254},
+    {"number":"701","name":"Straight 127 mm","kind":"straight","length":127},
+    {"number":"702","name":"Curve R 491.5 mm, 30°","kind":"curve","radius":491.49,"angle":30},
+    {"number":"703","name":"Curve R 491.5 mm, 15°","kind":"curve","radius":491.49,"angle":15},
+    {"number":"678","name":"Turnout left 254 mm, 30°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",22.2394],["arc",408.5608,30.0002],["line",22.1986]]}],"mirror":"679"},
+    {"number":"679","name":"Turnout right 254 mm, 30°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",22.2394],["arc",408.5608,-30.0002],["line",22.1986]]}],"mirror":"678"},
+    {"number":"725","name":"Crossing 254 mm, 90°","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"C","to":"D","start":[127.0003,127,-90],"path":[["line",254]]}]}
   ]
 }

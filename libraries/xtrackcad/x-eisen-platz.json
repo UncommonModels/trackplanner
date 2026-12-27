@@ -8,9 +8,8 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "Z-Eisen Platz Track.xtp",
   "parts": [
-    {"number":"ZP-002","name":"Straight 110mm","kind":"straight","length":110},
-    {"number":"ZP-001","name":"Curved 195mm 45°","kind":"curve","radius":195,"angle":45}
+    {"number":"ZP-002","name":"Straight 110 mm","kind":"straight","length":110},
+    {"number":"ZP-001","name":"Curve R 195 mm, 45°","kind":"curve","radius":195,"angle":45}
   ]
 }

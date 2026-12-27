@@ -9,8 +9,13 @@
   "unit": "inch",
   "fitTolerance": 1.5,
   "spacing": 50.8,
-  "source": "Atlas order form 2024, product pages and catalogue 2016; see docs/track-data-more.md",
+  "source": "Atlas order form 2024, product pages and catalogue 2016, some pieces from XTrackCAD; see docs/track-data-more.md",
   "note": "Code 83 track on removable roadbed. Track spacing of 2\" is derived from the #6 turnout. A leading M on a number is a newer packing of the same piece",
+  "omitted": [
+    {"numbers":["0482","0484"],"name":"22\" Snap-Switch left","why":"only the radius is published"},
+    {"numbers":["0483","0485"],"name":"22\" Snap-Switch right","why":"only the radius is published"},
+    {"numbers":["0471"],"name":"rerailer","why":"length not published"}
+  ],
   "parts": [
     {"number": "0450", "name": "9\" straight", "kind": "straight", "length": 228.6, "aliases": ["0410"]},
     {"number": "0451", "name": "6\" straight", "kind": "straight", "length": 152.4},
@@ -24,13 +29,8 @@
     {"number": "0464", "name": "22\" third", "kind": "curve", "radius": 558.8, "angle": 7.5, "status": "derived", "note": "Angle derived: a third of the full section"},
     {"number": "0468", "name": "24\"", "kind": "curve", "radius": 609.6, "angle": 22.5},
     {"number": "0480", "name": "18\" Snap-Switch left", "kind": "turnout", "side": "left", "mirror": "0481", "aliases": ["0478"], "length": 228.6, "lead": 38.1, "radius": 457.2, "angle": 20, "status": "derived", "note": "Lead of 1 1/2\" and angle derived from how the maker says it replaces a curve"},
-    {"number": "0481", "name": "18\" Snap-Switch right", "kind": "turnout", "side": "right", "mirror": "0480", "aliases": ["0479"], "length": 228.6, "lead": 38.1, "radius": 457.2, "angle": 20, "status": "derived", "note": "Lead of 1 1/2\" and angle derived from how the maker says it replaces a curve"}
-  ],
-  "omitted": [
-    {"numbers": ["0482", "0484"], "name": "22\" Snap-Switch left", "why": "only the radius is published"},
-    {"numbers": ["0483", "0485"], "name": "22\" Snap-Switch right", "why": "only the radius is published"},
-    {"numbers": ["0476"], "name": "90° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 90}},
-    {"numbers": ["0471"], "name": "rerailer", "why": "length not published"},
-    {"numbers": ["0470"], "name": "bumper", "why": "length not published"}
+    {"number": "0481", "name": "18\" Snap-Switch right", "kind": "turnout", "side": "right", "mirror": "0480", "aliases": ["0479"], "length": 228.6, "lead": 38.1, "radius": 457.2, "angle": 20, "status": "derived", "note": "Lead of 1 1/2\" and angle derived from how the maker says it replaces a curve"},
+    {"number": "0476", "name": "90° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 90, "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",50.8]]},{"id": "t2", "from": "C", "to": "D", "start": [25.4,25.4,-90], "path": [["line",50.8]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "0470", "name": "bumper", "kind": "straight", "length": 31.75, "status": "derived", "sure": "Size from XTrackCAD"}
   ]
 }

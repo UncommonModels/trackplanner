@@ -8,17 +8,16 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "S_ACG_American Flyer Track.xtp",
   "parts": [
-    {"number":"700","name":"Full Straight 10\"","kind":"straight","length":254},
-    {"number":"701","name":"Half Straight 5\"","kind":"straight","length":127},
-    {"number":"702","name":"Full Curve 30 Degree 20\" Radius","kind":"curve","radius":490.6903,"angle":30},
-    {"number":"703","name":"Half Curve 15 Deqree 20\" Radius","kind":"curve","radius":490.6903,"angle":15},
-    {"number":"720A/722A/668/678","name":"Left Switch 20\" Radius 30 Degree","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",490.6903,30]]}],"mirror":"720A/722A/669/679"},
-    {"number":"720A/722A/669/679","name":"Right Switch 20\" Radius 30 Degree","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",490.6903,-30]]}],"mirror":"720A/722A/668/678"},
-    {"number":"725","name":"90 Degree Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"C","to":"D","start":[127,127,-90],"path":[["line",254]]}]},
-    {"number":"706","name":"Electric Uncoupler","kind":"straight","length":254},
-    {"number":"730","name":"Bumper","kind":"buffer","length":254},
-    {"number":"728/748","name":"Rerailer","kind":"straight","length":254}
+    {"number":"700","name":"Straight 254 mm","kind":"straight","length":254},
+    {"number":"701","name":"Straight 127 mm","kind":"straight","length":127},
+    {"number":"702","name":"Curve R 490.7 mm, 30°","kind":"curve","radius":490.6903,"angle":30},
+    {"number":"703","name":"Curve R 490.7 mm, 15°","kind":"curve","radius":490.6903,"angle":15},
+    {"number":"720A/722A/668/678","name":"Turnout left 254 mm, 30°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",490.6903,30]]}],"mirror":"720A/722A/669/679"},
+    {"number":"720A/722A/669/679","name":"Turnout right 254 mm, 30°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",490.6903,-30]]}],"mirror":"720A/722A/668/678"},
+    {"number":"725","name":"Crossing 254 mm, 90°","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"C","to":"D","start":[127,127,-90],"path":[["line",254]]}]},
+    {"number":"706","name":"Straight 254 mm","kind":"straight","length":254},
+    {"number":"730","name":"Buffer stop 254 mm","kind":"buffer","length":254},
+    {"number":"728/748","name":"Straight 254 mm","kind":"straight","length":254}
   ]
 }

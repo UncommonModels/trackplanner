@@ -8,14 +8,13 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "G-MicroEngineering250.xtp",
   "parts": [
-    {"number":"22-001/23-001","name":"250 Alum 12\" Straight","kind":"straight","length":304.8},
-    {"number":"22-002/23-002","name":"250 Alum 24\" Straight","kind":"straight","length":609.6},
-    {"number":"22-003/23-003","name":"250 Alum 36\" Straight","kind":"straight","length":914.4},
-    {"number":"22-102/23-102","name":"250 Alum 24\" Radius 30d Curve","kind":"curve","radius":609.6,"angle":30},
-    {"number":"22-104/23-104","name":"250 Alum 48\" Radius 22.5d Curve","kind":"curve","radius":1219.2,"angle":22.5},
-    {"number":"22-107/23-107","name":"250 Alum 80\" Radius 18d Curve","kind":"curve","radius":2032,"angle":18},
-    {"number":"22-110/23-110","name":"250 Alum 120\" Radius 12d Curve","kind":"curve","radius":3048,"angle":12}
+    {"number":"22-001/23-001","name":"Straight 12 in","kind":"straight","length":304.8},
+    {"number":"22-002/23-002","name":"Straight 24 in","kind":"straight","length":609.6},
+    {"number":"22-003/23-003","name":"Straight 36 in","kind":"straight","length":914.4},
+    {"number":"22-102/23-102","name":"Curve R 24 in, 30°","kind":"curve","radius":609.6,"angle":30},
+    {"number":"22-104/23-104","name":"Curve R 48 in, 22.5°","kind":"curve","radius":1219.2,"angle":22.5},
+    {"number":"22-107/23-107","name":"Curve R 80 in, 18°","kind":"curve","radius":2032,"angle":18},
+    {"number":"22-110/23-110","name":"Curve R 120 in, 12°","kind":"curve","radius":3048,"angle":12}
   ]
 }

@@ -8,17 +8,16 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "BrickTracks(Lego Track).xtp",
   "parts": [
-    {"number":"S1.6","name":"Straight Track (S1.6/12.8mm)","kind":"straight","length":12.8},
-    {"number":"S4","name":"Straight Track (S4/32mm)","kind":"straight","length":32},
-    {"number":"S8","name":"Straight Track (S8/64mm)","kind":"straight","length":64},
-    {"number":"R56","name":"Curve Track R56/448mm 22.5d","kind":"curve","radius":448,"angle":22.5},
-    {"number":"R72.5","name":"Curve Track R72/576mm 11.25d","kind":"curve","radius":576,"angle":11.25},
-    {"number":"R88","name":"Curve Track R88/704mm 11.25d","kind":"curve","radius":704,"angle":11.25},
-    {"number":"R104","name":"Curve Track R104/832mm 11.25d","kind":"curve","radius":832,"angle":11.25},
-    {"number":"R120","name":"Curve Track R120/960mm 11.25d","kind":"curve","radius":960,"angle":11.25},
-    {"number":"P40-LH","name":"Lefthand Switch S40/R104","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",320]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",832,22.5]]}],"mirror":"P40-RH"},
-    {"number":"P40-RH","name":"Righthand Switch S40/R104","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",320]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",832,-22.5]]}],"mirror":"P40-LH"}
+    {"number":"S1.6","name":"Straight 12.8 mm","kind":"straight","length":12.8},
+    {"number":"S4","name":"Straight 32 mm","kind":"straight","length":32},
+    {"number":"S8","name":"Straight 64 mm","kind":"straight","length":64},
+    {"number":"R56","name":"Curve R 448 mm, 22.5°","kind":"curve","radius":448,"angle":22.5},
+    {"number":"R72.5","name":"Curve R 576 mm, 11.3°","kind":"curve","radius":576,"angle":11.25},
+    {"number":"R88","name":"Curve R 704 mm, 11.3°","kind":"curve","radius":704,"angle":11.25},
+    {"number":"R104","name":"Curve R 832 mm, 11.3°","kind":"curve","radius":832,"angle":11.25},
+    {"number":"R120","name":"Curve R 960 mm, 11.3°","kind":"curve","radius":960,"angle":11.25},
+    {"number":"P40-LH","name":"Turnout left 320 mm, 22.5°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",320]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",832,22.5]]}],"mirror":"P40-RH"},
+    {"number":"P40-RH","name":"Turnout right 320 mm, 22.5°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",320]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",832,-22.5]]}],"mirror":"P40-LH"}
   ]
 }

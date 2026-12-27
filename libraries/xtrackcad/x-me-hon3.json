@@ -8,9 +8,8 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "HOn3-MicroEngineering.xtp",
   "parts": [
-    {"number":"15-105","name":"#6 Left-hand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",191.3854]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",10.4978],["arc",602.218,9.5272],["line",76.8514]]}],"mirror":"15-106"},
-    {"number":"15-106","name":"#6 Right-hand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",191.3854]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",10.4978],["arc",602.218,-9.5272],["line",76.8514]]}],"mirror":"15-105"}
+    {"number":"15-105","name":"Turnout left 191.4 mm, 9.5°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",191.3854]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",10.4978],["arc",602.218,9.5272],["line",76.8514]]}],"mirror":"15-106"},
+    {"number":"15-106","name":"Turnout right 191.4 mm, 9.5°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",191.3854]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",10.4978],["arc",602.218,-9.5272],["line",76.8514]]}],"mirror":"15-105"}
   ]
 }

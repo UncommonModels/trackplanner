@@ -8,14 +8,13 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "HO-Walthers DCC Code 100.xtp",
   "parts": [
-    {"number":"948-10013","name":"#4 Left Hand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",222.3]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",515.0018,14.0361],["line",83.3844]]}],"mirror":"948-10014"},
-    {"number":"948-10014","name":"#4 Right Hand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",222.3]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",515.0018,-14.0361],["line",83.3844]]}],"mirror":"948-10013"},
-    {"number":"948-10015","name":"#5 Left Hand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",610.43,11.3233],["line",120.7963]]}],"mirror":"948-10016"},
-    {"number":"948-10016","name":"#5 Right Hand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",610.43,-11.3233],["line",120.7963]]}],"mirror":"948-10015"},
-    {"number":"948-10017","name":"#6 Left Hand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",287.3045]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",691.1964,9.4623],["line",159.3405]]}],"mirror":"948-10018"},
-    {"number":"948-10018","name":"#6 Right Hand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",287.3045]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",691.1964,-9.4623],["line",159.3405]]}],"mirror":"948-10017"},
-    {"number":"948-10091","name":"Expandable Track(225-238mm)","kind":"straight","length":225}
+    {"number":"948-10013","name":"Turnout left 222.3 mm, 14°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",222.3]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",515.0018,14.0361],["line",83.3844]]}],"mirror":"948-10014"},
+    {"number":"948-10014","name":"Turnout right 222.3 mm, 14°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",222.3]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",515.0018,-14.0361],["line",83.3844]]}],"mirror":"948-10013"},
+    {"number":"948-10015","name":"Turnout left 254.8 mm, 11.3°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",610.43,11.3233],["line",120.7963]]}],"mirror":"948-10016"},
+    {"number":"948-10016","name":"Turnout right 254.8 mm, 11.3°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",610.43,-11.3233],["line",120.7963]]}],"mirror":"948-10015"},
+    {"number":"948-10017","name":"Turnout left 287.3 mm, 9.5°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",287.3045]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",691.1964,9.4623],["line",159.3405]]}],"mirror":"948-10018"},
+    {"number":"948-10018","name":"Turnout right 287.3 mm, 9.5°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",287.3045]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",691.1964,-9.4623],["line",159.3405]]}],"mirror":"948-10017"},
+    {"number":"948-10091","name":"Straight 225 mm","kind":"straight","length":225}
   ]
 }

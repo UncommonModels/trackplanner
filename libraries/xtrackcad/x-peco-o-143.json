@@ -8,11 +8,10 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "O-Peco-Code 143 FlatBottom.xtp",
   "parts": [
-    {"number":"SL-700FB","name":"Wood-tie Straight 914mm","kind":"straight","length":914},
-    {"number":"SL-702FB","name":"Concrete-tie Straight 914mm","kind":"straight","length":914},
-    {"number":"SLE-792FB","name":"LH Medium Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",416]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",31.75],["arc",1404.2096,8],["line",187.3622]]}],"mirror":"SLE-791FB"},
-    {"number":"SLE-791FB","name":"RH Medium Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",416]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",31.75],["arc",1404.2096,-8],["line",187.3622]]}],"mirror":"SLE-792FB"}
+    {"number":"SL-700FB","name":"Straight 914 mm","kind":"straight","length":914},
+    {"number":"SL-702FB","name":"Straight 914 mm","kind":"straight","length":914},
+    {"number":"SLE-792FB","name":"Turnout left 416 mm, 8°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",416]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",31.75],["arc",1404.2096,8],["line",187.3622]]}],"mirror":"SLE-791FB"},
+    {"number":"SLE-791FB","name":"Turnout right 416 mm, 8°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",416]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",31.75],["arc",1404.2096,-8],["line",187.3622]]}],"mirror":"SLE-792FB"}
   ]
 }

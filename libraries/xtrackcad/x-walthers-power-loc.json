@@ -8,16 +8,15 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "HO-Walthers-Power-Loc.xtp",
   "parts": [
-    {"number":"931-1362F","name":"Straight 3in","kind":"straight","length":76.2},
-    {"number":"931-1351","name":"Straight 9in","kind":"straight","length":228.6},
-    {"number":"931-1352","name":"Curved 18in 30d","kind":"curve","radius":457.2,"angle":30},
-    {"number":"931-1350LT","name":"Left Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",457.2,30]]}],"mirror":"931-1350RT"},
-    {"number":"931-1350RT","name":"Right Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",457.2,-30]]}],"mirror":"931-1350LT"},
-    {"number":"931-1362CR","name":"Crossing 90d","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",152.4]]},{"id":"t2","from":"C","to":"D","start":[76.2,76.2,-90],"path":[["line",152.4]]}]},
-    {"number":"931-135X","name":"Power Straight 9in","kind":"straight","length":228.6},
-    {"number":"931-1370/1350","name":"Track Adapter","kind":"straight","length":76.2},
-    {"number":"931-1350BPR","name":"Track Bumper","kind":"buffer","length":38.1}
+    {"number":"931-1362F","name":"Straight 3 in","kind":"straight","length":76.2},
+    {"number":"931-1351","name":"Straight 9 in","kind":"straight","length":228.6},
+    {"number":"931-1352","name":"Curve R 18 in, 30°","kind":"curve","radius":457.2,"angle":30},
+    {"number":"931-1350LT","name":"Turnout left 9 in, 30°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",457.2,30]]}],"mirror":"931-1350RT"},
+    {"number":"931-1350RT","name":"Turnout right 9 in, 30°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",228.6]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",457.2,-30]]}],"mirror":"931-1350LT"},
+    {"number":"931-1362CR","name":"Crossing 6 in, 90°","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",152.4]]},{"id":"t2","from":"C","to":"D","start":[76.2,76.2,-90],"path":[["line",152.4]]}]},
+    {"number":"931-135X","name":"Straight 9 in","kind":"straight","length":228.6},
+    {"number":"931-1370/1350","name":"Straight 3 in","kind":"straight","length":76.2},
+    {"number":"931-1350BPR","name":"Buffer stop 1.5 in","kind":"buffer","length":38.1}
   ]
 }

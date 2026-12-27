@@ -8,19 +8,18 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "On14mm KBScale.xtp",
   "parts": [
-    {"number":"KB-0001R","name":"Type1 Turnout Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",63]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",85.75,-45]]}],"mirror":"KB-0001L"},
-    {"number":"KB-0001L","name":"Type1 Turnout Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",63]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",85.75,45]]}],"mirror":"KB-0001R"},
-    {"number":"KB-0002R","name":"Type2 Turnout Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",105]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",252,-22.5]]}],"mirror":"KB-0002L"},
-    {"number":"KB-0002L","name":"Type2 Turnout Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",105]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",252,22.5]]}],"mirror":"KB-0002R"},
-    {"number":"KB-0003L","name":"Type3 Turnout Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",126]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",19.0456],["arc",302.4233,15.0002],["line",13.9946]]}],"mirror":"KB-0003R"},
-    {"number":"KB-0003R","name":"Type3 Turnout Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",126]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",19.0456],["arc",302.4233,-15.0002],["line",13.9946]]}],"mirror":"KB-0003L"},
-    {"number":"KB-0001","name":"105mm Straight","kind":"straight","length":105},
-    {"number":"KB-0002","name":"126mm Straight","kind":"straight","length":126},
-    {"number":"KB-0003","name":"92.75mm 22.5d Curve","kind":"curve","radius":85.75,"angle":22.5},
-    {"number":"KB-0004","name":"92.75mm 45d Curve","kind":"curve","radius":85.75,"angle":45},
-    {"number":"KB-0005","name":"259mm 22.5d Curve","kind":"curve","radius":252,"angle":22.5},
-    {"number":"KB-0006","name":"455mm 11.25d Curve","kind":"curve","radius":448,"angle":11.25}
+    {"number":"KB-0001R","name":"Turnout right 63 mm, 45°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",63]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",85.75,-45]]}],"mirror":"KB-0001L"},
+    {"number":"KB-0001L","name":"Turnout left 63 mm, 45°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",63]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",85.75,45]]}],"mirror":"KB-0001R"},
+    {"number":"KB-0002R","name":"Turnout right 105 mm, 22.5°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",105]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",252,-22.5]]}],"mirror":"KB-0002L"},
+    {"number":"KB-0002L","name":"Turnout left 105 mm, 22.5°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",105]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",252,22.5]]}],"mirror":"KB-0002R"},
+    {"number":"KB-0003L","name":"Turnout left 126 mm, 15°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",126]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",19.0456],["arc",302.4233,15.0002],["line",13.9946]]}],"mirror":"KB-0003R"},
+    {"number":"KB-0003R","name":"Turnout right 126 mm, 15°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",126]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",19.0456],["arc",302.4233,-15.0002],["line",13.9946]]}],"mirror":"KB-0003L"},
+    {"number":"KB-0001","name":"Straight 105 mm","kind":"straight","length":105},
+    {"number":"KB-0002","name":"Straight 126 mm","kind":"straight","length":126},
+    {"number":"KB-0003","name":"Curve R 85.8 mm, 22.5°","kind":"curve","radius":85.75,"angle":22.5},
+    {"number":"KB-0004","name":"Curve R 85.8 mm, 45°","kind":"curve","radius":85.75,"angle":45},
+    {"number":"KB-0005","name":"Curve R 252 mm, 22.5°","kind":"curve","radius":252,"angle":22.5},
+    {"number":"KB-0006","name":"Curve R 448 mm, 11.3°","kind":"curve","radius":448,"angle":11.25}
   ]
 }

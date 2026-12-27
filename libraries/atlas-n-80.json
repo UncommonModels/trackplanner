@@ -7,8 +7,12 @@
   "code": 80,
   "unit": "inch",
   "fitTolerance": 2,
-  "source": "Atlas order form 2024, product pages and catalogue 2016; see docs/track-data-more.md",
+  "source": "Atlas order form 2024, product pages and catalogue 2016, some pieces from XTrackCAD; see docs/track-data-more.md",
   "note": "Track without roadbed. The 14.25° turnouts and 15° curves differ by design",
+  "omitted": [
+    {"numbers":["2719"],"name":"#8 turnout left","why":"length not published","input":{"type":"left","frogNumber":8}},
+    {"numbers":["2517"],"name":"rerailer","why":"length not published"}
+  ],
   "parts": [
     {"number": "2501", "name": "5\" straight", "kind": "straight", "length": 127.0, "aliases": ["2513"]},
     {"number": "2509/2.5", "name": "2 1/2\" from assortment 2509", "kind": "straight", "length": 63.5},
@@ -24,19 +28,27 @@
     {"number": "2701", "name": "Standard turnout right", "kind": "turnout", "side": "right", "mirror": "2700", "aliases": ["2703", "2751"], "length": 127, "angle": 14.25, "branch": [127, 16.383], "drawRadius": 223.52, "checkRadius": null, "status": "derived", "note": "Length and angle from the maker's catalogue; the end of the branch is derived, the maker does not publish it. The curve is only drawn to fit"},
     {"number": "2704", "name": "#6 turnout left", "kind": "turnout", "side": "left", "mirror": "2705", "aliases": ["2706", "2752"], "length": 158.75, "angle": 9.53, "branch": [158.75, 16.891], "drawRadius": 531.72, "checkRadius": null, "status": "derived", "note": "Length and angle from the maker's catalogue; the end of the branch is derived, the maker does not publish it. The curve is only drawn to fit"},
     {"number": "2705", "name": "#6 turnout right", "kind": "turnout", "side": "right", "mirror": "2704", "aliases": ["2707", "2753"], "length": 158.75, "angle": 9.53, "branch": [158.75, 16.891], "drawRadius": 531.72, "checkRadius": null, "status": "derived", "note": "Length and angle from the maker's catalogue; the end of the branch is derived, the maker does not publish it. The curve is only drawn to fit"},
-    {"number": "2500", "name": "Super-Flex", "kind": "flex", "stockLength": 749.3, "defaultLength": 162}
-  ],
-  "omitted": [
-    {"numbers": ["2564"], "name": "15° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 15}},
-    {"numbers": ["2565"], "name": "20° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 20}},
-    {"numbers": ["2566"], "name": "30° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 30}},
-    {"numbers": ["2567"], "name": "45° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 45}},
-    {"numbers": ["2568"], "name": "60° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 60}},
-    {"numbers": ["2569"], "name": "90° crossing", "why": "length not published", "input": {"type": "crossing", "angle": 90}},
-    {"numbers": ["2717", "2719", "2755"], "name": "#8 turnout left", "why": "length not published", "input": {"type": "left", "frogNumber": 8}},
-    {"numbers": ["2718", "2720", "2756"], "name": "#8 turnout right", "why": "length not published", "input": {"type": "right", "frogNumber": 8}},
-    {"numbers": ["2708", "2709", "2754"], "name": "Standard wye", "why": "neither length nor angle published", "input": {"type": "wye"}},
-    {"numbers": ["2532", "2517"], "name": "rerailer", "why": "length not published"},
-    {"numbers": ["2536"], "name": "bumper", "why": "length not published"}
+    {"number": "2500", "name": "Super-Flex", "kind": "flex", "stockLength": 749.3, "defaultLength": 162},
+    {"number": "2536", "name": "bumper", "kind": "buffer", "length": 62, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2532", "name": "rerailer", "kind": "straight", "length": 124, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2564", "name": "15° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 15, "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",128]]},{"id": "t2", "from": "C", "to": "D", "start": [125.8193,-16.5643,165], "path": [["line",128]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2565", "name": "20° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 20, "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",124.5]]},{"id": "t2", "from": "C", "to": "D", "start": [120.7459,-21.2907,160], "path": [["line",124.5]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2566", "name": "30° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 30, "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",64.75]]},{"id": "t2", "from": "C", "to": "D", "start": [60.4126,-16.1874,150], "path": [["line",64.75]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2567", "name": "45° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 45, "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",101.6]]},{"id": "t2", "from": "C", "to": "D", "start": [86.721024484,-35.921024484,135], "path": [["line",101.6]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2568", "name": "60° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 60, "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",97]]},{"id": "t2", "from": "C", "to": "D", "start": [72.75,-42.002232084,120], "path": [["line",97]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2569", "name": "90° crossing", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 90, "tracks": [{"id": "main", "from": "A", "to": "C", "start": [0,0,0], "path": [["line",124]]},{"id": "t2", "from": "B", "to": "D", "start": [62,62,-90], "path": [["line",124]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2755", "name": "#8 turnout left", "kind": "turnout", "side": "left", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",186]]},{"id": "t2", "from": "A", "to": "C", "leg": "left", "path": [["line",8.9992],["arc",728.2636,7.1527],["line",86.9991]]}], "status": "derived", "sure": "Size from XTrackCAD", "mirror": "2756"},
+    {"number": "2756", "name": "#8 turnout right", "kind": "turnout", "side": "right", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",186]]},{"id": "t2", "from": "A", "to": "C", "leg": "right", "path": [["line",8.9992],["arc",728.2636,-7.1527],["line",86.9991]]}], "status": "derived", "sure": "Size from XTrackCAD", "mirror": "2755"},
+    {"number": "2720", "name": "#8 turnout right", "kind": "turnout", "side": "right", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",186]]},{"id": "t2", "from": "A", "to": "C", "leg": "right", "path": [["line",8.9992],["arc",728.2636,-7.1527],["line",86.9991]]}], "status": "derived", "sure": "Size from XTrackCAD", "mirror": "2717"},
+    {"number": "2717", "name": "#8 turnout left", "kind": "turnout", "side": "left", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",186]]},{"id": "t2", "from": "A", "to": "C", "leg": "left", "path": [["line",8.9992],["arc",728.2636,7.1527],["line",86.9991]]}], "status": "derived", "sure": "Size from XTrackCAD", "mirror": "2718"},
+    {"number": "2718", "name": "#8 turnout right", "kind": "turnout", "side": "right", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",186]]},{"id": "t2", "from": "A", "to": "C", "leg": "right", "path": [["line",8.9992],["arc",728.2636,-7.1527],["line",86.9991]]}], "status": "derived", "sure": "Size from XTrackCAD", "mirror": "2717"},
+    {"number": "2708", "name": "Standard wye", "kind": "wye", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",8.9992],["arc",405.785,15],["line",10.3269]], "leg": "left"},{"id": "t2", "from": "A", "to": "C", "leg": "right", "path": [["line",8.9992],["arc",405.785,-15],["line",10.3269]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2709", "name": "Standard wye", "kind": "wye", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",8.9992],["arc",405.785,15],["line",10.3269]], "leg": "left"},{"id": "t2", "from": "A", "to": "C", "leg": "right", "path": [["line",8.9992],["arc",405.785,-15],["line",10.3269]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2754", "name": "Standard wye", "kind": "wye", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",8.9992],["arc",405.785,15],["line",10.3269]], "leg": "left"},{"id": "t2", "from": "A", "to": "C", "leg": "right", "path": [["line",8.9992],["arc",405.785,-15],["line",10.3269]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2546", "name": "124 mm bridge", "kind": "straight", "length": 124, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2547", "name": "124 mm bridge", "kind": "straight", "length": 124, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2548", "name": "124 mm bridge", "kind": "straight", "length": 124, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "5918", "name": "248 mm bridge", "kind": "straight", "length": 248, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "2570", "name": "248 mm bridge", "kind": "straight", "length": 248, "aliases": ["2571"], "status": "derived", "sure": "Size from XTrackCAD"}
   ]
 }

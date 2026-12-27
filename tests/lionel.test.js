@@ -20,7 +20,7 @@ const closed = (items, gap = 0.001, open = 0) => {
 
 test('counts and marks', () => {
   assert.equal(lib('lionel-fastrack').parts.length, 60 + 12);
-  assert.equal(lib('lionel-flyer').parts.length, 25);
+  assert.equal(lib('lionel-flyer').parts.length, 26);
   assert.ok(lib('lionel-fastrack').parts.every((p) => p.rails === 3 && p.gauge === 31.75) && lib('lionel-flyer').parts.every((p) => !p.rails));
   for (const id of [o('81951'), o('81949'), o('81954'), s('49864'), s('49863')]) { assert.equal(part(id).status, 'derived'); assert.match(part(id).note, /^Approximate/); }
   assert.ok(!D.partsFit({ mixedTrack: true }, part(o('12014')), part(s('49852'))));

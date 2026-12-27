@@ -5,7 +5,7 @@
   "scale": "H0",
   "gauge": 16.5,
   "spacing": 77.5,
-  "source": "Märklin Magazin plans, plan brochure and product pages",
+  "source": "Märklin Magazin plans, plan brochure and product pages, some pieces from XTrackCAD",
   "note": "Three-rail system",
   "parts": [
     {"number": "24064", "name": "Straight", "kind": "straight", "length": 64.3},
@@ -44,6 +44,9 @@
     {"number": "24720", "name": "Slim double slip", "kind": "doubleSlip", "length": 236.1, "radius": 1114, "angle": 12.1, "status": "derived", "note": "Slip radius and angle derived"},
     {"number": "24640", "name": "Crossing", "kind": "crossing", "length": 188.3, "angle": 24.3},
     {"number": "24740", "name": "Slim crossing", "kind": "crossing", "length": 236.1, "angle": 12.1, "status": "derived", "note": "Angle derived"},
-    {"number": "24649", "name": "Crossing", "kind": "crossing", "length": 103.3, "angle": 48.6}
+    {"number": "24649", "name": "Crossing", "kind": "crossing", "length": 103.3, "angle": 48.6},
+    {"number": "24001", "name": "Track end piece", "kind": "buffer", "length": 16.5, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "24922", "name": "180 mm straight", "kind": "straight", "length": 180, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "24951", "name": "180 mm straight, adapter", "kind": "straight", "length": 180, "status": "derived", "sure": "Size from XTrackCAD"}
   ]
 }

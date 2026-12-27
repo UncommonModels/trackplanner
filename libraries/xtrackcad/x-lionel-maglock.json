@@ -8,19 +8,18 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "HO-Lionel MagLock FasTrack.xtp",
   "parts": [
-    {"number":"871818020/8758409","name":"Straight 9\"","kind":"straight","length":228.6},
-    {"number":"8768054","name":"Straight 5\"","kind":"straight","length":127},
-    {"number":"8768044","name":"Straight 4.5\"","kind":"straight","length":114.3},
-    {"number":"8768034","name":"Straight 3\"","kind":"straight","length":76.2},
-    {"number":"8768024","name":"Straight 1.5\"","kind":"straight","length":38.1},
-    {"number":"8768014","name":"Straight 1\"","kind":"straight","length":25.4},
-    {"number":"871818010/8758420","name":"Curved 20\"R 30.0d","kind":"curve","radius":508,"angle":30},
-    {"number":"8768064","name":"Curved 20\"R 15.0d","kind":"curve","radius":508,"angle":15},
-    {"number":"8768074","name":"Curved 20\"R 7.5d","kind":"curve","radius":508,"angle":7.5},
-    {"number":"8768090","name":"90d Cross","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",101.6]]},{"id":"t2","from":"C","to":"D","start":[50.8,50.8,-90],"path":[["line",101.6]]}]},
-    {"number":"8758120","name":"Curved Terminal Track","kind":"curve","radius":508,"angle":30},
-    {"number":"87XXXX","name":"Straight Terminal Track","kind":"straight","length":228.6}
+    {"number":"871818020/8758409","name":"Straight 9 in","kind":"straight","length":228.6},
+    {"number":"8768054","name":"Straight 5 in","kind":"straight","length":127},
+    {"number":"8768044","name":"Straight 4.5 in","kind":"straight","length":114.3},
+    {"number":"8768034","name":"Straight 3 in","kind":"straight","length":76.2},
+    {"number":"8768024","name":"Straight 1.5 in","kind":"straight","length":38.1},
+    {"number":"8768014","name":"Straight 1 in","kind":"straight","length":25.4},
+    {"number":"871818010/8758420","name":"Curve R 20 in, 30°","kind":"curve","radius":508,"angle":30},
+    {"number":"8768064","name":"Curve R 20 in, 15°","kind":"curve","radius":508,"angle":15},
+    {"number":"8768074","name":"Curve R 20 in, 7.5°","kind":"curve","radius":508,"angle":7.5},
+    {"number":"8768090","name":"Crossing 4 in, 90°","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",101.6]]},{"id":"t2","from":"C","to":"D","start":[50.8,50.8,-90],"path":[["line",101.6]]}]},
+    {"number":"8758120","name":"Curve R 20 in, 30°","kind":"curve","radius":508,"angle":30},
+    {"number":"87XXXX","name":"Straight 9 in","kind":"straight","length":228.6}
   ]
 }

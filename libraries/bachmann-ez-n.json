@@ -8,7 +8,15 @@
   "unit": "inch",
   "fitTolerance": 1,
   "roadbedWidth": 26.5,
-  "source": "Bachmann catalogue 2024 and store, product photos, XTrackCAD parts list; see docs/track-data-ez.md",
+  "source": "Bachmann catalogue 2024 and store, product photos, XTrackCAD parts list, some pieces from XTrackCAD; see docs/track-data-ez.md",
+  "omitted": [
+    {"numbers":["44858"],"name":"LED bumper","why":"length not published"},
+    {"numbers":["44870","44873","44874"],"name":"truss bridge","why":"length not published"},
+    {"numbers":["44879"],"name":"crossing gate","why":"length not published"},
+    {"numbers":["46799"],"name":"turntable","why":"size not published"},
+    {"numbers":["44871"],"name":"16 graduated piers","why":"piers do not change the plan. Set heights on the track instead"},
+    {"numbers":["44872"],"name":"8 tall piers","why":"piers do not change the plan. Set heights on the track instead"}
+  ],
   "parts": [
     {"number": "44887", "name": "30\" straight", "kind": "straight", "length": 762},
     {"number": "44815", "name": "10\" straight", "kind": "straight", "length": 254, "aliases": ["44882"]},
@@ -57,15 +65,12 @@
     {"number": "44840", "name": "30° crossing", "kind": "crossing", "length": 66.675, "angle": 30, "status": "derived", "sure": "Length scaled from a photo, about ±0.05 in", "uncertain": 4, "note": "Measure yours before you build"},
     {"number": "44843", "name": "45° crossing", "kind": "crossing", "length": 43.18, "angle": 45, "status": "derived", "sure": "Length scaled from a photo, about ±0.08 in", "uncertain": 4, "note": "Measure yours before you build"},
     {"number": "44842", "name": "60° crossing", "kind": "crossing", "length": 38.1, "angle": 60, "status": "derived", "sure": "Length scaled from a photo, about ±0.05 in", "uncertain": 4, "note": "Comes with four 1 1/8 in straights. Measure yours before you build"},
-    {"number": "44841", "name": "90° crossing", "kind": "crossing", "length": 30.1625, "angle": 90, "status": "derived", "sure": "Length scaled from a photo, about ±0.05 in", "uncertain": 4, "note": "Comes with four 1 1/8 in straights. Measure yours before you build"}
-  ],
-  "omitted": [
-    {"numbers": ["44891"], "name": "Hayes bumper", "why": "length not published"},
-    {"numbers": ["44858"], "name": "LED bumper", "why": "length not published"},
-    {"numbers": ["44870", "44873", "44874"], "name": "truss bridge", "why": "length not published"},
-    {"numbers": ["44879"], "name": "crossing gate", "why": "length not published"},
-    {"numbers": ["46799"], "name": "turntable", "why": "size not published"},
-    {"numbers": ["44871"], "name": "16 graduated piers", "why": "piers do not change the plan. Set heights on the track instead"},
-    {"numbers": ["44872"], "name": "8 tall piers", "why": "piers do not change the plan. Set heights on the track instead"}
+    {"number": "44841", "name": "90° crossing", "kind": "crossing", "length": 30.1625, "angle": 90, "status": "derived", "sure": "Length scaled from a photo, about ±0.05 in", "uncertain": 4, "note": "Comes with four 1 1/8 in straights. Measure yours before you build"},
+    {"number": "44823", "name": "14\" radius 15° curve", "kind": "curve", "radius": 355.6, "angle": 15, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "44824", "name": "15 1/2\" radius 15° curve", "kind": "curve", "radius": 393.7, "angle": 15, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "44891", "name": "Hayes bumper", "kind": "buffer", "length": 31.75, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "44869", "name": "#6 wye", "kind": "wye", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",55.895],["arc",891.5501,9.5942],["line",8.9969]], "leg": "left"},{"id": "t2", "from": "A", "to": "C", "leg": "right", "path": [["line",55.895],["arc",891.5501,-9.5942],["line",8.9969]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "44869/R19", "name": "19\" radius curve for the wye", "kind": "curve", "radius": 482.6, "angle": 4.75, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "44899/1.25", "name": "1 1/4\" straight", "kind": "straight", "length": 31.75, "status": "derived", "sure": "Size from XTrackCAD"}
   ]
 }

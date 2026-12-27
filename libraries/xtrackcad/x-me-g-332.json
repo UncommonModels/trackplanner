@@ -8,14 +8,13 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "G-MicroEngineering332.xtp",
   "parts": [
-    {"number":"20-001","name":"332 Alum 12\" Straight","kind":"straight","length":304.8},
-    {"number":"20-002","name":"332 Alum 24\" Straight","kind":"straight","length":609.6},
-    {"number":"20-003","name":"332 Alum 36\" Straight","kind":"straight","length":914.4},
-    {"number":"20-102","name":"332 Alum 24\" Radius 30d Curve","kind":"curve","radius":609.6,"angle":30},
-    {"number":"20-104","name":"332 Alum 48\" Radius 22.5d Curve","kind":"curve","radius":1219.2,"angle":22.5},
-    {"number":"20-107","name":"332 Alum 80\" Radius 18d Curve","kind":"curve","radius":2032,"angle":18},
-    {"number":"20-110","name":"332 Alum 120\" Radius 12d Curve","kind":"curve","radius":3048,"angle":12}
+    {"number":"20-001","name":"Straight 12 in","kind":"straight","length":304.8},
+    {"number":"20-002","name":"Straight 24 in","kind":"straight","length":609.6},
+    {"number":"20-003","name":"Straight 36 in","kind":"straight","length":914.4},
+    {"number":"20-102","name":"Curve R 24 in, 30°","kind":"curve","radius":609.6,"angle":30},
+    {"number":"20-104","name":"Curve R 48 in, 22.5°","kind":"curve","radius":1219.2,"angle":22.5},
+    {"number":"20-107","name":"Curve R 80 in, 18°","kind":"curve","radius":2032,"angle":18},
+    {"number":"20-110","name":"Curve R 120 in, 12°","kind":"curve","radius":3048,"angle":12}
   ]
 }

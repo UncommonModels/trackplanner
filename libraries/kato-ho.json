@@ -6,8 +6,8 @@
   "spacing": 60,
   "roadbedWidth": 42,
   "manufacturer": "Kato",
-  "fitTolerance": 1.0,
-  "source": "Kato USA track catalogue, October 2026, and Kato plan sheets; 2013 HO track reference",
+  "fitTolerance": 1,
+  "source": "Kato USA track catalogue, October 2026, and Kato plan sheets; 2013 HO track reference, some pieces from XTrackCAD",
   "parts": [
     {"number": "2-180", "name": "S369", "kind": "straight", "length": 369},
     {"number": "2-181", "name": "S369PC concrete tie", "kind": "straight", "length": 369},
@@ -61,6 +61,8 @@
     {"number": "2-851", "name": "#4 EP550 electric turnout, body right", "kind": "turnout", "side": "right", "mirror": "2-850", "length": 185, "radius": 550, "angle": 19, "lead": 0.94, "superseded": true, "status": "derived", "note": "Not in the current catalogue; geometry taken from the manual version"},
     {"number": "2-840", "name": "HP490 manual turnout left", "kind": "turnout", "side": "left", "mirror": "2-841", "length": 246, "radius": 490, "angle": 22.5, "lead": 3.0, "status": "derived", "note": "Lead and angle derived from the drawings"},
     {"number": "2-841", "name": "HP490 manual turnout right", "kind": "turnout", "side": "right", "mirror": "2-840", "length": 246, "radius": 490, "angle": 22.5, "lead": 3.0, "status": "derived", "note": "Lead and angle derived from the drawings"},
-    {"number": "2-401", "name": "X90 crossing", "kind": "crossing", "length": 60, "angle": 90}
+    {"number": "2-401", "name": "X90 crossing", "kind": "crossing", "length": 60, "angle": 90},
+    {"number": "3-113", "name": "S360 single crossover", "kind": "singleCrossover", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",360]]},{"id": "t2", "from": "C", "to": "D", "start": [0,60,0], "path": [["line",360]]},{"id": "t3", "from": "A", "to": "D", "leg": "left", "path": [["line",27.669807527242913],["arc",397.20460423429023,20.15195306619521],["line",32.99765353661669],["arc",397.20460423426226,-20.15195306619521],["line",27.669807527242913]]}], "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "3-114", "name": "S492 single crossover", "kind": "singleCrossover", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",492]]},{"id": "t2", "from": "C", "to": "D", "start": [0,60,0], "path": [["line",492]]},{"id": "t3", "from": "A", "to": "D", "leg": "left", "path": [["line",29.144508816663322],["arc",794.2354635313873,14.651575917221553],["line",32.99552966661919],["arc",794.2354635313873,-14.651575917221553],["line",29.14450881660698]]}], "status": "derived", "sure": "Size from XTrackCAD"}
   ]
 }

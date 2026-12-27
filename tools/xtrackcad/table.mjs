@@ -161,24 +161,5 @@ Z-Prim Track|prim-z|Prim|Z|Z
 Z-RealZJ Track|realzj|RealZJ|Z|Z
 Z-Rokuhan|rokuhan|Rokuhan|Z|Z
 Z-Weichen-Walter|weichen-walter|Weichen-Walter|Z turnouts|Z
-atl83ho|atlas-ho-83-more|Atlas|Code 83, more|H0|+atlas-ho-83
-HO-Atlas Code 100 Track|atlas-ho-100-more|Atlas|Code 100, more|H0|+atlas-ho-100
-AtlasTrueTrk|atlas-ho-true-more|Atlas|True-Track, more|H0|+atlas-ho-true
-N-Atlas Code 80 Track|atlas-n-80-more|Atlas|Code 80, more|N|+atlas-n-80
-N-atlasn55|atlas-n-55-more|Atlas|Code 55, more|N|+atlas-n-55
-N-AtlasTrueTrack|atlas-n-65-more|Atlas|True-Track, more|N|+atlas-n-65
-N-Kato Track and Structures|kato-n-more|Kato|Unitrack, more|N|+kato-n,kato-n-double,kato-unitram
-N-Kato-Unitram|kato-unitram-more|Kato|Unitram, more|N|+kato-unitram
-HO-Kato|kato-ho-more|Kato|Unitrack, more|H0|+kato-ho
-HO-Marklin C-Track|maerklin-c-more|Märklin|C-Track, more|H0|+maerklin-c
-HO-Piko-A|piko-a-more|Piko|A-Track, more|H0|+piko-a
-HO-Peco-Code100Setrack|peco-setrack-00-more|Peco|Setrack OO/HO, more|00|+peco-setrack-00
-N-PecoCode80Setrack|peco-setrack-n-more|Peco|Setrack N, more|N|+peco-setrack-n
-O-LionelFasTrack|lionel-fastrack-more|Lionel|FasTrack, more|O|+lionel-fastrack
-S-Lionel AF Fastrack|lionel-flyer-more|American Flyer|FasTrack, more|S|+lionel-flyer
-Z-Micro-Trains|micro-trains-z-more|Micro-Trains|Micro-Track, more|Z|+micro-trains-z
-Z-Atlas55|atlas-z-55-more|Atlas|Code 55, more|Z|+atlas-z-55
-HO-BachmannEZ|bachmann-ez-ho-more|Bachmann|E-Z Track, more|H0|+bachmann-ez-ho
-N-Bachmann EZ|bachmann-ez-n-more|Bachmann|E-Z Track, more|N|+bachmann-ez-n
 `.trim().split('\n').map(l=>{const [file,id,maker,line,scale,opt='']=l.split('|');return{file:file+'.xtp',id,maker,line,scale,rails:opt==='3'?3:0,native:opt.startsWith('+')?opt.slice(1).split(','):null}});
 export const GAUGE={T:3.2,Z:6.5,N:9,Nn3:6.5,TT:12,TTi:4.5,H0:16.5,'00':16.5,EM:18.2,P4:18.83,H0m:12,H0e:9,H0i:6.5,H0n3:10.5,S:22.5,Sn3:14.3,O:31.75,On3:19.05,On30:16.5,On14:14,1:45,G:45,G2:50.8,Gn15:16.5,F:70.6,Wood:26,LEGO:37.5,'5 in':127,'5 1/2 in':139.7,'7 1/4 in':184.15,'7 1/2 in':190.5};

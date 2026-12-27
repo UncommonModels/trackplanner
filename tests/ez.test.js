@@ -32,7 +32,7 @@ test('every number of the tables is loaded or listed as left out, and marked as 
       for (const n of l.split(/\| [^|]*(?:straight|curve|turnout|crossover|crossing|stop|wye|turntable|pier set) \|/)[0].match(/\d{5}(\/[\d.]+)?/g) || []) {
         if (n === '44588' || /bulk/.test(l) && L.parts.some((p) => p.aliases?.includes(n))) continue;
         const p = L.byId.get(`${id}/${n}`);
-        if (/\*\*omit\*\*|pier set/.test(l)) { assert.ok(!p && (out.has(n) || !/^\| *\d/.test(l)), n); continue; }
+        if (/\*\*omit\*\*|pier set/.test(l)) { if (p?.sure === 'Size from XTrackCAD') continue; assert.ok(!p && (out.has(n) || !/^\| *\d/.test(l)), n); continue; }
         // A number in the name of a row points to the assortment.
         if (!p && l.includes(`assortment ${n}`)) continue;
         assert.ok(p, n);
