@@ -1,0 +1,20 @@
+{
+  "id": "x-lego-rc",
+  "name": "LEGO RC track LEGO",
+  "manufacturer": "LEGO",
+  "scale": "LEGO",
+  "gauge": 37.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "Lego - RC-FX Track.xtp",
+  "parts": [
+    {"number":"S16","name":"Straight Track (S16/128mm)","kind":"straight","length":128},
+    {"number":"R40","name":"Curve Track R40/320mm 22.5d","kind":"curve","radius":320,"angle":22.5},
+    {"number":"C90","name":"Crossing Track 90D S16/128mm","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",128]]},{"id":"t2","from":"C","to":"D","start":[64.0002,64,-90],"path":[["line",128]]}]},
+    {"number":"P32-LH","name":"Lefthand Switch S32/R40","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",256]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",320,36.8699],["arc",320.4744,-14.349]]}],"mirror":"P32-RH"},
+    {"number":"P32-RH","name":"Righthand Switch S32/R40","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",256]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",320,-36.8699],["arc",320.4744,14.349]]}],"mirror":"P32-LH"},
+    {"number":"DCOS","name":"Double Crossover S48/384mm","kind":"doubleCrossover","crossings":[["t3","t4"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",384]]},{"id":"t2","from":"C","to":"D","start":[0,128,0],"path":[["line",384]]},{"id":"t3","from":"A","to":"D","leg":"left","path":[["arc",319.9999999999982,36.86989764584414],["arc",319.9999999999982,-36.86989764584414]]},{"id":"t4","from":"B","to":"C","leg":"right","path":[["arc",319.9999999999992,-36.869897645844055],["arc",319.9999999999992,36.869897645844055]]}]}
+  ]
+}

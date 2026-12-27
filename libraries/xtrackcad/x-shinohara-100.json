@@ -1,0 +1,30 @@
+{
+  "id": "x-shinohara-100",
+  "name": "Walthers Shinohara code 100 HO",
+  "manufacturer": "Walthers",
+  "scale": "H0",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "wlthho10.xtp",
+  "parts": [
+    {"number":"948-105","name":"Code 100 #8 LH Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",374.65]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4744],["arc",1290.4547,7.1809],["line",198.4217]]}],"mirror":"948-106"},
+    {"number":"948-106","name":"Code 100 #8 RH Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",374.65]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4744],["arc",1290.4547,-7.1809],["line",198.4217]]}],"mirror":"948-105"},
+    {"number":"948-108","name":"Code 100 #6 3-Way Turnout","kind":"threeway","tracks":[{"id":"main","from":"A","to":"D","start":[0,0,0],"path":[["line",334.9625]]},{"id":"t2","from":"A","to":"B","leg":"left","path":[["line",16.4744],["arc",792.4227,9.5942],["line",190.6699]]},{"id":"t3","from":"A","to":"C","leg":"right","path":[["line",16.4744],["arc",1575.8147,-9.5942],["line",58.2505]]}]},
+    {"number":"948-128","name":"Code 100 #8 LH Curved Turnout","kind":"curvedTurnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",72.9921],["arc",775.6722,26.0002],["line",16.4725]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4744],["arc",754.4801,31.0002],["line",21.9338]]}],"mirror":"948-129"},
+    {"number":"948-129","name":"Code 100 #8 RH Curved Turnout","kind":"curvedTurnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",72.9921],["arc",775.6722,-26.0002],["line",16.4725]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4744],["arc",754.4801,-31.0002],["line",21.9338]]}],"mirror":"948-128"},
+    {"number":"948-147","name":"Code 100 16\"r 30d","kind":"curve","radius":406.4,"angle":30},
+    {"number":"948-148","name":"Code 100 18\"r 30d","kind":"curve","radius":457.2,"angle":30},
+    {"number":"948-149","name":"Code 100 20\"r 30d","kind":"curve","radius":508,"angle":30},
+    {"number":"948-150","name":"Code 100 22\"r 30d","kind":"curve","radius":558.8,"angle":30},
+    {"number":"948-151","name":"Code 100 24\"r 30d","kind":"curve","radius":609.6,"angle":30},
+    {"number":"948-152","name":"Code 100 26\"r 30d","kind":"curve","radius":660.4,"angle":30},
+    {"number":"948-153","name":"Code 100 28\"r 30d","kind":"curve","radius":711.2,"angle":30},
+    {"number":"948-154","name":"Code 100 30\"r 30d","kind":"curve","radius":762,"angle":30},
+    {"number":"948-155","name":"Code 100 32\"r 30d","kind":"curve","radius":812.8,"angle":30},
+    {"number":"948-156","name":"Code 100 34\"r 30d","kind":"curve","radius":863.6,"angle":30},
+    {"number":"948-157","name":"Code 100 36\"r 30d","kind":"curve","radius":914.4,"angle":30}
+  ]
+}

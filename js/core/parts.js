@@ -155,7 +155,7 @@ export function expandPart(data, lib) {
   const part = {
     id: `${lib.id}/${row.number}`, number: row.number, name: row.name || KIND_NAMES[row.kind],
     kind: row.kind, library: lib.id, system: row.system || lib.name, scale: row.scale || lib.scale, gauge: row.gauge || lib.gauge,
-    family: row.family || lib.family || lib.id, status: row.status || 'published',
+    family: row.family || lib.family || lib.id, status: row.status || lib.status || 'published',
     ends: shape.ends, routes: shape.routes,
   };
   // A dead end is one that nothing here can join: a buffer, or the foreign side of a transition.
@@ -167,6 +167,7 @@ export function expandPart(data, lib) {
   for (const k of ['stockLength', 'minRadius', 'minLength', 'maxLength', 'radius', 'innerRadius', 'angle', 'note', 'generic', 'group', 'pack', 'style', 'superseded', 'bridge', 'housing', 'nominal', 'aliases', 'checkRadius', 'code', 'input', 'origin', 'maker', 'sure', 'uncertain']) {
     if (row[k] !== undefined) part[k] = row[k];
   }
+  if (lib.sure && !part.sure) part.sure = lib.sure;
   if (lib.code && !part.code) part.code = lib.code;
   // 0 in a row: a piece without the roadbed of its library.
   const bed = row.roadbedWidth ?? lib.roadbedWidth;

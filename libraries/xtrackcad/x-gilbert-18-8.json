@@ -1,0 +1,21 @@
+{
+  "id": "x-gilbert-18-8",
+  "name": "American Flyer 18.8 in radius S",
+  "manufacturer": "American Flyer",
+  "scale": "S",
+  "gauge": 22.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "S_ACG_18.824in Radius Track.xtp",
+  "parts": [
+    {"number":"700","name":"Full Straight","kind":"straight","length":254},
+    {"number":"701","name":"Half Straight","kind":"straight","length":127},
+    {"number":"702","name":"Full Curve","kind":"curve","radius":478.1296,"angle":30},
+    {"number":"703","name":"Half Curve","kind":"curve","radius":478.1296,"angle":15},
+    {"number":"678","name":"Left Switch","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",22.2008],["arc",395.2772,30.0002],["line",22.1986]]}],"mirror":"679"},
+    {"number":"679","name":"Right Switch","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",22.2008],["arc",395.2772,-30.0002],["line",22.1986]]}],"mirror":"678"},
+    {"number":"725","name":"90 Deg Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"C","to":"D","start":[127.0003,127,-90],"path":[["line",254]]}]}
+  ]
+}

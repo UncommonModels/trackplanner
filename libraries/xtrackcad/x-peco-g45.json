@@ -1,0 +1,19 @@
+{
+  "id": "x-peco-g45",
+  "name": "Peco G-45",
+  "manufacturer": "Peco",
+  "scale": "G",
+  "gauge": 45,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "G-Peco G45 Track.xtp",
+  "parts": [
+    {"number":"SL900","name":"Flex Straight 914mm","kind":"straight","length":914},
+    {"number":"SL901","name":"Straight 300mm","kind":"straight","length":300},
+    {"number":"SL905","name":"Curved 600mm 30d","kind":"curve","radius":600,"angle":30},
+    {"number":"SL996","name":"Turnout Lefthand 600mm 12d","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",600]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",44.958],["arc",1792.1612,12.0002],["line",178.13]]}],"mirror":"SL995"},
+    {"number":"SL995","name":"Turnout Righthand 600mm 12d","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",600]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",44.958],["arc",1792.1612,-12.0002],["line",178.13]]}],"mirror":"SL996"}
+  ]
+}

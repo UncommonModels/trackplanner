@@ -1,0 +1,27 @@
+{
+  "id": "x-peco-oo-75",
+  "name": "Peco Bullhead, code 75 OO",
+  "manufacturer": "Peco",
+  "scale": "00",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "OO-Peco-Code75Bullhead.xtp",
+  "parts": [
+    {"number":"SL-U1198","name":"Large Radius Wye Turnout","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",23.9216],["arc",1524,6],["line",37.0334]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",23.9216],["arc",1524,-6],["line",37.0334]]}]},
+    {"number":"SL-U1199","name":"3-Way Asymetrical Wye Turnout(preliminary)","kind":"threeway","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",258.9999]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",735.4657,12],["line",47.7865]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",39.205],["arc",968.7934,-12],["line",16.4973]]}]},
+    {"number":"SL-U1188","name":"Large Radius Turnout Righthand","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",259]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",39.2051],["arc",968.7934,-12],["line",16.4973]]}],"mirror":"SL-U1189"},
+    {"number":"SL-U1189","name":"Large Radius Turnout Lefthand","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",259]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",39.2051],["arc",968.7934,12],["line",16.4973]]}],"mirror":"SL-U1188"},
+    {"number":"SL-U1195","name":"Medium Radius Turnout Righthand","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",218.948]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",735.4657,-12],["line",47.7865]]}],"mirror":"SL-U1196"},
+    {"number":"SL-U1196","name":"Medium Radius Turnout Lefthand","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",218.948]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",735.4657,12],["line",47.7865]]}],"mirror":"SL-U1195"},
+    {"number":"SL-U1191","name":"Small Radius Turnout Righthand(preliminary)","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",182.9999]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",391.4833,-12],["line",83.9405]]}],"mirror":"SL-U1192"},
+    {"number":"SL-U1192","name":"Small Radius Turnout Lefthand(preliminary)","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",182.9999]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",391.4833,12],["line",83.9405]]}],"mirror":"SL-U1191"},
+    {"number":"SL-U1180","name":"Single Slip","kind":"singleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",249]]},{"id":"t2","from":"C","to":"D","start":[2.7206,25.8848,-12],"path":[["line",249]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",32.94992929088465],["arc",871.0313141571311,-12],["line",32.951908266225246]]}]},
+    {"number":"SL-U1190","name":"Double Slip","kind":"doubleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",249]]},{"id":"t2","from":"C","to":"D","start":[2.7206,25.8848,-12],"path":[["line",249]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",32.94992929088465],["arc",871.0313141571311,-12],["line",32.951908266225246]]},{"id":"t4","from":"B","to":"C","leg":"right","path":[["line",32.951910329958515],["arc",871.0313145878587,-12],["line",32.949931354619494]]}]},
+    {"number":"SL-U1194","name":"Long Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":12,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",249]]},{"id":"t2","from":"C","to":"D","start":[2.7206,25.8848,-12],"path":[["line",249]]}]},
+    {"number":"SL-U1186","name":"Curve Turnout Lefthand(preliminary)","kind":"curvedTurnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",16.4998],["arc",1297.8483,9.4],["line",18.0795]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",572.6571,21.3],["line",16.6354]]}],"mirror":"SL-U1187"},
+    {"number":"SL-U1187","name":"Curve Turnout Righthand(preliminary)","kind":"curvedTurnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",16.4998],["arc",1297.8483,-9.4],["line",18.0795]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",572.6571,-21.3],["line",16.6354]]}],"mirror":"SL-U1186"}
+  ]
+}

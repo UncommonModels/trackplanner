@@ -1,0 +1,19 @@
+{
+  "id": "x-peco-ho-70",
+  "name": "Peco Code 70 HO",
+  "manufacturer": "Peco",
+  "scale": "H0",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "HO-Peco-Code70USA.xtp",
+  "parts": [
+    {"number":"SL-7000","name":"Flex Track","kind":"straight","length":914.4},
+    {"number":"SL-U7062","name":"#6 Left Hand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",223.5]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",664.5008,9.5],["line",98.6792]]}],"mirror":"SL-U7061"},
+    {"number":"SL-U7061","name":"#6 Right Hand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",223.5]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",664.5008,-9.5],["line",98.6792]]}],"mirror":"SL-U7062"},
+    {"number":"SL-U7082","name":"#8 Left Hand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",322]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",16.4998],["arc",1648.8978,7.15],["line",101.0519]]}],"mirror":"SL-U7081"},
+    {"number":"SL-U7081","name":"#8 Right Hand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",322]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",16.4998],["arc",1648.8978,-7.15],["line",101.0519]]}],"mirror":"SL-U7082"}
+  ]
+}

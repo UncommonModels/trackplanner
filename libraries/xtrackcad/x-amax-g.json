@@ -1,0 +1,18 @@
+{
+  "id": "x-amax-g",
+  "name": "Newqida / AMAX G plastic track",
+  "manufacturer": "Newqida / AMAX",
+  "scale": "G",
+  "gauge": 45,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "G-NQD-AMAX Plastic.xtp",
+  "parts": [
+    {"number":"78010","name":"Straight 300mm","kind":"straight","length":300},
+    {"number":"78020","name":"Curved 650mm 30°","kind":"curve","radius":650,"angle":30},
+    {"number":"78030","name":"Manual Switch RightHand","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",300]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",650,-30]]}],"mirror":"78031"},
+    {"number":"78031","name":"Manual Switch LeftHand","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",300]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",650,30]]}],"mirror":"78030"}
+  ]
+}

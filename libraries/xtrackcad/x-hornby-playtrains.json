@@ -1,0 +1,22 @@
+{
+  "id": "x-hornby-playtrains",
+  "name": "Hornby PlayTrains OO",
+  "manufacturer": "Hornby",
+  "scale": "00",
+  "gauge": 16.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "OO-HornbyPlayTrainsTrk.xtp",
+  "parts": [
+    {"number":"PT001","name":"Double Straight 363mm","kind":"straight","length":363},
+    {"number":"PT002","name":"R1 Curved 402mm 45d","kind":"curve","radius":402,"angle":45},
+    {"number":"PT003","name":"R2 Curved 474mm 45d","kind":"curve","radius":474,"angle":45},
+    {"number":"PT004","name":"R2 Curved 474mm 22.5d","kind":"curve","radius":474,"angle":22.5},
+    {"number":"PT005","name":"Left Hand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",363]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",474,22.5]]}],"mirror":"PT006"},
+    {"number":"PT006","name":"Right Hand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",363]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",474,-22.5]]}],"mirror":"PT005"},
+    {"number":"PT007","name":"Buffer Stop","kind":"buffer","length":48},
+    {"number":"PT00X-DC","name":"Diamond Crossing 45d","kind":"crossing","crossings":[["main","t2"]],"angle":45,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",392.6744]]},{"id":"t2","from":"C","to":"D","start":[57.5059,138.8314,-45],"path":[["line",392.6745]]}]}
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "x-fast-tracks-z",
+  "name": "Fast Tracks Z turnouts",
+  "manufacturer": "Fast Tracks",
+  "scale": "Z",
+  "gauge": 6.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "Z-Fasttrack.xtp",
+  "parts": [
+    {"number":"TT-Z-T-4L","name":"FastTracks #4 Lefthand Turnout 2.8\"(71mm)","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",71.0001]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.6125],["arc",232.3666,14.4777],["line",6.5018]]}],"mirror":"TT-Z-T-4R"},
+    {"number":"TT-Z-T-4R","name":"FastTracks #4 Righthand Turnout 2.8\"(71mm)","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",71.0001]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.6125],["arc",232.3666,-14.4777],["line",6.5018]]}],"mirror":"TT-Z-T-4L"},
+    {"number":"TT-Z-T-4.5L","name":"FastTracks #4.5 Lefthand Turnout 2.8\"(71mm)","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",71]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",222.1144,12.8398],["line",15.5265]]}],"mirror":"TT-Z-T-4.5R"},
+    {"number":"TT-Z-T-4.5R","name":"FastTracks #4.5 Righthand Turnout 2.8\"(71mm)","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",71]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",222.1144,-12.8398],["line",15.5265]]}],"mirror":"TT-Z-T-4.5L"},
+    {"number":"TT-Z-T-5L","name":"FastTracks #5 Lefthand Turnout 3.2\"(81mm)","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",81]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",300.7928,11.5371],["line",14.6339]]}],"mirror":"TT-Z-T-5R"},
+    {"number":"TT-Z-T-5R","name":"FastTracks #5 Righthand Turnout 3.2\"(81mm)","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",81]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",300.7928,-11.5371],["line",14.6339]]}],"mirror":"TT-Z-T-5L"},
+    {"number":"TT-Z-T-6L","name":"FastTracks #6 Lefthand Turnout 3.4\"(86mm)","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",86]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",312.5365,9.5942],["line",27.7962]]}],"mirror":"TT-Z-T-6R"},
+    {"number":"TT-Z-T-6R","name":"FastTracks #6 Righthand Turnout 3.4\"(86mm)","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",86]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",312.5365,-9.5942],["line",27.7962]]}],"mirror":"TT-Z-T-6L"},
+    {"number":"TT-Z-T-7L","name":"FastTracks #7 Lefthand Turnout 4.4\"(112mm)","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",112]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",600.5148,8.2134],["line",19.9124]]}],"mirror":"TT-Z-T-7R"},
+    {"number":"TT-Z-T-7R","name":"FastTracks #7 Righthand Turnout 4.4\"(112mm)","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",112]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",600.5148,-8.2134],["line",19.9124]]}],"mirror":"TT-Z-T-7L"},
+    {"number":"TT-Z-T-8L","name":"FastTracks #8 Lefthand Turnout 4.8\"(122mm)","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",122]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",701.709,7.1809],["line",28.0018]]}],"mirror":"TT-Z-T-8R"},
+    {"number":"TT-Z-T-8R","name":"FastTracks #8 Righthand Turnout 4.8\"(122mm)","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",122]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",701.709,-7.1809],["line",28.0018]]}],"mirror":"TT-Z-T-8L"},
+    {"number":"TT-Z-T-9L","name":"FastTracks #9 Lefthand Turnout 5.1\"(130mm)","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",130]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",770.9262,6.3795],["line",38.0729]]}],"mirror":"T9R"},
+    {"number":"T9R","name":"FastTracks #9 Righthand Turnout 5.1\"(130mm)","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",130]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",770.9262,-6.3795],["line",38.0729]]}],"mirror":"TT-Z-T-9L"},
+    {"number":"TT-Z-T-10L","name":"FastTracks #10 Lefthand Turnout 5.4\"(137mm)","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",137]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",6.5024],["arc",816.1048,5.7393],["line",49.1313]]}],"mirror":"TT-Z-T-10R"},
+    {"number":"TT-Z-T-10R","name":"FastTracks #10 Righthand Turnout 5.4\"(137mm)","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",137]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",6.5024],["arc",816.1048,-5.7393],["line",49.1313]]}],"mirror":"TT-Z-T-10L"},
+    {"number":"LT-Z-A-M-10","name":"FastTracks 10\"(254mm) Fixed QuickStick Mainline","kind":"straight","length":254},
+    {"number":"LT-Z-A-S-10","name":"FastTracks 10\"(254mm) Fixed QuickStick Siding","kind":"straight","length":254},
+    {"number":"LT-Z-A-B-10","name":"FastTracks 10\"(254mm) Fixed QuickStick Branchline","kind":"straight","length":254}
+  ]
+}

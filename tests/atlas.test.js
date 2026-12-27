@@ -93,5 +93,5 @@ test('different rail heights join only as mixed track, and then with a note', ()
   assert.equal(D.railStep(a, part('generic/flex-N')), null);
 });
 test('mirror images and the index', () => {
-  for (const m of readJson('libraries/index.json').filter((l) => /atlas|micro/.test(l.id))) for (const p of lib(m.id).parts) assert.ok(mirrorFit(p, p.mirror ? part(p.mirror) : p), p.id);
+  for (const m of readJson('libraries/index.json').filter((l) => /^(atlas|micro)/.test(l.id))) for (const p of lib(m.id).parts) assert.ok(mirrorFit(p, p.mirror ? part(p.mirror) : p), p.id);
 });

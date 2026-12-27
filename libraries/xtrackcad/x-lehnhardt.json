@@ -1,0 +1,31 @@
+{
+  "id": "x-lehnhardt",
+  "name": "Lehnhardt O tram track",
+  "manufacturer": "Lehnhardt",
+  "scale": "O",
+  "gauge": 31.75,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "O-Lehnhardt Tramrails.xtp",
+  "parts": [
+    {"number":"3000-50-101","name":"360mm (14.173\") Straight","kind":"straight","length":360},
+    {"number":"3000-50-102","name":"240mm (9.448\") Straight","kind":"straight","length":240},
+    {"number":"3000-50-103","name":"120mm (4.724\") Straight","kind":"straight","length":120},
+    {"number":"3000-50-104","name":"120mm (4.724\") Connect track","kind":"straight","length":120},
+    {"number":"3000-50-105","name":"70mm (2.755\") Straight","kind":"straight","length":70},
+    {"number":"3000-50-106","name":"50mm (1.968\") Straight","kind":"straight","length":50},
+    {"number":"3000-50-107","name":"30mm (1.181\") Straight","kind":"straight","length":30},
+    {"number":"3000-50-109","name":"120mm 90° Crosss","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",120]]},{"id":"t2","from":"C","to":"D","start":[60,60,-90],"path":[["line",120]]}]},
+    {"number":"3000-51-102","name":"R310mm 22°30' Curve","kind":"curve","radius":310,"angle":22.5},
+    {"number":"3000-51-103","name":"R310mm 45° Curve","kind":"curve","radius":310,"angle":45},
+    {"number":"3000-51-104","name":"R310mm 45° Interruption","kind":"curve","radius":310,"angle":45},
+    {"number":"3000-50-113","name":"240mm/R310mm 45° Left Manual Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",240]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",310,45]]}],"mirror":"3000-50-112"},
+    {"number":"3000-50-112","name":"240mm/R310mm 45° Right Manual Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",240]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",310,-45]]}],"mirror":"3000-50-113"},
+    {"number":"3000-50-113E","name":"240mm/R310mm 45° Left Electric Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",240]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",310,45]]}],"mirror":"3000-50-112"},
+    {"number":"3000-50-112E","name":"240mm/R310mm 45° Right Electric Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",240]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",310,-45]]}],"mirror":"3000-50-113"},
+    {"number":"3000-50-110","name":"R310mm 22°30' Wye Manual Turnout","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["arc",310,22.5]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",310,-22.5]]}]},
+    {"number":"3000-50-110E","name":"R310mm 22°30' Wye Electric Turnout","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["arc",310,22.5]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",310,-22.5]]}]}
+  ]
+}

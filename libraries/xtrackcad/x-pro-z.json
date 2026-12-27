@@ -1,0 +1,21 @@
+{
+  "id": "x-pro-z",
+  "name": "Tokyo Marui Pro Z",
+  "manufacturer": "Tokyo Marui",
+  "scale": "Z",
+  "gauge": 6.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "ProZ-Track.xtp",
+  "parts": [
+    {"number":"PZR-01","name":"Straight 110mm","kind":"straight","length":110},
+    {"number":"PZR-03","name":"Straight 55mm","kind":"straight","length":54.9999},
+    {"number":"PZR-02","name":"Straight 25mm","kind":"straight","length":25},
+    {"number":"PZR-06","name":"Straight Feeder Track","kind":"straight","length":110},
+    {"number":"PZR-04","name":"Curved 145mm 45°","kind":"curve","radius":145,"angle":45},
+    {"number":"PZR-05","name":"Curved 170mm 45°","kind":"curve","radius":170,"angle":45},
+    {"number":"PZR-07","name":"Crossing 110mm","kind":"doubleCurve","separate":true,"tracks":[{"id":"main","from":"A","to":"D","start":[0,0,0],"path":[["line",6.35],["arc",87.5,-21.1457],["line",36.6373],["arc",87.5,21.1457],["line",6.35]]},{"id":"t2","from":"B","to":"C","start":[110,0,180],"path":[["line",6.35],["arc",87.5,21.1457],["line",36.6373],["arc",87.5,-21.1457],["line",6.35]]}]}
+  ]
+}

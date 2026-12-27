@@ -1,0 +1,18 @@
+{
+  "id": "x-lionel-flyer-more",
+  "name": "American Flyer FasTrack, more S",
+  "manufacturer": "American Flyer",
+  "scale": "S",
+  "gauge": 22.5,
+  "family": "lionel-flyer",
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "S-Lionel AF Fastrack.xtp",
+  "parts": [
+    {"number":"6-47986","name":"4.5\" Straight","kind":"straight","length":114.3},
+    {"number":"6-47885","name":"27\" Left Remote Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",381]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",685.8,30]]}],"mirror":"6-47886"},
+    {"number":"6-47886","name":"27\" Right Remote Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",381]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",685.8,-30]]}],"mirror":"6-47885"}
+  ]
+}

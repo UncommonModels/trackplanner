@@ -1,0 +1,19 @@
+{
+  "id": "x-tillig-h0e",
+  "name": "Tillig Elite HOe",
+  "manufacturer": "Tillig",
+  "scale": "H0e",
+  "gauge": 9,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "TilligH0e.xtp",
+  "parts": [
+    {"number":"85626","name":"Flexgleis H0e - 680mm","kind":"straight","length":680},
+    {"number":"85638","name":"Einfache Weiche li. H0e - EW - 18°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",128]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",9.1151],["arc",351.8132,18.0002],["line",8.9983]]}],"mirror":"85637"},
+    {"number":"85637","name":"Einfache Weiche re. H0e - EW - 18°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",128]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",9.1151],["arc",351.8132,-18.0002],["line",8.9983]]}],"mirror":"85638"},
+    {"number":"85641","name":"Bausatz Flexweiche li. Spur H0e - W1 - 18°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",128]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",9.1151],["arc",351.8132,18.0002],["line",8.9983]]}],"mirror":"85637"},
+    {"number":"85641/2","name":"Bausatz Flexweiche re. Spur H0e - W1 - 18°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",128]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",9.1151],["arc",351.8132,-18.0002],["line",8.9983]]}],"mirror":"85638"}
+  ]
+}

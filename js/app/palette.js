@@ -139,6 +139,9 @@ export class Palette {
       const text = words.join(' '), type = WANTED.find(([re]) => re.test(text))?.[1], kind = type && (KINDS[type] || type);
       if (type && !found.length && !lib.parts.some((p) => p.kind === kind && !p.superseded)) out.push(row(`No ${TYPES[type].toLowerCase()} in ${lib.name}`, '', { type, ...(type === 'crossing' ? { angle: 30 } : {}) }));
     }
+    // More pieces of the same track may be in a library of their own.
+    const more = this.app.libraryIndex.find((l) => l.id === `x-${lib.id}-more` && !this.app.openLibs.includes(l.id));
+    if (more && !found.length) out.unshift(h('div', { class: 'stand-in' }, h('span', null, 'It may be in the pieces from XTrackCAD.'), button({ label: `Add ${more.name}`, onclick: () => this.app.openLibrary(more.id) })));
     return out.length ? [h('section', { class: 'stand-ins', 'aria-label': 'Left out' }, h('h3', null, 'Not in this library'), out)] : [];
   }
   /** In a set-up the palette offers modules: ready-made ones, those in use and the user's own. */

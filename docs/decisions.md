@@ -134,6 +134,16 @@ Section numbers refer to `spec-modules.md`.
 - Pier sets are listed as left out, because they do not change the plan and their steps are not published. So is everything the document marks **omit**.
 - The document counts 41 rows for N with its two pier sets, and 46 for HO with three. Numbers and hands are counted singly here: 48 and 89.
 
+## Lionel tubular
+
+- O-27 and O are two families: their rails differ in height by 1/4", so they join only with *Allow mixed track*. The seven sizes that only XTrackCAD gives (`cmp`) are loaded and marked ≈, as the project owner allows.
+- Numbers used for both hands (1122, 1022, 022, 042) carry /L and /R.
+
+## XTrackCAD
+
+- `libraries/xtrackcad/` is converted by `tools/xtrackcad/import.mjs` and stays under the GPL. Libraries called "more" hold only pieces that ours lack, and share their family, so that both join.
+- All pieces of ours that XTrackCAD has as well were compared with it. Differences above 1 mm were looked up in the makers' documents: `track-check.md`. One error of ours was found, the FasTrack O72 wye.
+
 ## Generic and custom turnouts
 
 - Generic and own parts belong to the family `*` and join all track of their gauge, with no need for *Allow mixed track*: they stand in for pieces of any maker. The gauge is the nominal one of the scale; NMRA's working gauge is used only inside the formulas.

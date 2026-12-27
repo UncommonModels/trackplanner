@@ -1,0 +1,19 @@
+{
+  "id": "x-peco-o-124",
+  "name": "Peco O Setrack, code 124",
+  "manufacturer": "Peco",
+  "scale": "O",
+  "gauge": 31.75,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "O-Peco-Code 124 Setrack.xtp",
+  "parts": [
+    {"number":"ST-700","name":"Straight 394mm","kind":"straight","length":394},
+    {"number":"Wired Straight 394mm ST-702","name":"O Setrack","kind":"straight","length":394},
+    {"number":"ST-725","name":"Curved R1028mm 22.5d","kind":"curve","radius":1028,"angle":22.5},
+    {"number":"ST-U750","name":"Righthand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",394]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",1028,-22.5]]}],"mirror":"ST-U751"},
+    {"number":"ST-U751","name":"Lefthand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",394]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",1028,22.5]]}],"mirror":"ST-U750"}
+  ]
+}

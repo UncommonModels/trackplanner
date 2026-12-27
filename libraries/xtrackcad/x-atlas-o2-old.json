@@ -1,0 +1,25 @@
+{
+  "id": "x-atlas-o2-old",
+  "name": "Atlas O 2-rail (old)",
+  "manufacturer": "Atlas",
+  "scale": "O",
+  "gauge": 31.75,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "O-Atlas2RailObsolete.xtp",
+  "parts": [
+    {"number":"6021","name":"Left Remote Turnout 24in Radius","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",328.6125]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",28.575],["arc",609.6,22.5]]}],"mirror":"6022"},
+    {"number":"6022","name":"Right Remote Turnout 24in Radius","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",328.6125]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",28.575],["arc",609.6,-22.5]]}],"mirror":"6021"},
+    {"number":"6023","name":"Left Manual Turnout 24in Radius","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",328.6125]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",28.575],["arc",609.6,22.5]]}],"mirror":"6022"},
+    {"number":"6024","name":"Right Manual Turnout 24in Radius","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",328.6125]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",28.575],["arc",609.6,-22.5]]}],"mirror":"6021"},
+    {"number":"60XX","name":"Wye Track 24in Radius","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",28.575],["arc",609.6,22.5]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",28.575],["arc",609.6,-22.5]]}]},
+    {"number":"6010","name":"Curve Track 24in Radius 22.5d","kind":"curve","radius":609.6,"angle":22.5},
+    {"number":"6014","name":"Curve Track 24in Radius 4.5d","kind":"curve","radius":609.6,"angle":4.5},
+    {"number":"6000","name":"36in Straight(flex) Track","kind":"straight","length":914.4},
+    {"number":"6001","name":"12in Straight Track","kind":"straight","length":304.8},
+    {"number":"6004","name":"4in Straight Track","kind":"straight","length":101.6},
+    {"number":"6018","name":"12in Straight Terminal","kind":"straight","length":304.8}
+  ]
+}

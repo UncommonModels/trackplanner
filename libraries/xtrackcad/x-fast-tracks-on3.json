@@ -1,0 +1,33 @@
+{
+  "id": "x-fast-tracks-on3",
+  "name": "Fast Tracks On3",
+  "manufacturer": "Fast Tracks",
+  "scale": "On3",
+  "gauge": 19.05,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "On3-FastTrack.xtp",
+  "parts": [
+    {"number":"TT-ON3-T-4L","name":"Lefthand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",289.4154]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",19.05],["arc",943.6492,14.4777],["line",35.5806]]}],"mirror":"TT-ON3-T-4R"},
+    {"number":"TT-ON3-T-4R","name":"Righthand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",289.4154]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",19.05],["arc",943.6492,-14.4777],["line",35.5806]]}],"mirror":"TT-ON3-T-4L"},
+    {"number":"TT-ON3-T-5L","name":"#5 Lefthand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",316.6145]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",19.05],["arc",1117.3681,11.5371],["line",75.6159]]}],"mirror":"TT-ON3-T-5R"},
+    {"number":"TT-ON3-T-5R","name":"#5 Righthand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",316.6145]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",19.05],["arc",1117.3681,-11.5371],["line",75.6159]]}],"mirror":"TT-ON3-T-5L"},
+    {"number":"TT-ON3-T-6L","name":"#6 Lefthand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",325.9654]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",19.05],["arc",1420.3375,9.5942],["line",71.1845]]}],"mirror":"TT-ON3-T-6R"},
+    {"number":"TT-ON3-T-6R","name":"#6 Righthand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",325.9654]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",19.05],["arc",1420.3375,-9.5942],["line",71.1845]]}],"mirror":"TT-ON3-T-6L"},
+    {"number":"TT-ON3-T-7L","name":"#7 Lefthand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",401.9345]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",19.05],["arc",2152.0052,8.2134],["line",76.2315]]}],"mirror":"TT-ON3-T-7R"},
+    {"number":"TT-ON3-T-7R","name":"#7 Righthand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",401.9345]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",19.05],["arc",2152.0052,-8.2134],["line",76.2315]]}],"mirror":"TT-ON3-T-7L"},
+    {"number":"TT-ON3-T-8L","name":"#8 Lefthand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",420.2042]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",19.05],["arc",2283.5648,7.1809],["line",116.6173]]}],"mirror":"TT-ON3-T-8R"},
+    {"number":"TT-ON3-T-8R","name":"#8 Righthand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",420.2042]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",19.05],["arc",2283.5648,-7.1809],["line",116.6173]]}],"mirror":"TT-ON3-T-8L"},
+    {"number":"TT-ON3-T-9L","name":"#9 Lefthand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",477.8045]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",19.05],["arc",2661.8344,6.3795],["line",164.0037]]}],"mirror":"TT-ON3-T-9R"},
+    {"number":"TT-ON3-T-9R","name":"#9 Righthand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",477.8045]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",19.05],["arc",2661.8344,-6.3795],["line",164.0037]]}],"mirror":"TT-ON3-T-9L"},
+    {"number":"TT-ON3-W-6","name":"#6 3-Way","kind":"threeway","tracks":[{"id":"main","from":"A","to":"D","start":[0,0,0],"path":[["line",400.7046]]},{"id":"t2","from":"A","to":"B","leg":"left","path":[["line",19.05],["arc",1433.5205,9.5942],["line",144.7555]]},{"id":"t3","from":"A","to":"C","leg":"right","path":[["line",41.8108],["arc",2040.6621,-9.5942],["line",19.0446]]}]},
+    {"number":"TT-ON3-Y-5","name":"#5 WYE","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",19.05],["arc",2485.0666,5.7393],["line",92.1136]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",19.05],["arc",2485.0666,-5.7393],["line",92.1136]]}]},
+    {"number":"TT-ON3-Y-6","name":"#6 WYE","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",19.05],["arc",2290.2871,4.7803],["line",113.0661]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",19.05],["arc",2290.2871,-4.7803],["line",113.0661]]}]},
+    {"number":"TT-ON3-Y-7","name":"#7 WYE","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",19.05],["arc",4385.566,4.0962],["line",84.7634]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",19.05],["arc",4385.566,-4.0962],["line",84.7634]]}]},
+    {"number":"TT-ON3-Y-8","name":"#8 WYE","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",19.05],["arc",4531.8483,3.5835],["line",113.6033]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",19.05],["arc",4531.8483,-3.5835],["line",113.6033]]}]},
+    {"number":"TT-ON3-X-14","name":"14d Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":14,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",364.369]]},{"id":"t2","from":"C","to":"D","start":[5.4116,44.0742,-14],"path":[["line",364.369]]}]},
+    {"number":"TT-ON3-X-19","name":"19d Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":19,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",312.9858]]},{"id":"t2","from":"C","to":"D","start":[8.5259,50.9489,-19],"path":[["line",312.9858]]}]}
+  ]
+}

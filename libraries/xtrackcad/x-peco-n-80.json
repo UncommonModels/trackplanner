@@ -1,0 +1,26 @@
+{
+  "id": "x-peco-n-80",
+  "name": "Peco Code 80 Streamline N",
+  "manufacturer": "Peco",
+  "scale": "N",
+  "gauge": 9,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "N-PecoCode80Streamline.xtp",
+  "parts": [
+    {"number":"SL-1738/395","name":"Medium Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",123.7]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",24.7162],["arc",373.0624,-14.0002],["line",8.9982]]}],"mirror":"SL-1739/396"},
+    {"number":"SL-1739/396","name":"Medium Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",123.7]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",24.7162],["arc",373.0624,14.0002],["line",8.9982]]}],"mirror":"SL-1738/395"},
+    {"number":"SL-1736/388","name":"Large Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",160]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",8.9992],["arc",810.2904,-8.0002],["line",38.6039]]}],"mirror":"SL-1737/389"},
+    {"number":"SL-1737/389","name":"Large Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",160]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",8.9992],["arc",810.2904,8.0002],["line",38.6039]]}],"mirror":"SL-1736/388"},
+    {"number":"SL-1741/397","name":"Wye","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",8.9992],["arc",664.3124,4.0002],["line",71.834]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",8.9992],["arc",664.3124,-4.0002],["line",71.834]]}]},
+    {"number":"SL-1706","name":"25° Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":25,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",91]]},{"id":"t2","from":"C","to":"D","start":[4.263,19.2291,-25],"path":[["line",91]]}]},
+    {"number":"SL-1740/394","name":"8° Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":8,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",187]]},{"id":"t2","from":"C","to":"D","start":[0.9099,13.0125,-8],"path":[["line",187]]}]},
+    {"number":"SL-385","name":"Left Catchpoint","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",85.725]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",8.9687],["arc",436.2428,2.5002],["line",45.0694]]}],"mirror":"SL-384"},
+    {"number":"SL-384","name":"Right Catchpoint","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",85.725]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",8.9687],["arc",436.2428,-2.5002],["line",45.0694]]}],"mirror":"SL-385"},
+    {"number":"NB-56F","name":"Inspection Pit","kind":"straight","length":171},
+    {"number":"NB-56FA","name":"Inspection Pit(Stair End)","kind":"straight","length":28.5},
+    {"number":"NB-56FB","name":"Inspection Pit(Mid Section)","kind":"straight","length":28.5}
+  ]
+}

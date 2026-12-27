@@ -1,0 +1,32 @@
+{
+  "id": "x-kuehn",
+  "name": "Kuehn TT",
+  "manufacturer": "Kuehn",
+  "scale": "TT",
+  "gauge": 12,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "TT-Kuehn.xtp",
+  "parts": [
+    {"number":"71044","name":"G44 Straight 1.73 44mm","kind":"straight","length":44},
+    {"number":"71060","name":"G60 Straight 2.38 60.5mm","kind":"straight","length":60.5},
+    {"number":"71064","name":"G64 Straight 2.53 64.3mm","kind":"straight","length":64.3},
+    {"number":"71121","name":"G121 Straight 4.76 120.96mm","kind":"straight","length":120.96},
+    {"number":"71128","name":"G128 Straight 5.07 128.7mm","kind":"straight","length":128.7},
+    {"number":"71640","name":"G640 Straight(flex) 25.19 640mm","kind":"straight","length":643.5},
+    {"number":"72110","name":"R1 Curve 12.64R 321mm 10°","kind":"curve","radius":321,"angle":10},
+    {"number":"72130","name":"R1 Curve 12.64R 321mm 30°","kind":"curve","radius":321,"angle":30},
+    {"number":"72210","name":"R2 Curve 14.37R 365mm 10°","kind":"curve","radius":365,"angle":10},
+    {"number":"72220","name":"R2 Curve 14.37R 365mm 20°","kind":"curve","radius":365,"angle":20},
+    {"number":"72230","name":"R2 Curve 14.37R 365mm 30°","kind":"curve","radius":365,"angle":30},
+    {"number":"72620","name":"WL20 Left Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",128.7]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",365,20]]}],"mirror":"72621"},
+    {"number":"72621","name":"WR20 Right Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",128.7]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",365,-20]]}],"mirror":"72620"},
+    {"number":"72640","name":"WL10 Left Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",193.08]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",11.9888],["arc",621.006,10.0002],["line",72.4166]]}],"mirror":"72641"},
+    {"number":"72641","name":"WR10 Right Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",193.08]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",11.9888],["arc",621.006,-10.0002],["line",72.4166]]}],"mirror":"72640"},
+    {"number":"72630","name":"BWL Left Curve Turnout","kind":"curvedTurnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",44],["arc",321,30]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",321,30]]}],"mirror":"72631"},
+    {"number":"72631","name":"BWR Right Curve Turnout","kind":"curvedTurnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",44],["arc",321,-30]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",321,-30]]}],"mirror":"72630"},
+    {"number":"72600","name":"DKW20 Double-Slip Turnout","kind":"doubleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",128.7001]]},{"id":"t2","from":"C","to":"D","start":[3.8807,22.0089,-20],"path":[["line",128.6999]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",23.977838499659683],["arc",228.95995335010633,-20],["line",23.97836405987543]]},{"id":"t4","from":"B","to":"C","leg":"right","path":[["line",23.978617409853253],["arc",228.9600074299565,-20],["line",23.977891849637324]]}]}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "x-atlas-o3-industrial",
+  "name": "Atlas O Industrial Rail",
+  "manufacturer": "Atlas",
+  "scale": "O",
+  "gauge": 31.75,
+  "rails": 3,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "O-AtlasIndustrial3Rail.xtp",
+  "parts": [
+    {"number":"1001066","name":"O-36 18\" Radius Full Curve","kind":"curve","radius":457.2,"angle":30},
+    {"number":"1001068","name":"O-36 18\" Radius Qtr Curve","kind":"curve","radius":457.2,"angle":7.5},
+    {"number":"1001075","name":"O-36 Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",457.2,30]]}],"mirror":"1001076"},
+    {"number":"1001076","name":"O-36 Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",254]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",457.2,-30]]}],"mirror":"1001075"},
+    {"number":"1001050","name":"10\" Straight","kind":"straight","length":254},
+    {"number":"1001051","name":"4.5\" Straight","kind":"straight","length":114.3},
+    {"number":"1001052","name":"1.75\" Straight","kind":"straight","length":44.45},
+    {"number":"1001053","name":"5.5\" Straight","kind":"straight","length":139.7},
+    {"number":"1001080","name":"90 Degree Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",127]]},{"id":"t2","from":"C","to":"D","start":[63.5,63.5,-90],"path":[["line",127]]}]},
+    {"number":"1001010","name":"10\" Terminal Track","kind":"straight","length":254},
+    {"number":"1001059","name":"10\" Uncoupling Track","kind":"straight","length":254},
+    {"number":"1001096","name":"10\" Transition Track","kind":"straight","length":254}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "x-auhagen-tt",
+  "name": "Auhagen TT narrow gauge TTi",
+  "manufacturer": "Auhagen",
+  "scale": "TTi",
+  "gauge": 4.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "TTi-AuhagenNG.xtp",
+  "parts": [
+    {"number":"43700-1","name":"G44 Straight 1.65 41.7mm","kind":"straight","length":41.7},
+    {"number":"43700-2","name":"Curve 1.65R 42mm 30°","kind":"curve","radius":41.7,"angle":30},
+    {"number":"43700-3","name":"Left Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",30.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",4.4958],["arc",26.3316,30.0002],["line",15.1709]]}],"mirror":"43700-4"},
+    {"number":"43700-4","name":"Right Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",30.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",4.4958],["arc",26.3316,-30.0002],["line",15.1709]]}],"mirror":"43700-3"}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "x-tillig-h0m",
+  "name": "Tillig Elite HOm",
+  "manufacturer": "Tillig",
+  "scale": "H0m",
+  "gauge": 12,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "TilligH0m.xtp",
+  "parts": [
+    {"number":"85627","name":"Flexgleis H0m - 680mm","kind":"straight","length":680},
+    {"number":"85632","name":"Einfache Weiche H0m links - EW - 18°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",155]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",11.9888],["arc",413.9764,18.0002],["line",12.0966]]}],"mirror":"85631"},
+    {"number":"85631","name":"Einfache Weiche H0m rechts - EW - 18°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",155]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",11.9888],["arc",413.9764,-18.0002],["line",12.0966]]}],"mirror":"85632"},
+    {"number":"85640","name":"Bausatz Flexweiche li. Spur H0m - W1 - 18°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",155]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",11.9888],["arc",413.9764,18.0002],["line",12.0966]]}],"mirror":"85631"},
+    {"number":"85640/2","name":"Bausatz Flexweiche re. Spur H0m - W1 - 18°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",155]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",11.9888],["arc",413.9764,-18.0002],["line",12.0966]]}],"mirror":"85632"}
+  ]
+}

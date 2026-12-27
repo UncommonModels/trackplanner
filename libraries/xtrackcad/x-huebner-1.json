@@ -1,0 +1,28 @@
+{
+  "id": "x-huebner-1",
+  "name": "Hübner Track 1",
+  "manufacturer": "Hübner",
+  "scale": "1",
+  "gauge": 45,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "hubner1.xtp",
+  "parts": [
+    {"number":"T1002","name":"Straight 15cm","kind":"straight","length":150.0124},
+    {"number":"T1003","name":"Straight 15.22cm","kind":"straight","length":152.1968},
+    {"number":"T1004","name":"Straight 20cm","kind":"straight","length":199.9996},
+    {"number":"T1005","name":"Straight 30cm","kind":"straight","length":299.9994},
+    {"number":"T1006","name":"Straight 60cm","kind":"straight","length":599.9988},
+    {"number":"T1026","name":"Straight 5.9cm","kind":"straight","length":59.5122},
+    {"number":"T1008","name":"Curved R232.1cm 30°","kind":"curve","radius":2321.0012,"angle":10},
+    {"number":"T1000","name":"Right Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",599.9988]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",44.8564],["arc",1807.8196,-10],["line",244.9469]]}],"mirror":"T1001"},
+    {"number":"T1001","name":"Left Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",599.9988]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",44.8564],["arc",1807.8196,10],["line",244.9469]]}],"mirror":"T1000"},
+    {"number":"T1024","name":"Right 10° Double Slip","kind":"doubleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",799.9984]]},{"id":"t2","from":"C","to":"D","start":[0,70.5308,-10],"path":[["line",812.3414]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",83.52133625930891],["arc",3617.368179478576,-10],["line",89.69200330370658]]},{"id":"t4","from":"B","to":"C","leg":"right","path":[["line",83.51985008892353],["arc",3617.365877971258,-10],["line",89.6921830445193]]}],"mirror":"T1024/2"},
+    {"number":"T1024/2","name":"Right 10° Double Slip","kind":"doubleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",799.9984]]},{"id":"t2","from":"C","to":"D","start":[0,-70.5308,10],"path":[["line",812.3414]]},{"id":"t3","from":"A","to":"D","leg":"left","path":[["line",83.52133625930847],["arc",3617.368179478576,10],["line",89.69200330370715]]},{"id":"t4","from":"B","to":"C","leg":"left","path":[["line",83.51985008896737],["arc",3617.365877970732,10],["line",89.69218304456747]]}],"mirror":"T1024"},
+    {"number":"H1074","name":"Right Curved Turnout R1020mm 22.5/45°","kind":"curvedTurnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",200.9788],["arc",793.9351,-22.5002],["line",44.9561]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",44.9637],["arc",911.4563,-45.0002],["line",44.956]]}],"mirror":"H1075"},
+    {"number":"H1075","name":"Left Curved Turnout R1020mm 22.5/45°","kind":"curvedTurnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",200.9788],["arc",793.9351,22.5002],["line",44.9561]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",44.9637],["arc",911.4563,45.0002],["line",44.956]]}],"mirror":"H1074"},
+    {"number":"H1076","name":"Straight 15.6mm adjustment to H1074/H1075","kind":"straight","length":156}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "x-blackstone",
+  "name": "Blackstone ProTraxx HOn3",
+  "manufacturer": "Blackstone",
+  "scale": "H0n3",
+  "gauge": 10.5,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "HOn3-BlackStoneProTraxx.xtp",
+  "parts": [
+    {"number":"B500100","name":"Straight 6.535 228mm","kind":"straight","length":228},
+    {"number":"B500200","name":"Curve 18.90R 480mm 22.5°","kind":"curve","radius":480,"angle":22.5}
+  ]
+}

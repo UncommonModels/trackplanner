@@ -1,0 +1,18 @@
+{
+  "id": "x-bachmann-ez-ho-more",
+  "name": "Bachmann E-Z Track, more HO",
+  "manufacturer": "Bachmann",
+  "scale": "H0",
+  "gauge": 16.5,
+  "family": "bachmann-ez-ho",
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "HO-BachmannEZ.xtp",
+  "parts": [
+    {"number":"476","name":"Crossing 60d","kind":"crossing","crossings":[["main","t2"]],"angle":60,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",101.6]]},{"id":"t2","from":"C","to":"D","start":[76.2,43.9941,-120],"path":[["line",101.6]]}]},
+    {"number":"476/2","name":"Crossing 45d","kind":"crossing","crossings":[["main","t2"]],"angle":45,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",127]]},{"id":"t2","from":"C","to":"D","start":[108.4013,44.9013,-135],"path":[["line",127]]}]},
+    {"number":"44820","name":"Terminal/Rerailer 10in","kind":"straight","length":254}
+  ]
+}

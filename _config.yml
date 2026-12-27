@@ -12,6 +12,7 @@ markdown: kramdown
 exclude:
   - docs
   - tests
+  - tools
   - README.md
   - THIRD_PARTY_NOTICES.md
   - preview.sh

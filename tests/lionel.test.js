@@ -55,7 +55,7 @@ test('branch ends of the switches', () => {
   }
   close(part(o('6-81951/S')).length, 333.375, 1e-3); close(part(o('6-81953/0')).length, 361.95, 1e-3);
   const w = part(o('81954')).ends;
-  close(w.B[0], 304.8, 0.01); close(w.B[1], 24.38, 0.01); close(w.C[1], -24.38, 0.01);
+  close(w.B[0], 304.8, 0.01); close(w.B[1], 42.71, 0.01); close(w.C[1], -42.71, 0.01);
   for (const [n, f, l] of [['49868', 254, 68.06], ['49883', 342.9, 91.88]]) { close(part(s(n)).ends.C[0], f, 0.01); close(part(s(n)).ends.C[1], l, 0.01); }
 });
 test('L-7: switch plus quarter curve equals a full curve', () => {

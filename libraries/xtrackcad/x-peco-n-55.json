@@ -1,0 +1,32 @@
+{
+  "id": "x-peco-n-55",
+  "name": "Peco Code 55 Finescale N",
+  "manufacturer": "Peco",
+  "scale": "N",
+  "gauge": 9,
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "N-PecoCode55Finescale.xtp",
+  "parts": [
+    {"number":"SL-E391F","name":"Small Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",123]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",8.9992],["arc",459.5717,-10],["line",34.7656]]}],"mirror":"SL-E392F"},
+    {"number":"SL-E392F","name":"Small Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",123]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",8.9992],["arc",459.5717,10],["line",34.7656]]}],"mirror":"SL-E391F"},
+    {"number":"SL-E395F","name":"Medium Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",137]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",8.9992],["arc",603.5916,-10],["line",23.5429]]}],"mirror":"SL-E396F"},
+    {"number":"SL-E396F","name":"Medium Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",137]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",8.9992],["arc",603.5916,10],["line",23.5429]]}],"mirror":"SL-E395F"},
+    {"number":"SL-E388F","name":"Large Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",164]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",21.4528],["arc",769.8601,-10],["line",7.8911]]}],"mirror":"SL-E389F"},
+    {"number":"SL-E389F","name":"Large Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",164]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",21.4528],["arc",769.8601,10],["line",7.8911]]}],"mirror":"SL-E388F"},
+    {"number":"SL-E397F","name":"Wye","kind":"wye","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",8.9687],["arc",895.122,5],["line",37.1559]],"leg":"left"},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",8.9687],["arc",895.122,-5],["line",37.1559]]}]},
+    {"number":"SL-E399F","name":"3-Way Asymmetric","kind":"threeway","tracks":[{"id":"main","from":"A","to":"D","start":[0,0,0],"path":[["line",153.25]]},{"id":"t2","from":"A","to":"B","leg":"left","path":[["line",10.2972],["arc",772.1954,10],["line",8.9992]]},{"id":"t3","from":"A","to":"C","leg":"right","path":[["line",10.2972],["arc",466.941,-9.8408],["line",35.9782]]}]},
+    {"number":"SL-E386F","name":"Curved Right","kind":"curvedTurnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["arc",914,-0.3184],["line",1.27],["arc",899.6111,-9.249],["arc",914,-0.3184]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",914,-0.3184],["line",1.27],["arc",408.938,-10.1812],["arc",486.3518,-8.5623],["arc",457,-0.6369]]}],"mirror":"SL-E387F"},
+    {"number":"SL-E387F","name":"Curved Left","kind":"curvedTurnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["arc",914,0.3184],["line",1.27],["arc",899.6111,9.249],["arc",914,0.3184]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",914,0.3184],["line",1.27],["arc",408.938,10.1812],["arc",486.3518,8.5623],["arc",457,0.6369]]}],"mirror":"SL-E386F"},
+    {"number":"SL-E383F","name":"Scissors Crossover","kind":"doubleCrossover","crossings":[["t3","t4"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",270.84]]},{"id":"t2","from":"C","to":"D","start":[0,26.5,0],"path":[["line",270.84]]},{"id":"t3","from":"A","to":"D","leg":"left","path":[["line",16.599967577943637],["arc",536.0103138135422,11.842700301268984],["line",17.939945401871938],["arc",536.0103138135422,-11.842700301268984],["line",16.675967577943634]]},{"id":"t4","from":"B","to":"C","leg":"right","path":[["line",16.675967577884172],["arc",536.0103138143506,-11.842700301389597],["line",17.939945399267017],["arc",536.0103138143509,11.842700301389597],["line",16.599967578019776]]}]},
+    {"number":"SL-E380F","name":"Single Slip","kind":"singleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",154]]},{"id":"t2","from":"C","to":"D","start":[1.1698,13.3708,-10],"path":[["line",154]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",17.938407568719214],["arc",675.069946262524,-10],["line",17.939664238957395]]}]},
+    {"number":"SL-E390F","name":"Double Slip","kind":"doubleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",154]]},{"id":"t2","from":"C","to":"D","start":[1.1698,13.3708,-10],"path":[["line",154]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",17.938407568719214],["arc",675.069946262524,-10],["line",17.939664238957395]]},{"id":"t4","from":"B","to":"C","leg":"right","path":[["line",17.939657760296505],["arc",675.0699451295947,-10],["line",17.938401090163794]]}]},
+    {"number":"SL-E394F","name":"Crossing 10d","kind":"crossing","crossings":[["main","t2"]],"angle":10,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",154]]},{"id":"t2","from":"C","to":"D","start":[1.1698,13.3708,-10],"path":[["line",154]]}]},
+    {"number":"SL-E393F","name":"Short Crossing 20d","kind":"crossing","crossings":[["main","t2"]],"angle":20,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",103.7]]},{"id":"t2","from":"C","to":"D","start":[3.1269,17.7337,-20],"path":[["line",103.7]]}]},
+    {"number":"NB-56F","name":"Inspection Pit","kind":"straight","length":171},
+    {"number":"NB-56FA","name":"Inspection Pit(Stair End)","kind":"straight","length":28.5},
+    {"number":"NB-56FB","name":"Inspection Pit(Mid Section)","kind":"straight","length":28.5}
+  ]
+}

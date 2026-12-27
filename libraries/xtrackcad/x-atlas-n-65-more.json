@@ -1,0 +1,20 @@
+{
+  "id": "x-atlas-n-65-more",
+  "name": "Atlas True-Track, more N",
+  "manufacturer": "Atlas",
+  "scale": "N",
+  "gauge": 9,
+  "family": "atlas-n-65",
+  "status": "derived",
+  "sure": "Size from XTrackCAD",
+  "source": "XTrackCAD 5.3.1",
+  "license": "GPL-2.0-or-later",
+  "file": "N-AtlasTrueTrack.xtp",
+  "parts": [
+    {"number":"2420","name":"90° Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",50.8]]},{"id":"t2","from":"C","to":"D","start":[25.4,25.4,-90],"path":[["line",50.8]]}]},
+    {"number":"2493","name":"#5 Turnout Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",177.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",8.9992],["arc",741.4977,11.2502],["line",24.6129]]}],"mirror":"2494"},
+    {"number":"2494","name":"#5 Turnout Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",177.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",8.9992],["arc",741.4977,-11.2502],["line",24.6129]]}],"mirror":"2493"},
+    {"number":"2432","name":"#5 Turnout Reverse Curve Left","kind":"curve","radius":787.4,"angle":11.25},
+    {"number":"2433","name":"#5 Turnout Reverse Curve Right","kind":"curve","radius":787.4,"angle":11.25}
+  ]
+}
