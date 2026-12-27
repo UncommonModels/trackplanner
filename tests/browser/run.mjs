@@ -1526,7 +1526,7 @@ test('EZ a gap within the uncertainty of a piece is offered for joining, not joi
   await p.click('dialog footer .primary');
   // Versions of a shape share one entry; the details say how sure the size is.
   assert.equal(await p.locator('#lib-list .part[data-part="bachmann-ez-ho/44411"]').count(), 0);
-  assert.match(await p.locator('#lib-list .part[data-part="bachmann-ez-ho/44557"]').getAttribute('title'), /, 14\.25°\. One leg needs the trimmed.*Length measured by hobbyists.*±0\.15 in/s);
+  assert.match(await p.locator('#lib-list .part[data-part="bachmann-ez-ho/44557"]').getAttribute('title'), /, 14\.25°\. One leg needs the trimmed.*Length measured by hobbyists, branch from XTrackCAD.*±0\.15 in/s);
   // A figure eight with the 45° crossing misses by 2.1 mm; the plan allows 1.5 mm.
   const build = () => p.state(({ app, D }) => {
     const f = (n) => app.findPart(`bachmann-ez-ho/${n}`);

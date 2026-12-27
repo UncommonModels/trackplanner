@@ -126,9 +126,10 @@ Section numbers refer to `spec-modules.md`.
 ## Bachmann E-Z Track
 
 - One library for each scale. Nickel silver, steel, concrete-tie and decoder versions are rows of their own with the same shape, so the palette folds them into one entry and the parts list keeps them apart. Bulk numbers are aliases.
-- The plan gets the tolerance for published pieces: 1.5 mm in HO, 1 mm in N. A part with an uncertain size carries `uncertain`: 4 mm where the document says so, 2.5 mm (0.1 in) for the 45° and 60° HO crossings, whose measurements differ by up to 0.08 in. Two open ends of one loop that miss by no more than that, and by at most 1°, are offered for joining (`js/core/near.js`). The joint keeps showing its gap.
+- The plan gets the tolerance for published pieces: 1.5 mm in HO, 1 mm in N. A part with an uncertain size carries `uncertain`: 4 mm where the document says so, 2.5 mm (0.1 in) for the 45° and 60° HO crossings, whose measurements differ by up to 0.08 in, and 9 mm for the 30° HO crossing, so that Bachmann's own figure eight (8.7 mm off) can be joined. Two open ends of one loop that miss by no more than that, and by at most 1°, are offered for joining (`js/core/near.js`). The joint keeps showing its gap.
 - The angle of a numbered turnout is 2 arctan(1/2N) in full precision. Its drawn radius gives no warning, because the maker publishes none.
 - The trimmed fitter is a note in the details of the turnout. It is never placed.
+- Six turnout and crossing sizes come from XTrackCAD's parts list, at the project owner's request. `track-data-ez.md` 2.7 compares every value and section 6 records the exception to the cleanroom rule. Where sources disagree and nothing decides, the part keeps the earlier value and its note gives both.
 - Code 100 flex 44371 is in the HO library under the maker's name, with a family of its own: it is not E-Z Track.
 - Pier sets are listed as left out, because they do not change the plan and their steps are not published. So is everything the document marks **omit**.
 - The document counts 41 rows for N with its two pier sets, and 46 for HO with three. Numbers and hands are counted singly here: 48 and 89.

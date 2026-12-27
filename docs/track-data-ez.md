@@ -16,6 +16,7 @@ Same conventions as `track-data-kato.md`: mm and degrees; L = length of the stra
 - [H1] Hobbyist list of HO pieces with measured lengths, on Bachmann's own forum, https://www.bachmanntrains.com/home-usa/board/index.php?msg=251783 . Its author used a planning program's part list as a checklist and measured many pieces by hand.
 - [H2] Forum measurements of the HO #6 crossover, `...?msg=266081`; angles of #5 and wye, `...?msg=240031`; turnout pair spacings, `...?msg=55463`.
 - [P] Product photographs on the B2 pages, taken straight down. Scaled here from the rail spacing and from a known piece in the same picture.
+- [X] XTrackCAD 5.3.1 parameter files for E-Z Track, HO and N: end positions of turnouts and crossings only, added later at the project owner's request. See 2.7 for the comparison and 6 for the provenance.
 
 **How good is [P]?** Test on the HO standard turnout, whose geometry B3 states: the photograph gives a branch end of 10.36", 2.39"; the true values are 10.50", 2.41". So allow about 0.15" lengthwise and 0.03" sideways in HO, and 0.1" and 0.03" in N.
 
@@ -87,8 +88,8 @@ All are remote-operated; there are no separate manual numbers. DCC numbers have 
 | NS | NS with decoder | Name | Kind | Inches | L | Branch end x, y | θ | Drawing a, R | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | 44561 left, 44562 right; ST: 44461 left, 44462 right | 44130 left, 44131 right | standard, 18" | turnout | 9 | 228.6 | 266.7, 61.25 | 30 | 38.1, 457.2 | `pub` (B2, B3) |
-| 44557 left, 44558 right; CT: 44757 left, 44758 right | 44139 left, 44140 right | #4 | turnout | 10 | 254 | 249.43, 40.39 | 14.25 | 38.48, 415.29 | L `ret` (H1); θ `der` from "#4"; branch end `der` (P) |
-| 44565 left, 44566 right | 44132 left, 44133 right | #5 | turnout | 11.5 | 292.1 | 287.78, 41.66 | 11.42 | 14.45, 671.07 | L `ret` (H1); θ `der` from "#5"; branch end `der` (P) |
+| 44557 left, 44558 right; CT: 44757 left, 44758 right | 44139 left, 44140 right | #4 | turnout | 10 | 254 | 248.44, 40.49 | 14.25 | 37.10, 415.29 | L `ret` (H1); θ `der` from "#4"; branch end `ret` (X) |
+| 44565 left, 44566 right | 44132 left, 44133 right | #5 | turnout | 11.5 | 292.1 | 288.04, 41.15 | 11.42 | 17.24, 671.07 | L `ret` (H1); θ `der` from "#5"; branch end `ret` (X) |
 | 44559 left, 44560 right | 44135 left, 44136 right | #6 | turnout | 15.5 | 393.7 | 393.19, 51.31 | 9.53 | 5.18, 987.55 | L `ret` (H1); θ `der` from "#6"; branch end `der` (P) |
 | 44569 | 44134 | #5 wye | wye | 11.375 | 288.93 | 288.93, ±20.57 | ±5.71 | 16.05, 1345.69 | L `ret` (H1); θ `der`: half of #5; ends `der` (P) |
 | 44575 left, 44576 right | 44137 left, 44138 right | #6 single crossover, spacing 2 3/8" (60.33) | single crossover | 21.25 | 539.75 | 539.75, 60.33 | 0 | 7.86, 987.55 | L and spacing `ret` (H2); θ inside 9.53 `der` |
@@ -107,7 +108,7 @@ Angles: B1. Legs cross at their middles.
 
 | NS | ST | CT | Name | Kind | Inches | L | R | θ |
 |---|---|---|---|---|---|---|---|---|
-| 44540 | 44440 |  | 30° | crossing | 11.92 | 302.77, both legs `ret`: H1 |  | 30 |
+| 44540 | 44440 |  | 30° | crossing | 10 | 254, both legs `ret`: X; H1 has 11.92 |  | 30 |
 | 44543 |  |  | 45° | crossing | 3 | 76.2, both legs `ret`: H1 |  | 45 |
 | 44542 |  |  | 60° | crossing | 3 | 76.2, both legs `ret`: H1 |  | 60 |
 | 44541 | 44441 |  | 90° | crossing | 2 | 50.8, both legs |  | 90 |
@@ -141,16 +142,16 @@ Piers do not change the plan. The height of each step is not published, so do no
 | H-7 | Two standard turnouts for two adjacent 18" curves (B3) | closes exactly with 3" (44512) opposite, as B3 says |
 | H-8 | Passing siding: standard turnout + 44501 the other way | spacing 4.823" (122.5), advance 19.5" (495.3), heading 0 |
 | H-9 | Crossover from two standard turnouts | spacing 4.823" (122.5), length 21" (533.4) |
-| H-10 | #4 + 44531 the other way (18", 15°); pair branch to branch | spacing 2.14" (54.4), heading left over -0.75°; pair spacing 3.18" (80.8) |
-| H-11 | #5 + 44532 the other way (22", 11.25°); pair branch to branch | spacing 2.08" (52.7), heading left over 0.17°; pair spacing 3.28" (83.3) |
+| H-10 | #4 + 44531 the other way (18", 15°); pair branch to branch | spacing 2.15" (54.5), heading left over -0.75°; pair spacing 3.19" (81.0) |
+| H-11 | #5 + 44532 the other way (22", 11.25°); pair branch to branch | spacing 2.06" (52.2), heading left over 0.17°; pair spacing 3.24" (82.3) |
 | H-12 | #6 + 44530 the other way (18", 10°); pair branch to branch | spacing 2.27" (57.6), heading left over -0.47°; pair spacing 4.04" (102.6) |
 | H-13 | Figure eight, 30° crossing, 14 × 22" + 1 half in each loop (our recipe) | loops turn 326.25° where 330° are needed: 3.75° short in each. B4 states a small error of about 4 degrees for its own 22" plan |
-| H-14 | Figure eight, 30° crossing + 22 × 18" (Bachmann: 76" × 39") | **does not close**: each loop misses by 2.20" (55.8). Size 75.8" × 37.9". The loop needs a leg of 9.65", the crossing measures 11.92" |
+| H-14 | Figure eight, 30° crossing + 22 × 18" (Bachmann: 76" × 39") | each loop misses by 0.34" (8.7) with X's 10"; with H1's 11.92" it would be 2.20" (55.8). The loop needs a leg of 9.65" |
 | H-15 | Figure eight, 45° crossing, 10 × 18" + 1 half per loop, 6" of straight on each leg end | misses by 0.08" (2.1) |
 | H-16 | Figure eight, 60° crossing, 10 × 18" per loop, 9" on each leg end | misses by 0.19" (4.7) |
 | H-17 | Figure eight, 90° crossing with its 2" pieces, 9 × 18" per loop, and 15" on each leg end (9" + 4 1/2" + 1 1/2") | closed |
 
-H-14 matters because Bachmann sells exactly this as a track pack (44487). Either slack in the joints absorbs the error, or the hobbyist length is wrong. The 30° crossing fits 22" curves (radius 22" needs a leg of 11.79"). Do not ship H-14 as an example plan; do not alter the crossing to make it fit. Measure it first.
+H-14 matters because Bachmann sells exactly this as a track pack (44487). X's length nearly closes it and H1's does not, so X is used. Against that, 11.92" fits 22" curves (they need a leg of 11.79"), and H1 gives it to 1/64". There may be two versions of the piece. Do not ship H-14 as an example plan. Measure it first.
 
 **Fit tolerance.** 1.5 mm and 1° for published pieces. 4 mm and 1° where a numbered turnout or a 30° crossing is in the loop. In all cases show the gap.
 
@@ -222,9 +223,9 @@ Only the 11 1/4" radius of the standard turnout is published. Everything else is
 | NS | CT | Name | Kind | Inches | L | Branch end x, y | θ | Drawing a, R | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | 44861 left, 44862 right | 44061 left, 44062 right | standard, 11 1/4" | turnout | 6.1 | 154.94 | 151.77, 38.28 | 30 | 8.89, 285.75 | R `pub`; L, θ and lead `der` (P) |
-| 44863 left, 44864 right |  | #4 | turnout | 6.2 | 157.48 | 153.92, 21.84 | 14.25 | 39.98, 223.52 | L and branch end `der` (P); θ `der` from "#4" |
-| 44859 left, 44860 right |  | #6 | turnout | 8.7 | 220.98 | 218.69, 26.16 | 9.53 | 18.49, 531.88 | L and branch end `der` (P); θ `der` from "#6" |
-| 44875 left, 44876 right |  | #6 single crossover, spacing 1 1/4" (31.75) | single crossover | 12.55 | 318.77 | 318.77, 31.75 | 0 | 20.47, 531.88 | L and spacing `der` (P); θ inside 9.53 `der` |
+| 44863 left, 44864 right |  | #4 | turnout | 6.25 | 158.75 | 155.96, 22.1 | 14.25 | 41.00, 223.52 | L and branch end `ret` (X); θ `der` from "#4" |
+| 44859 left, 44860 right |  | #6 | turnout | 8.87 | 225.3 | 223.27, 26.67 | 9.53 | 20.04, 531.88 | L and branch end `ret` (X); θ `der` from "#6" |
+| 44875 left, 44876 right |  | #6 single crossover, spacing 1 1/4" (31.75) | single crossover | 12.7 | 322.58 | 322.58, 31.75 | 0 | 22.38, 531.88 | L and spacing `ret` (X); θ inside 9.53 `der` |
 
 - **Standard.** The photograph gives straight 6.07", branch end 6.03", 1.54" on one reading and about 5.9", 1.44" on an earlier one. The plain 11 1/4" curve of 30° ends 1.507" to the side, so the angle fits. A lead of 0.35" is the middle of 0.2" to 0.4". The true L is probably a round number near 6" to 6 1/8"; none is published.
 - **#4.** Straight 6.18", branch end 6.06", 0.86". Packed with a straight of about 3".
@@ -264,8 +265,8 @@ The photographs give 2.63", 1.69", 1.51" and 1.19", error about ±0.05" (45°: �
 | N-4 | Standard turnout for one 11 1/4" curve | about 0.35" too long (the lead). No piece that short is made; it closes when a second standard turnout stands opposite |
 | N-5 | Standard turnout for straights | 6.1" is no E-Z length; nearest is 5" + 1 1/8" = 6.125" |
 | N-6 | Passing siding: standard turnout + 44801 the other way | spacing 3.014" (76.6), advance 11.6" (294.6), heading 0 |
-| N-7 | #4 + 44804 the other way (19", 15°); pair branch to branch | spacing 1.44" (36.7), heading left over -0.75°; pair spacing 1.72" (43.7) |
-| N-8 | #6 + 44825 the other way (17 1/2", 7.5°); pair branch to branch | no E-Z curve matches: 2.03° left over; pair spacing 2.06" (52.3) |
+| N-7 | #4 + 44804 the other way (19", 15°); pair branch to branch | spacing 1.45" (36.9), heading left over -0.75°; pair spacing 1.74" (44.2) |
+| N-8 | #6 + 44825 the other way (17 1/2", 7.5°); pair branch to branch | no E-Z curve matches: 2.03° left over; pair spacing 2.10" (53.3) |
 | N-9 | Figure eight, 30° crossing, 22 × 11 1/4" + 4 × 2 1/4" (Bachmann: 46.5" × 24") | straights next to the crossing: each loop misses by 1.06" (26.9). With each 2 1/4" moved one curve away from the crossing: 0.11" (2.7), size 49.1" × 23.5" |
 | N-10 | Figure eight, 60° crossing with its 1 1/8" pieces, 20 × 11 1/4" + 4 × 5" (B2) | each loop misses by 0.66" (16.7); without the 1 1/8" pieces by 1.29" (32.8) the other way |
 | N-11 | Figure eight, 90° crossing with its 1 1/8" pieces, 18 × 11 1/4" + 4 × 10" (Bachmann: 54" × 23.5") | each loop misses by 0.66" (16.8), size 56" × 23.5"; without the 1 1/8" pieces by 0.93" (23.6) the other way, size 54.4" |
@@ -274,6 +275,32 @@ The photographs give 2.63", 1.69", 1.51" and 1.19", error about ±0.05" (45°: �
 Bachmann's own recipes N-9 to N-11 do not close with these parts, as H-14 does not in HO. The product pages do not say whether the packed 1 1/8" pieces are used. Do not ship them as example plans, and do not alter parts to make them fit. In N-9 the pieces do close in another order.
 
 **Fit tolerance.** 1 mm and 1° for published pieces; 4 mm where a turnout or crossing is in the loop.
+
+### 2.7 Comparison with XTrackCAD
+
+Lengths in inches. A published value always wins. Where X and the earlier value agree within the error, X replaces a value scaled from a photograph. Where they do not, the packs Bachmann sells decide if they can; otherwise the earlier value stays and the part says that the sources disagree.
+
+| Piece | Earlier | X | Used | Why |
+|---|---|---|---|---|
+| HO standard, branch end | 10.5, 2.411 (published) | 10.375, 2.412 | earlier | published |
+| HO #4, branch end | 9.82, 1.59 | 9.781, 1.594 | X | agree; the earlier one was from a photo |
+| HO #5, branch end | 11.33, 1.64 | 11.34, 1.62 | X | same |
+| HO #6, length | 15.5 | 11.5 | earlier | H1 and the photo agree. X gives the length of its #5 |
+| HO wye, branch end | 11.375, ±0.81 | 11.34, ±0.762 | earlier | agree within the error |
+| HO #6 crossover | 21.25, spacing 2.375 | the same | both | agree |
+| HO 30° crossing | 11.92 | 10 | X | misses H-14 by 0.34" instead of 2.20" |
+| HO 45°, 60° crossing | 3, 3 | 5, 4 | earlier | the photos agree with 3". X lists other part numbers, probably the older, longer pieces |
+| HO 90° crossing | 2 (published) | 2 | both | agree |
+| N standard, length | 6.1 | 5 | earlier | the photo error is about 0.1", not 1.1". X has no straight before the curve |
+| N #4, length | 6.2 | 6.25 | X | agree |
+| N #6, length | 8.7 | 8.87 | X | agree about as well as a photo allows |
+| N #6 crossover, length | 12.55 | 12.7 | X | agree |
+| N 30° crossing | 2.625 | 3.5 | earlier | X misses N-9 by 1.90", the earlier one by 1.06" |
+| N 45° crossing | 1.7 | 2.5 | earlier | no pack to test it; the photo error is about 0.08" |
+| N 60° crossing | 1.5 | 2.5 | earlier | with the packed straights X misses N-10 by 1.52", the earlier one by 0.66"; without them X is closer, 0.42" |
+| N 90° crossing | 1.1875 | 1.25 | earlier | agree; X misses N-11 by slightly more |
+
+X also has an N #6 wye (44869). It is not loaded, because no page of Bachmann's was found for it.
 
 ## 3. Omitted
 
@@ -291,12 +318,12 @@ Lay the piece on graph paper, points end square to a line; read x along the stra
 
 | Priority | Piece | Measure |
 |---|---|---|
-| 1 | HO 44540 | leg length: 11.92" as reported, or about 9.65" as the figure eight needs? |
-| 1 | HO 44557, 44565, 44559 | L; x and y at the branch end (expected y 1.59", 1.64", 2.02") |
-| 1 | N 44861 | L (near 6.1"); branch end (expected 5.975", 1.507") |
-| 1 | N 44863, 44859 | L; branch end (expected y 0.86", 1.03") |
+| 1 | HO 44540 | leg length: 10" (X), 11.92" (H1), or about 9.65" as the figure eight needs? |
+| 1 | HO 44557, 44565, 44559 | L; x and y at the branch end (expected y 1.59", 1.62", 2.02"). For 44559: is L 15.5" (H1) or 11.5" (X)? |
+| 1 | N 44861 | L: 6.1" (P) or 5" (X)? Branch end (expected 5.975", 1.507") |
+| 1 | N 44863, 44859 | L; branch end (expected y 0.87", 1.05") |
 | 1 | N 44840 to 44843 | leg lengths |
-| 2 | N 44875 | L and track spacing (expected 12.55", 1.25") |
+| 2 | N 44875 | L and track spacing (expected 12.7", 1.25") |
 | 2 | HO 44569, 44575 | L; distance between the branch ends (expected 1.62"), track spacing |
 | 3 | Bumpers, 44470, 44579, truss bridge | length |
 | 3 | N roadbed; pier steps | width over the base; height of each pier |
@@ -313,11 +340,11 @@ Lay the piece on graph paper, points end square to a line; read x along the stra
 | **HO** | **all** | **46** | **36** | **1** | **9** | **5** |
 | N | Straights, bumpers, bridge | 13 | 13 | 0 | 0 | 4 |
 | N | Curves | 18 | 17 | 1 | 0 | 0 |
-| N | Turnouts, crossovers | 4 | 0 | 4 | 0 | 0 |
+| N | Turnouts, crossovers | 4 | 0 | 1 | 3 | 0 |
 | N | Crossings | 4 | 0 | 4 | 0 | 0 |
 | N | Turntables, pier sets | 2 | 2 | 0 | 0 | 1 |
-| **N** | **all** | **41** | **32** | **9** | **0** | **5** |
-| **Both** |  | **87** | **68** | **10** | **9** | **10** |
+| **N** | **all** | **41** | **32** | **6** | **3** | **5** |
+| **Both** |  | **87** | **68** | **7** | **12** | **10** |
 
 A row counts once: `ret` if any value needed for its shape is `ret`, else `der` if any is `der`. The drawing curve is not counted. Versions, hands and bulk numbers share a row.
 
@@ -325,7 +352,8 @@ A row counts once: `ret` if any value needed for its shape is `ret`, else `der` 
 
 Dimensions were taken as facts and tabulated anew; no pictures or texts were copied. Product photographs were only measured. Everything marked `der` and all closing checks were computed here.
 
-**Cleanroom log.** No source code, library or parameter file of any track planner was opened. Points to record:
+**Cleanroom log.** For the first edition of this file no source code, library or parameter file of any track planner was opened. Point 3 is a later exception. Points to record:
 
 1. H1 and two forum threads mention AnyRail. The author of H1 says that program's list of part numbers was one starting point, and that lengths were measured or collected. Only H1's lengths marked `ret` here are used, and part numbers were checked against Bachmann's own pages.
 2. One forum post advises buying a planning program for its Bachmann library. This was not followed up.
+3. At the project owner's request, the end positions of E-Z turnouts and crossings in XTrackCAD's parameter files (GPL) were read afterwards and compared, see 2.7. Six sizes were taken over as measurements: HO #4 and #5 branch ends, HO 30° crossing, N #4, N #6 and N #6 crossover. No file, text, drawing or code was copied. So these six are not a cleanroom result. This applies to E-Z Track only.
