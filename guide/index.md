@@ -113,9 +113,25 @@ The track data comes from the makers' catalogues where they publish it. The sign
 
 Atlas and Micro Engineering do not say where the branch of a turnout ends. Those ends are derived, and the curve is only drawn to meet them, so the planner gives no radius warning for such Atlas turnouts.
 
-Bachmann publishes the sizes of its straights, curves and standard HO turnout, but not of the numbered turnouts and most crossings. Those were measured by hobbyists or scaled from photos. A loop through one of them may miss by a few millimetres. The planner then tells you the gap and offers **Join**; the real track may still fit.
-
 Rails come in different heights, called codes. Track of different makers joins when **Allow mixed track** on the **Settings** tab is on. Where the codes differ, the list of warnings reminds you of the transition joiner.
+
+### Bachmann E-Z Track turnouts and crossings
+
+Bachmann publishes the sizes of its straights, curves, standard HO turnout and 90° HO crossing. The other turnouts and crossings are marked ≈: their sizes come from hobbyists, product photos and XTrackCAD's parts list, which do not always agree. Measure these before you build around them:
+
+| Piece | In the planner | What else is reported |
+|---|---|---|
+| HO 30° crossing | 10 in | 11.92 in, measured by a hobbyist. 10 in fits Bachmann's own figure eight better |
+| HO 45° and 60° crossings | 3 in | Older versions are longer |
+| HO #6 turnout | 15.5 in | 11.5 in in XTrackCAD |
+| N standard turnout | 6.1 in | 5 in in XTrackCAD |
+| N crossings | 1.19 to 2.63 in | XTrackCAD's are up to 1 in longer |
+
+The other numbered turnouts and the crossovers agree to about 0.2 in or better. Measure from one end of the roadbed to the other, without the plastic clips.
+
+A numbered turnout comes with a short trimmed straight. It goes on one leg, where the roadbeds would touch.
+
+If a loop misses by a little because of such a piece, the planner shows the gap and offers **Join**. The real track may still fit.
 
 ## Licence
 

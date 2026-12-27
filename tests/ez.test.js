@@ -49,8 +49,8 @@ test('every number of the tables is loaded or listed as left out, and marked as 
   assert.equal(D.partsFit(D.newDoc({ scale: 'H0' }).settings, part(ho('44371')), part(ho('44511'))), false, 'the flex is not E-Z Track');
 });
 test('branch ends of the turnouts', () => {
-  for (const [n, L, x, y, a] of [['44561', 228.6, 266.7, 61.25, 30], ['44557', 254, 249.43, 40.39, 14.25], ['44565', 292.1, 287.78, 41.66, 11.42], ['44559', 393.7, 393.19, 51.31, 9.53], ['44575', 539.75, 539.75, 60.33, 0]].map((r) => [ho(r[0]), ...r.slice(1)])
-    .concat([['44861', 154.94, 151.77, 38.28, 30], ['44863', 157.48, 153.92, 21.84, 14.25], ['44859', 220.98, 218.69, 26.16, 9.53], ['44875', 318.77, 318.77, 31.75, 0]].map((r) => [nn(r[0]), ...r.slice(1)]))) {
+  for (const [n, L, x, y, a] of [['44561', 228.6, 266.7, 61.25, 30], ['44557', 254, 248.44, 40.49, 14.25], ['44565', 292.1, 288.04, 41.15, 11.42], ['44559', 393.7, 393.19, 51.31, 9.53], ['44575', 539.75, 539.75, 60.33, 0]].map((r) => [ho(r[0]), ...r.slice(1)])
+    .concat([['44861', 154.94, 151.77, 38.28, 30], ['44863', 158.75, 155.96, 22.1, 14.25], ['44859', 225.3, 223.27, 26.67, 9.53], ['44875', 322.58, 322.58, 31.75, 0]].map((r) => [nn(r[0]), ...r.slice(1)]))) {
     const p = part(n), e = p.ends[p.kind === 'singleCrossover' ? 'D' : 'C'];
     close(p.ends.B[0], L, 0.01, n); close(e[0], x, 0.01, n); close(e[1], y, 0.01, n); close(e[2], a, 0.005, n);
   }
@@ -75,10 +75,10 @@ test('H-5 to H-9: the standard HO turnout', () => {
   r = pair(t); close(r.across, 4.823, 0.001); close(r.along, 21, 0.001); close(r.turn, 0, 1e-6);
 });
 test('H-10 to H-12, N-4 to N-8: turnouts with curves the other way', () => {
-  for (const [t, c, a, left, p] of [[ho('44557'), ho('44531'), 2.14, 0.75, 3.18], [ho('44565'), ho('44532'), 2.08, 0.17, 3.28], [ho('44559'), ho('44530'), 2.27, 0.47, 4.04], [nn('44863'), nn('44804'), 1.44, 0.75, 1.72]]) {
+  for (const [t, c, a, left, p] of [[ho('44557'), ho('44531'), 2.15, 0.75, 3.19], [ho('44565'), ho('44532'), 2.06, 0.17, 3.24], [ho('44559'), ho('44530'), 2.27, 0.47, 4.04], [nn('44863'), nn('44804'), 1.45, 0.75, 1.74]]) {
     const r = branch(t, [c, 'B']); close(r.across, a, 0.011, t); close(Math.abs(r.turn), left, 0.006, t); close(pair(t).across, p, 0.011, t);
   }
-  let r = branch(nn('44859'), [nn('44825'), 'B']); close(Math.abs(r.turn), 2.03, 0.006); close(pair(nn('44859')).across, 2.06, 0.011);
+  let r = branch(nn('44859'), [nn('44825'), 'B']); close(Math.abs(r.turn), 2.03, 0.006); close(pair(nn('44859')).across, 2.1, 0.011);
   r = branch(nn('44861'), [nn('44801'), 'B']); close(r.across, 3.014, 0.002); close(r.along, 11.6, 0.01); close(r.turn, 0, 1e-6);
   const c = nn('44801'), s = nn('44815'), t = nn('44861');
   r = reach([[t, 'A', 'C'], ...rep(5, c), s, ...rep(6, c), s]); close(Math.hypot(r.f, r.l) / IN, 0.35, 1e-6);
@@ -89,19 +89,19 @@ test('H-13 to H-17, N-9 to N-12: figure eights miss as the document says', () =>
   const c = ho('44501'), k = nn('44801');
   const eight = (x, legs, curves, miss, turn = 0, tol = 0.15) => { const r = loop(x, legs, curves); if (miss !== null) close(r.miss, miss, tol, x); close(r.turn, turn, 0.001, x); return r; };
   eight(ho('44540'), [], [...rep(14, ho('44503')), ho('44532')], null, 3.75);
-  const h14 = eight(ho('44540'), [], rep(11, c), 55.8);
+  const h14 = eight(ho('44540'), [], rep(11, c), 8.7);
   const h15 = eight(ho('44543'), [ho('44512'), ho('44512')], [...rep(10, c), ho('44531')], 2.1);
   eight(ho('44542'), [ho('44511')], rep(10, c), 4.7);
   eight(ho('44541'), [ho('44592/2'), ho('44511'), ho('44514'), ho('44592/1.5')], rep(9, c), 0, 0, 0.001);
   eight(nn('44840'), [nn('44829/2.25')], rep(11, k), 26.9);
   const n9 = eight(nn('44840'), [], [k, nn('44829/2.25'), ...rep(9, k), nn('44829/2.25'), k], 2.7);
-  eight(nn('44842'), [nn('44829/1.125'), nn('44811')], rep(10, k), 16.7); eight(nn('44842'), [nn('44811')], rep(10, k), 32.8);
+  const n10 = eight(nn('44842'), [nn('44829/1.125'), nn('44811')], rep(10, k), 16.7); eight(nn('44842'), [nn('44811')], rep(10, k), 32.8);
   eight(nn('44841'), [nn('44829/1.125'), nn('44815')], rep(9, k), 16.8); eight(nn('44841'), [nn('44815')], rep(9, k), 23.6);
   eight(nn('44843'), [nn('44829/2.25'), nn('44899/1.5')], [...rep(10, k), nn('44821')], 2.8);
 
   // Within the uncertainty the gap is offered, never closed by itself; beyond it nothing is said.
-  assert.deepEqual(nearMisses(h14.doc), []);
-  for (const [r, number] of [[h15, '44543'], [n9, '44840']]) {
+  assert.deepEqual(nearMisses(n10.doc), []);
+  for (const [r, number] of [[h14, '44540'], [h15, '44543'], [n9, '44840']]) {
     const [m, ...more] = nearMisses(r.doc);
     assert.deepEqual(more, []); assert.equal(m.part.number, number); close(m.distance, r.miss, 1e-9);
     const before = r.doc.joints.length;
