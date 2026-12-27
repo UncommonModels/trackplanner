@@ -13,10 +13,28 @@ function fit(start,path,goal){
     for(let a=0;a<3;a++){let k=a;for(let b=a;b<3;b++)if(Math.abs(M[b][a])>Math.abs(M[k][a]))k=b;[M[a],M[k]]=[M[k],M[a]];if(Math.abs(M[a][a])<1e-12)return null;for(let b=0;b<3;b++)if(b!==a){const f=M[b][a]/M[a][a];for(let c=a;c<4;c++)M[b][c]-=f*M[a][c]}}
     const l=[0,1,2].map(a=>M[a][3]/M[a][a]);ref.forEach(([i,j],n)=>{q[i][j]+=J[n][0]*l[0]+J[n][1]*l[1]+J[n][2]*l[2]})}
   const w=walk(start,q);return Math.hypot(goal[0]-w[0],goal[1]-w[1],wrap(goal[2]-w[2]))<1e-9&&q.every((s,i)=>s[1]>0&&Math.abs(s[1]-path[i][1])<Math.max(3,path[i][1]*0.03))?q:null}
+const NAMES={straight:'Straight',buffer:'Buffer stop',curve:'Curve',turnout:'Turnout',wye:'Wye turnout',curvedTurnout:'Curved turnout',threeway:'Three-way turnout',crossing:'Crossing',singleSlip:'Single slip',doubleSlip:'Double slip',singleCrossover:'Single crossover',doubleCrossover:'Double crossover',doubleStraight:'Double straight',doubleCurve:'Double curve',doubleCrossing:'Double-track crossing'};
+/** The maker's part number, or nothing when the field holds a description. */
+function code(text){
+  if(/^(?=.*\d)[\w.\-\/+&]{1,24}$/.test(text))return text;
+  const c=text.replace(/\([^)]*\)/g,'').replace(/ (Right|Left)$/,(_,h)=>'/'+h[0]).trim();
+  return /^[A-Z0-9][A-Z0-9.\-\/+& m]{0,23}$/.test(c)&&!/^(BUMPER|HXXXX)$/.test(c)?c:'';
+}
+/** A name made from the shape alone. */
+function title(row,c,inches){
+  const size=v=>inches?`${+(v/25.4).toFixed(2)} in`:`${+v.toFixed(1)} mm`,deg=v=>`${+Math.abs(v).toFixed(1)}°`,len=p=>p.reduce((n,s)=>n+(s[0]==='line'?s[1]:s[1]*Math.abs(s[2])*Math.PI/180),0),bits=[];
+  const paths=row.tracks?row.tracks.map(t=>t.path):[],main=row.length??(paths.length?len(paths[0]):0),k=NAMES[row.kind]+(row.side?` ${row.side}`:'');
+  if(row.kind==='curve'){const a=row.tracks?paths[0].filter(s=>s[0]==='arc').map(s=>s[1]):[row.radius];if(a.length)bits.push(`R ${size(Math.max(...a))}`);if(row.angle)bits.push(deg(row.angle))}
+  else{const turn=paths.slice(row.kind==='wye'?0:1).map(p=>p.reduce((n,s)=>n+(s[0]==='arc'?s[2]:0),0)).filter(v=>Math.abs(v)>0.05);bits.push(size(main));if(row.angle)bits.push(deg(row.angle));else if(turn.length&&/urnout|wye|threeway/.test(row.kind))bits.push(deg(turn[0]))}
+  return `${k} ${bits.join(', ')}`;
+}
 const left=[],index=[];let total=0;
 for(const T of TABLE){
-  const src=parse(P+'/'+T.file),have=new Set((T.native||[]).flatMap(n=>nat.get(n).parts.flatMap(p=>[p.number,...(p.aliases||[])]).map(norm))),parts=[],used=new Map();
-  const skip=(t,why)=>left.push([T.id,t.no||t.name,t.name,why]);
+  const src=parse(P+'/'+T.file);
+  // Sizes are named in the unit in which most straights are round.
+  const L0=src.parts.flatMap(t=>{const c=convert(t);return!c.err&&c.routes.length===1&&c.routes[0].path.length===1&&c.routes[0].path[0][0]==='line'?[c.routes[0].path[0][1]]:[]}),round=(v)=>Math.abs(v-Math.round(v))<0.02,inches=L0.filter(v=>round(v/25.4*8)).length>L0.filter(v=>round(v*2)).length;
+  const have=new Set((T.native||[]).flatMap(n=>nat.get(n).parts.flatMap(p=>[p.number,...(p.aliases||[])]).map(norm))),parts=[],used=new Map();
+  const skip=(t,why)=>left.push([T.id,code(t.no),why]);
   for(const t of src.parts){
     if(T.native&&t.no.split(/[\/,; ]+/).concat(t.no).some(n=>n&&have.has(norm(n))))continue;
     if(/^\W*$/.test(t.name+t.no))continue;
@@ -26,7 +44,8 @@ for(const T of TABLE){
     if(c.err){skip(t,c.err.startsWith('gap')?'its path has a gap':c.err==='no ends'?'no track ends':c.err==='easement'?'easement curve':'its path is incomplete');continue}
     const rs=c.routes.filter(r=>r.a>=0&&r.b>=0),table=/turn ?table|drehscheibe|transfer/i.test(t.name);
     if(table||c.ends.length>12){skip(t,'turntable or transfer table');continue}
-    let row={};const base={number:t.no||t.name,name:t.name||t.no};
+    let row={};// Only the shape and the maker's part number are taken over; descriptions are not.
+    const no=code(t.no),base={number:no,name:''};
     if(c.ends.length===1&&c.routes.length>=1&&c.routes[0].path.every(s=>s[0]==='line')){const len=c.routes[0].path.reduce((n,s)=>n+s[1],0);if(len<1){skip(t,'no length');continue}row={kind:'buffer',length:r3(len)}}
     else{
       if(c.unused.length||c.routes.length!==rs.length||!rs.length){skip(t,'some track ends are not connected');continue}
@@ -66,15 +85,15 @@ for(const T of TABLE){
       }
     }
     if(T.native&&T.native.some(n=>nat.get(n).parts.some(p=>p.kind===row.kind&&!row.tracks&&(row.kind==='curve'?Math.abs(p.radius-row.radius)<1&&Math.abs(p.angle-row.angle)<0.1:Math.abs(p.length-row.length)<1))))continue;
-    row={...base,...row};let key=row.number;const geo=JSON.stringify({...row,number:0,name:0});
-    if(used.has(key)){if(used.get(key).some(g=>g===geo)&&t.no){continue}used.get(key).push(geo);let k=2;while(used.has(`${key}/${k}`))k++;row.number=`${key}/${k}`;used.set(row.number,[geo])}else used.set(key,[geo]);
+    row={...base,...row};row.name=title(row,c,inches);if(!no)row.number=row.name;let key=row.number;const geo=JSON.stringify({...row,number:0,name:0});
+    if(used.has(key)){if(used.get(key).some(g=>g===geo))continue;used.get(key).push(geo);let k=2;while(used.has(`${key}/${k}`))k++;row.number=`${key}/${k}`;used.set(row.number,[geo])}else used.set(key,[geo]);
     parts.push(row);
   }
-  if(!parts.length){left.push([T.id,'*',T.line,'nothing usable']);continue}
+  if(!parts.length){left.push([T.id,'*','nothing usable']);continue}
   const fam=T.native?nat.get(T.native[0]).parts[0]:null;
   const nm=T.scale==='00'?'OO':T.scale.replace(/^H0/,'HO').replace('G2','G');
   const name=`${T.maker} ${T.line}`+(new RegExp(`(^|\\W)${nm.replace(/[^\w ]/g,'.')}($|\\W)`).test(T.line)||T.line.includes(nm)&&nm.length>1?'':` ${nm}`);
-  const lib={id:`x-${T.id}`,name,manufacturer:T.maker,scale:T.scale,gauge:GAUGE[T.scale],...(T.rails||fam?.rails===3?{rails:3}:{}),...(fam?{family:fam.family}:{}),status:'derived',sure:'Size from XTrackCAD',source:'XTrackCAD 5.3.1',license:'GPL-2.0-or-later',file:T.file,parts};
+  const lib={id:`x-${T.id}`,name,manufacturer:T.maker,scale:T.scale,gauge:GAUGE[T.scale],...(T.rails||fam?.rails===3?{rails:3}:{}),...(fam?{family:fam.family}:{}),status:'derived',sure:'Size from XTrackCAD',source:'XTrackCAD 5.3.1',license:'GPL-2.0-or-later',parts};
   const X=expandLibrary(lib).parts;X.forEach((p,i)=>{if(Object.keys(p.ends).length<3||mirrorFit(p,p))return;const q=X.find(q=>q!==p&&q.kind===p.kind&&mirrorFit(p,q));if(q)parts[i].mirror=q.number});
   const {parts:_,...head}=lib;writeFileSync(`${OUT}/${lib.id}.json`,JSON.stringify(head,null,2).replace(/\n}$/,',\n  "parts": [\n')+parts.map(p=>'    '+JSON.stringify(p)).join(',\n')+'\n  ]\n}\n');
   // The picker already says the scale.
@@ -82,6 +101,6 @@ for(const T of TABLE){
   index.push({id:lib.id,file:`xtrackcad/${lib.id}.json`,name,line:shown,manufacturer:T.maker,scale:T.scale,parts:parts.length,look:T.rails?'three':'plain'});total+=parts.length;
 }
 writeFileSync(`${OUT}/index.json`,'[\n'+index.map(i=>'  '+JSON.stringify(i)).join(',\n')+'\n]\n');writeFileSync(`${OUT}/left-out.json`,JSON.stringify(left));
-const w={};left.forEach(l=>w[l[3]]=(w[l[3]]||0)+1);console.log(index.length,'libraries',total,'pieces; left out',left.length,w);
+const w={};left.forEach(l=>w[l[2]]=(w[l[2]]||0)+1);console.log(index.length,'libraries',total,'pieces; left out',left.length,w);
 const seen=new Set(TABLE.map(t=>t.file));console.log('FILES NOT USED:',readdirSync(P).filter(f=>f.endsWith('.xtp')&&!seen.has(f)&&parse(P+'/'+f).parts.length).join(' | '));
-console.log('unusable:',left.filter(l=>l[1]==='*').map(l=>l[0]).join(' '));console.log(index.filter(i=>/more/.test(i.id)).map(i=>i.id+':'+i.parts).join(' '));
+console.log('unusable:',left.filter(l=>l[1]==='*').map(l=>l[0]).join(' '));

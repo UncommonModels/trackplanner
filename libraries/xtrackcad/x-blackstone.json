@@ -8,9 +8,8 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "HOn3-BlackStoneProTraxx.xtp",
   "parts": [
-    {"number":"B500100","name":"Straight 6.535 228mm","kind":"straight","length":228},
-    {"number":"B500200","name":"Curve 18.90R 480mm 22.5°","kind":"curve","radius":480,"angle":22.5}
+    {"number":"B500100","name":"Straight 228 mm","kind":"straight","length":228},
+    {"number":"B500200","name":"Curve R 480 mm, 22.5°","kind":"curve","radius":480,"angle":22.5}
   ]
 }

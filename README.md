@@ -83,7 +83,7 @@ Use published dimensions and name the source. Leave out what you cannot confirm.
 
 ## Licence
 
-MIT: see [LICENSE](LICENSE). The libraries in `libraries/xtrackcad/` are converted from the parameter files of XTrackCAD 5.3.1 and stay under its licence, the GNU GPL version 2 or later: see [libraries/xtrackcad/README.md](libraries/xtrackcad/README.md). The OMRIF schema in `docs/` has its own licence next to it. The Uncommon Models name and logo are not covered by the licence.
+MIT: see [LICENSE](LICENSE). The libraries in `libraries/xtrackcad/` are converted from the parameter files of XTrackCAD 5.3.1 and stay under its licence, the GNU GPL version 2 or later: see [libraries/xtrackcad/README.md](libraries/xtrackcad/README.md). Some pieces in the other libraries take their size from XTrackCAD too and say so in `sure`. The OMRIF schema in `docs/` has its own licence next to it. The Uncommon Models name and logo are not covered by the licence.
 
 Track Planner is independent. It is not affiliated with or endorsed by any track manufacturer or by the makers of other planning software.
 

@@ -8,13 +8,12 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "N-LifeLike Power-Loc.xtp",
   "parts": [
-    {"number":"433-7802","name":"Straight 5.00","kind":"straight","length":127},
-    {"number":"433-7807","name":"Power Link Adapter Str 2.5","kind":"straight","length":63.5},
-    {"number":"433-7803","name":"Curve 9.75R 30°","kind":"curve","radius":247.65,"angle":30},
-    {"number":"433-7806","name":"Terminal Curve 9.75R 30°","kind":"curve","radius":247.65,"angle":30},
-    {"number":"433-7811","name":"Turnout Left","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",127]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",247.65,30]]}],"mirror":"433-7810"},
-    {"number":"433-7810","name":"Turnout Right","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",127]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",247.65,-30]]}],"mirror":"433-7811"}
+    {"number":"433-7802","name":"Straight 127 mm","kind":"straight","length":127},
+    {"number":"433-7807","name":"Straight 63.5 mm","kind":"straight","length":63.5},
+    {"number":"433-7803","name":"Curve R 247.7 mm, 30°","kind":"curve","radius":247.65,"angle":30},
+    {"number":"433-7806","name":"Curve R 247.7 mm, 30°","kind":"curve","radius":247.65,"angle":30},
+    {"number":"433-7811","name":"Turnout left 127 mm, 30°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",127]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",247.65,30]]}],"mirror":"433-7810"},
+    {"number":"433-7810","name":"Turnout right 127 mm, 30°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",127]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",247.65,-30]]}],"mirror":"433-7811"}
   ]
 }

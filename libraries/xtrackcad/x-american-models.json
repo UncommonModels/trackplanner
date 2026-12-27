@@ -8,19 +8,18 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "S-AmericanModel.xtp",
   "parts": [
-    {"number":"T14812","name":"12\" Straight track","kind":"straight","length":304.8},
-    {"number":"T14821","name":"21\" R Curve Track S-42","kind":"curve","radius":533.4,"angle":30},
-    {"number":"T14824","name":"24\" R Curve Track S-48","kind":"curve","radius":609.6,"angle":30},
-    {"number":"T14827","name":"27\" R Curve Track S-54","kind":"curve","radius":685.8,"angle":30},
-    {"number":"T148C30","name":"30d Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":30,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",152.4]]},{"id":"t2","from":"C","to":"D","start":[10.2088,38.0999,-30],"path":[["line",152.4]]}]},
-    {"number":"T148C75","name":"75d Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":75,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",78.994]]},{"id":"t2","from":"C","to":"D","start":[29.2743,38.1512,-75],"path":[["line",78.994]]}]},
-    {"number":"T148L","name":"Left 27\" R Standard","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",22.1996],["arc",732.7515,15],["line",50.7355]]}],"mirror":"T148R"},
-    {"number":"T148R","name":"Right 27\" R Standard","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",22.1996],["arc",732.7515,-15],["line",50.7355]]}],"mirror":"T148L"},
-    {"number":"T148L-HT","name":"Left 27\" R Hand Throw","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",22.1996],["arc",732.7515,15],["line",50.7355]]}],"mirror":"T148R"},
-    {"number":"T148R-HT","name":"Right 27\" R Hand Throw","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",22.1996],["arc",732.7515,-15],["line",50.7355]]}],"mirror":"T148L"},
-    {"number":"T148L-PW","name":"Left 27\" R Powered","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",22.1996],["arc",732.7515,15],["line",50.7355]]}],"mirror":"T148R"},
-    {"number":"T148R-PW","name":"Right 27\" R Powered","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",22.1996],["arc",732.7515,-15],["line",50.7355]]}],"mirror":"T148L"}
+    {"number":"T14812","name":"Straight 12 in","kind":"straight","length":304.8},
+    {"number":"T14821","name":"Curve R 21 in, 30°","kind":"curve","radius":533.4,"angle":30},
+    {"number":"T14824","name":"Curve R 24 in, 30°","kind":"curve","radius":609.6,"angle":30},
+    {"number":"T14827","name":"Curve R 27 in, 30°","kind":"curve","radius":685.8,"angle":30},
+    {"number":"T148C30","name":"Crossing 6 in, 30°","kind":"crossing","crossings":[["main","t2"]],"angle":30,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",152.4]]},{"id":"t2","from":"C","to":"D","start":[10.2088,38.0999,-30],"path":[["line",152.4]]}]},
+    {"number":"T148C75","name":"Crossing 3.11 in, 75°","kind":"crossing","crossings":[["main","t2"]],"angle":75,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",78.994]]},{"id":"t2","from":"C","to":"D","start":[29.2743,38.1512,-75],"path":[["line",78.994]]}]},
+    {"number":"T148L","name":"Turnout left 12 in, 15°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",22.1996],["arc",732.7515,15],["line",50.7355]]}],"mirror":"T148R"},
+    {"number":"T148R","name":"Turnout right 12 in, 15°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",22.1996],["arc",732.7515,-15],["line",50.7355]]}],"mirror":"T148L"},
+    {"number":"T148L-HT","name":"Turnout left 12 in, 15°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",22.1996],["arc",732.7515,15],["line",50.7355]]}],"mirror":"T148R"},
+    {"number":"T148R-HT","name":"Turnout right 12 in, 15°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",22.1996],["arc",732.7515,-15],["line",50.7355]]}],"mirror":"T148L"},
+    {"number":"T148L-PW","name":"Turnout left 12 in, 15°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",22.1996],["arc",732.7515,15],["line",50.7355]]}],"mirror":"T148R"},
+    {"number":"T148R-PW","name":"Turnout right 12 in, 15°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["line",22.1996],["arc",732.7515,-15],["line",50.7355]]}],"mirror":"T148L"}
   ]
 }

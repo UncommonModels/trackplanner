@@ -135,4 +135,4 @@ If a loop misses by a little because of such a piece, the planner shows the gap 
 
 ## Licence
 
-{{ site.title }} is free software under the MIT licence. Many of its track libraries are converted from [XTrackCAD](https://sourceforge.net/projects/xtrkcad-fork/) and are under the GNU GPL, version 2 or later. The planner is not affiliated with XTrackCAD.
+{{ site.title }} is free software under the MIT licence. Many of its track libraries are converted from [XTrackCAD](https://sourceforge.net/projects/xtrkcad-fork/) and are under the GNU GPL, version 2 or later. Some pieces in the other libraries take their size from it too. The planner is not affiliated with XTrackCAD.

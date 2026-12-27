@@ -8,14 +8,13 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "7.25-MiniRailway.xtp",
   "parts": [
-    {"number":"Buf","name":"Buffer","kind":"straight","length":433.5},
-    {"number":"Str","name":"Straight","kind":"straight","length":1490},
-    {"number":"Crv 4.5/18","name":"Curve 4.5m 18deg","kind":"curve","radius":4500,"angle":18},
-    {"number":"Crv 9.4/8.4","name":"Curve I 9.4m 8.4deg","kind":"curve","radius":9400,"angle":8.4},
-    {"number":"Crv 15/5.6","name":"Curve A 15m 5.6deg","kind":"curve","radius":15000,"angle":5.6},
-    {"number":"Lft 18.8m 16.8d","name":"Left Turnout 18.8m 16.8deg","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",2980]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",9400,16.8]]}],"mirror":"Rgt 18.8m 16.8d"},
-    {"number":"Rgt 18.8m 16.8d","name":"Right Turnout 18.8m 16.8deg","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",2980]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",9400,-16.8]]}],"mirror":"Lft 18.8m 16.8d"}
+    {"number":"Straight 433.5 mm","name":"Straight 433.5 mm","kind":"straight","length":433.5},
+    {"number":"Straight 1490 mm","name":"Straight 1490 mm","kind":"straight","length":1490},
+    {"number":"Curve R 4500 mm, 18°","name":"Curve R 4500 mm, 18°","kind":"curve","radius":4500,"angle":18},
+    {"number":"Curve R 9400 mm, 8.4°","name":"Curve R 9400 mm, 8.4°","kind":"curve","radius":9400,"angle":8.4},
+    {"number":"Curve R 15000 mm, 5.6°","name":"Curve R 15000 mm, 5.6°","kind":"curve","radius":15000,"angle":5.6},
+    {"number":"Turnout left 2980 mm, 16.8°","name":"Turnout left 2980 mm, 16.8°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",2980]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",9400,16.8]]}],"mirror":"Turnout right 2980 mm, 16.8°"},
+    {"number":"Turnout right 2980 mm, 16.8°","name":"Turnout right 2980 mm, 16.8°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",2980]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",9400,-16.8]]}],"mirror":"Turnout left 2980 mm, 16.8°"}
   ]
 }

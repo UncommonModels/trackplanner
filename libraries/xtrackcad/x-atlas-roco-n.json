@@ -8,13 +8,12 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "N-AtlasRoco Code80 Track.xtp",
   "parts": [
-    {"number":"2569A","name":"90 Degree Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",33]]},{"id":"t2","from":"C","to":"D","start":[16.5,16.5,-90],"path":[["line",33]]}]},
-    {"number":"2569B","name":"Straight for Crossing","kind":"straight","length":45.5324},
-    {"number":"2550","name":"Left Remote Std #4 Switch","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",124.714]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",482.6,15]]}],"mirror":"2551"},
-    {"number":"2551","name":"Right Remote Std #4 Switch","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",124.714]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",482.6,-15]]}],"mirror":"2550"},
-    {"number":"2563","name":"Remote #4 3-Way WYE Switch","kind":"threeway","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",154.94]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",30.226],["arc",482.6,15]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",30.226],["arc",482.6,-15]]}]},
-    {"number":"2562","name":"#6 Double Slip","kind":"doubleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",186.436]]},{"id":"t2","from":"C","to":"D","start":[1.2857,15.4291,-9.5273],"path":[["line",186.4361]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",17.999562138876218],["arc",902.6107623993736,-9.5273],["line",18.00108658924908]]},{"id":"t4","from":"B","to":"C","leg":"right","path":[["line",18.001047030793984],["arc",902.6107641384131,-9.5273],["line",17.999622580420652]]}]}
+    {"number":"2569A","name":"Crossing 33 mm, 90°","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",33]]},{"id":"t2","from":"C","to":"D","start":[16.5,16.5,-90],"path":[["line",33]]}]},
+    {"number":"2569B","name":"Straight 45.5 mm","kind":"straight","length":45.5324},
+    {"number":"2550","name":"Turnout left 124.7 mm, 15°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",124.714]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",482.6,15]]}],"mirror":"2551"},
+    {"number":"2551","name":"Turnout right 124.7 mm, 15°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",124.714]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",482.6,-15]]}],"mirror":"2550"},
+    {"number":"2563","name":"Three-way turnout 154.9 mm, 15°","kind":"threeway","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",154.94]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["line",30.226],["arc",482.6,15]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",30.226],["arc",482.6,-15]]}]},
+    {"number":"2562","name":"Double slip 186.4 mm","kind":"doubleSlip","crossings":[["main","t2"]],"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",186.436]]},{"id":"t2","from":"C","to":"D","start":[1.2857,15.4291,-9.5273],"path":[["line",186.4361]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",17.999562138876218],["arc",902.6107623993736,-9.5273],["line",18.00108658924908]]},{"id":"t4","from":"B","to":"C","leg":"right","path":[["line",18.001047030793984],["arc",902.6107641384131,-9.5273],["line",17.999622580420652]]}]}
   ]
 }

@@ -8,15 +8,14 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "S_ACG_Pike-Master Track.xtp",
   "parts": [
-    {"number":"26300","name":"Straight 10\"","kind":"straight","length":273.05},
-    {"number":"26301","name":"Straight 4.25\"","kind":"straight","length":107.95},
-    {"number":"263xx","name":"Straight 6.25\"","kind":"straight","length":158.75},
-    {"number":"26310","name":"12\" Curve","kind":"curve","radius":381,"angle":45},
-    {"number":"26321","name":"Left Switch","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",273.05]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",381,45]]}],"mirror":"26320"},
-    {"number":"26320","name":"Right Switch","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",273.05]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",381,-45]]}],"mirror":"26321"},
-    {"number":"26322","name":"Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",215.9]]},{"id":"t2","from":"C","to":"D","start":[107.95,107.95,-90],"path":[["line",215.9]]}]},
-    {"number":"26302","name":"Terminal/Uncoupler","kind":"straight","length":273.05}
+    {"number":"26300","name":"Straight 10.75 in","kind":"straight","length":273.05},
+    {"number":"26301","name":"Straight 4.25 in","kind":"straight","length":107.95},
+    {"number":"263xx","name":"Straight 6.25 in","kind":"straight","length":158.75},
+    {"number":"26310","name":"Curve R 15 in, 45°","kind":"curve","radius":381,"angle":45},
+    {"number":"26321","name":"Turnout left 10.75 in, 45°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",273.05]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",381,45]]}],"mirror":"26320"},
+    {"number":"26320","name":"Turnout right 10.75 in, 45°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",273.05]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",381,-45]]}],"mirror":"26321"},
+    {"number":"26322","name":"Crossing 8.5 in, 90°","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",215.9]]},{"id":"t2","from":"C","to":"D","start":[107.95,107.95,-90],"path":[["line",215.9]]}]},
+    {"number":"26302","name":"Straight 10.75 in","kind":"straight","length":273.05}
   ]
 }

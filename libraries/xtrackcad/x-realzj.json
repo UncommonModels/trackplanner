@@ -8,11 +8,10 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "Z-RealZJ Track.xtp",
   "parts": [
-    {"number":"Z302-02","name":"Straight 110mm","kind":"straight","length":110},
-    {"number":"Z302-01","name":"Straight 220mm","kind":"straight","length":220},
-    {"number":"Z303-02","name":"Curved 195mm 45°","kind":"curve","radius":195,"angle":45},
-    {"number":"Z303-03","name":"Curved 220mm 45°","kind":"curve","radius":220,"angle":45}
+    {"number":"Z302-02","name":"Straight 110 mm","kind":"straight","length":110},
+    {"number":"Z302-01","name":"Straight 220 mm","kind":"straight","length":220},
+    {"number":"Z303-02","name":"Curve R 195 mm, 45°","kind":"curve","radius":195,"angle":45},
+    {"number":"Z303-03","name":"Curve R 220 mm, 45°","kind":"curve","radius":220,"angle":45}
   ]
 }

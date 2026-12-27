@@ -8,19 +8,18 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "G-Bachmann.xtp",
   "parts": [
-    {"number":"94651","name":"1' Straight","kind":"straight","length":304.8},
-    {"number":"94653","name":"4' Diameter","kind":"curve","radius":609.6,"angle":30},
-    {"number":"94654","name":"5' Diameter","kind":"curve","radius":762,"angle":30},
-    {"number":"94659","name":"4' Diameter Left-hand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",609.6,30]]}],"mirror":"94658"},
-    {"number":"94658","name":"4' Diameter Right-hand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",609.6,-30]]}],"mirror":"94659"},
-    {"number":"94511/611","name":"1' Straight","kind":"straight","length":304.8},
-    {"number":"94501/601","name":"4' Diameter","kind":"curve","radius":609.6,"angle":30},
-    {"number":"94358A","name":"90d Crossing","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"C","to":"D","start":[152.4,152.4,-90],"path":[["line",304.8]]}]},
-    {"number":"94358B","name":"90d Crossing Straight","kind":"straight","length":152.4},
-    {"number":"96214","name":"Crossing Gate","kind":"straight","length":304.8},
-    {"number":"94351","name":"4' Diameter Left-hand Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",609.6,30]]}],"mirror":"94658"},
-    {"number":"94352","name":"4' Diameter Right-hand Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",609.6,-30]]}],"mirror":"94659"}
+    {"number":"94651","name":"Straight 12 in","kind":"straight","length":304.8},
+    {"number":"94653","name":"Curve R 24 in, 30°","kind":"curve","radius":609.6,"angle":30},
+    {"number":"94654","name":"Curve R 30 in, 30°","kind":"curve","radius":762,"angle":30},
+    {"number":"94659","name":"Turnout left 12 in, 30°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",609.6,30]]}],"mirror":"94658"},
+    {"number":"94658","name":"Turnout right 12 in, 30°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",609.6,-30]]}],"mirror":"94659"},
+    {"number":"94511/611","name":"Straight 12 in","kind":"straight","length":304.8},
+    {"number":"94501/601","name":"Curve R 24 in, 30°","kind":"curve","radius":609.6,"angle":30},
+    {"number":"94358A","name":"Crossing 12 in, 90°","kind":"crossing","crossings":[["main","t2"]],"angle":90,"tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"C","to":"D","start":[152.4,152.4,-90],"path":[["line",304.8]]}]},
+    {"number":"94358B","name":"Straight 6 in","kind":"straight","length":152.4},
+    {"number":"96214","name":"Straight 12 in","kind":"straight","length":304.8},
+    {"number":"94351","name":"Turnout left 12 in, 30°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",609.6,30]]}],"mirror":"94658"},
+    {"number":"94352","name":"Turnout right 12 in, 30°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",304.8]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",609.6,-30]]}],"mirror":"94659"}
   ]
 }

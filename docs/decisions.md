@@ -141,7 +141,9 @@ Section numbers refer to `spec-modules.md`.
 
 ## XTrackCAD
 
-- `libraries/xtrackcad/` is converted by `tools/xtrackcad/import.mjs` and stays under the GPL. Libraries called "more" hold only pieces that ours lack, and share their family, so that both join.
+- `libraries/xtrackcad/` is converted by `tools/xtrackcad/import.mjs` and stays under the GPL. Only shapes and part numbers are taken over; names are made from the shape.
+- 126 pieces that our own libraries lacked were added to them with the size from XTrackCAD, at the project owner's request. They are marked ≈ with `sure: "Size from XTrackCAD"`. Only the measurements come from there; the names are ours. Rows marked **omit** in the `track-data` files for want of a length may therefore be loaded. Left out: pieces we had under another number, and cut-to-length placeholders.
+- Atlas HO 0573 and 0574 are 25° and 30° as in Atlas's list; XTrackCAD has them the other way round. Atlas N 2720 is a right-hand turnout in Atlas's list and a left-hand one in XTrackCAD.
 - All pieces of ours that XTrackCAD has as well were compared with it. Differences above 1 mm were looked up in the makers' documents: `track-check.md`. One error of ours was found, the FasTrack O72 wye.
 
 ## Generic and custom turnouts

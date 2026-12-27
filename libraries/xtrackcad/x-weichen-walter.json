@@ -8,13 +8,12 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "Z-Weichen-Walter.xtp",
   "parts": [
-    {"number":"1220.EW.8562","name":"Left Turnout","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",110.0074]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",489.9914,13]]}],"mirror":"1220.EW.8563"},
-    {"number":"1220.EW.8563","name":"Right Turnout","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",110.0074]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",489.9914,-13]]}],"mirror":"1220.EW.8562"},
-    {"number":"1220.IBW.8568","name":"Curved Left Turnout","kind":"curvedTurnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",24.9936],["arc",194.9958,30]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",194.9958,30]]}],"mirror":"1220.IBW.8569"},
-    {"number":"1220.IBW.8569","name":"Curved Right Turnout","kind":"curvedTurnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",24.9936],["arc",194.9958,-30]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",194.9958,-30]]}],"mirror":"1220.IBW.8568"},
-    {"number":"1220.DW.8562","name":"3-Way Turnout (left/right)","kind":"threeway","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",135.226]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",489.9914,13]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",25],["arc",489.9914,-13]]}],"mirror":"1220.DW.8563"},
-    {"number":"1220.DW.8563","name":"3-Way Turnout(right/left)","kind":"threeway","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",135.226]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",489.9914,-13]]},{"id":"t3","from":"A","to":"D","leg":"left","path":[["line",25],["arc",489.9914,13]]}],"mirror":"1220.DW.8562"}
+    {"number":"1220.EW.8562","name":"Turnout left 110 mm, 13°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",110.0074]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",489.9914,13]]}],"mirror":"1220.EW.8563"},
+    {"number":"1220.EW.8563","name":"Turnout right 110 mm, 13°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",110.0074]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",489.9914,-13]]}],"mirror":"1220.EW.8562"},
+    {"number":"1220.IBW.8568","name":"Curved turnout left 127.1 mm, 30°","kind":"curvedTurnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",24.9936],["arc",194.9958,30]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",194.9958,30]]}],"mirror":"1220.IBW.8569"},
+    {"number":"1220.IBW.8569","name":"Curved turnout right 127.1 mm, 30°","kind":"curvedTurnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",24.9936],["arc",194.9958,-30]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",194.9958,-30]]}],"mirror":"1220.IBW.8568"},
+    {"number":"1220.DW.8562","name":"Three-way turnout 135.2 mm, 13°","kind":"threeway","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",135.226]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",489.9914,13]]},{"id":"t3","from":"A","to":"D","leg":"right","path":[["line",25],["arc",489.9914,-13]]}],"mirror":"1220.DW.8563"},
+    {"number":"1220.DW.8563","name":"Three-way turnout 135.2 mm, 13°","kind":"threeway","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",135.226]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",489.9914,-13]]},{"id":"t3","from":"A","to":"D","leg":"left","path":[["line",25],["arc",489.9914,13]]}],"mirror":"1220.DW.8562"}
   ]
 }

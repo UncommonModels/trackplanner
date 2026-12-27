@@ -8,14 +8,13 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "ME Models(Lego Track).xtp",
   "parts": [
-    {"number":"S8","name":"Straight Track (S8/64mm)","kind":"straight","length":64},
-    {"number":"S16","name":"Straight Track (S16/128mm)","kind":"straight","length":128},
-    {"number":"S32","name":"Straight Track (S32/256mm)","kind":"straight","length":256},
-    {"number":"R56","name":"Curve Track R56/448mm 22.5d","kind":"curve","radius":448,"angle":22.5},
-    {"number":"R72","name":"Curve Track R72/576mm 22.5d","kind":"curve","radius":576,"angle":22.5},
-    {"number":"R88","name":"Curve Track R88/704mm 11.25d","kind":"curve","radius":704,"angle":11.25},
-    {"number":"R104","name":"Curve Track R104/832mm 11.25d","kind":"curve","radius":832,"angle":11.25}
+    {"number":"S8","name":"Straight 64 mm","kind":"straight","length":64},
+    {"number":"S16","name":"Straight 128 mm","kind":"straight","length":128},
+    {"number":"S32","name":"Straight 256 mm","kind":"straight","length":256},
+    {"number":"R56","name":"Curve R 448 mm, 22.5°","kind":"curve","radius":448,"angle":22.5},
+    {"number":"R72","name":"Curve R 576 mm, 22.5°","kind":"curve","radius":576,"angle":22.5},
+    {"number":"R88","name":"Curve R 704 mm, 11.3°","kind":"curve","radius":704,"angle":11.25},
+    {"number":"R104","name":"Curve R 832 mm, 11.3°","kind":"curve","radius":832,"angle":11.25}
   ]
 }

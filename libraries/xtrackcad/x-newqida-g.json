@@ -8,12 +8,11 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "Newqida.xtp",
   "parts": [
-    {"number":"78010","name":"Straight 300mm","kind":"straight","length":312.5},
-    {"number":"78020","name":"Curved 650mm 30°","kind":"curve","radius":623.5,"angle":30},
-    {"number":"Custom","name":"Curved 650mm 15°","kind":"curve","radius":623.5,"angle":15},
-    {"number":"78030","name":"Manual Switch RightHand","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",312.5]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",623.5,-30]]}],"mirror":"78031"},
-    {"number":"78031","name":"Manual Switch LeftHand","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",312.5]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",623.5,30]]}],"mirror":"78030"}
+    {"number":"78010","name":"Straight 312.5 mm","kind":"straight","length":312.5},
+    {"number":"78020","name":"Curve R 623.5 mm, 30°","kind":"curve","radius":623.5,"angle":30},
+    {"number":"Curve R 623.5 mm, 15°","name":"Curve R 623.5 mm, 15°","kind":"curve","radius":623.5,"angle":15},
+    {"number":"78030","name":"Turnout right 312.5 mm, 30°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",312.5]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",623.5,-30]]}],"mirror":"78031"},
+    {"number":"78031","name":"Turnout left 312.5 mm, 30°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",312.5]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",623.5,30]]}],"mirror":"78030"}
   ]
 }

@@ -14,7 +14,7 @@ const crossover = (p, q = p) => { const r = reach([[p, 'A', 'C'], [q, 'C', 'A']]
 const branchThen = (t, ...rest) => { const r = reach([[t, 'A', 'C'], ...rest]); return { across: Math.abs(r.l), along: r.f, turn: r.turn }; };
 
 test('counts, full maker names, rail heights and marks', () => {
-  const want = { 'atlas-n-55': [37, 55], 'atlas-n-65': [17, 65], 'atlas-n-80': [15, 80], 'atlas-ho-83': [23, 83], 'atlas-ho-100': [16, 100], 'atlas-ho-true': [13, 83], 'micro-trains-z': [12, 55], 'atlas-z-55': [2, 55], 'micro-engineering-n-55': [7, 55], 'micro-engineering-n-70': [5, 70] };
+  const want = { 'atlas-n-55': [50, 55], 'atlas-n-65': [22, 65], 'atlas-n-80': [36, 80], 'atlas-ho-83': [45, 83], 'atlas-ho-100': [38, 100], 'atlas-ho-true': [15, 83], 'micro-trains-z': [12, 55], 'atlas-z-55': [4, 55], 'micro-engineering-n-55': [7, 55], 'micro-engineering-n-70': [5, 70] };
   for (const [k, [n, code]] of Object.entries(want)) { const l = lib(k); assert.equal(l.parts.length, n, k); assert.ok(l.parts.every((p) => p.code === code), k); assert.match(l.name, /^(Atlas|Micro-Trains|Micro Engineering) /); }
   for (const n of ['2050', '2011', '2031']) assert.equal(part(a55(n)).status, 'derived');
   for (const n of ['2010', '2002', '2030']) assert.equal(part(a55(n)).status, 'published');
@@ -24,11 +24,11 @@ test('counts, full maker names, rail heights and marks', () => {
 test('every number of the tables is loaded or listed as left out', () => {
   const text = readText('docs/track-data-more.md').split('## 7. Omitted')[0], sections = { 'atlas-n-55': ['## 1.', '## 2.'], 'atlas-n-65': ['## 2.', '## 3.'], 'atlas-n-80': ['## 3.', '## 4.'] };
   for (const [k, [from, to]] of Object.entries(sections)) {
-    const L = lib(k), known = new Set(L.parts.flatMap((p) => [p.number, ...(p.aliases || [])])), out = new Set(L.omitted.flatMap((o) => o.numbers));
+    const L = lib(k), known = new Set(L.parts.flatMap((p) => [p.number, ...(p.aliases || [])])), out = new Set((L.omitted || []).flatMap((o) => o.numbers)), theirs = (n) => L.parts.some((p) => (p.number === n || p.aliases?.includes(n)) && p.sure === 'Size from XTrackCAD');
     for (const l of text.slice(text.indexOf(`\n${from}`), text.indexOf(`\n${to}`)).split('\n')) {
       const c = l.split('|').map((s) => s.trim());
       if (!/^\d{4}/.test(c[1] || '')) continue;
-      for (const n of c[1].match(/\d{4}(\/[\d.]+)?/g)) assert.ok(l.includes('**omit**') ? out.has(n) && !known.has(n) : known.has(n), `${k} ${n}`);
+      for (const n of c[1].match(/\d{4}(\/[\d.]+)?/g)) assert.ok(l.includes('**omit**') ? out.has(n) !== theirs(n) && known.has(n) === theirs(n) : known.has(n), `${k} ${n}`);
     }
   }
 });

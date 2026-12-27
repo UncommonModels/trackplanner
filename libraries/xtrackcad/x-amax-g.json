@@ -8,11 +8,10 @@
   "sure": "Size from XTrackCAD",
   "source": "XTrackCAD 5.3.1",
   "license": "GPL-2.0-or-later",
-  "file": "G-NQD-AMAX Plastic.xtp",
   "parts": [
-    {"number":"78010","name":"Straight 300mm","kind":"straight","length":300},
-    {"number":"78020","name":"Curved 650mm 30°","kind":"curve","radius":650,"angle":30},
-    {"number":"78030","name":"Manual Switch RightHand","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",300]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",650,-30]]}],"mirror":"78031"},
-    {"number":"78031","name":"Manual Switch LeftHand","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",300]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",650,30]]}],"mirror":"78030"}
+    {"number":"78010","name":"Straight 300 mm","kind":"straight","length":300},
+    {"number":"78020","name":"Curve R 650 mm, 30°","kind":"curve","radius":650,"angle":30},
+    {"number":"78030","name":"Turnout right 300 mm, 30°","kind":"turnout","side":"right","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",300]]},{"id":"t2","from":"A","to":"C","leg":"right","path":[["arc",650,-30]]}],"mirror":"78031"},
+    {"number":"78031","name":"Turnout left 300 mm, 30°","kind":"turnout","side":"left","tracks":[{"id":"main","from":"A","to":"B","start":[0,0,0],"path":[["line",300]]},{"id":"t2","from":"A","to":"C","leg":"left","path":[["arc",650,30]]}],"mirror":"78030"}
   ]
 }

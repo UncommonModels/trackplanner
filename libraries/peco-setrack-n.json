@@ -5,7 +5,7 @@
   "scale": "N",
   "gauge": 9,
   "spacing": 35.5,
-  "source": "Peco product pages, read from search extracts",
+  "source": "Peco product pages, read from search extracts, some pieces from XTrackCAD",
   "parts": [
     {"number": "ST-1", "name": "Standard straight", "kind": "straight", "length": 87},
     {"number": "ST-11", "name": "Double straight", "kind": "straight", "length": 174},
@@ -18,6 +18,16 @@
     {"number": "ST-5", "name": "Turnout right, 1st radius", "kind": "turnout", "side": "right", "length": 87, "radius": 228, "angle": 22.5, "mirror": "ST-6"},
     {"number": "ST-6", "name": "Turnout left, 1st radius", "kind": "turnout", "side": "left", "length": 87, "radius": 228, "angle": 22.5, "mirror": "ST-5", "status": "derived", "note": "Mirror image of ST-5"},
     {"number": "ST-50", "name": "Crossing right", "kind": "crossing", "side": "right", "length": 87, "angle": 22.5, "mirror": "ST-51", "status": "derived", "note": "Length of the second route derived"},
-    {"number": "ST-51", "name": "Crossing left", "kind": "crossing", "side": "left", "length": 87, "angle": 22.5, "mirror": "ST-50", "status": "derived", "note": "Mirror image of ST-50"}
+    {"number": "ST-51", "name": "Crossing left", "kind": "crossing", "side": "left", "length": 87, "angle": 22.5, "mirror": "ST-50", "status": "derived", "note": "Mirror image of ST-50"},
+    {"number": "ST-2", "name": "Straight 58 mm", "kind": "straight", "length": 58, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "ST-43", "name": "Straight 22 mm", "kind": "straight", "length": 22, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "ST-4", "name": "Curve R 228 mm, 11.3°", "kind": "curve", "radius": 228, "angle": 11.25, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "ST-47", "name": "Curve R 263.5 mm, 11.3°", "kind": "curve", "radius": 263.5, "angle": 11.25, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "ST-16", "name": "Curve R 298.5 mm, 22.5°", "kind": "curve", "radius": 298.5, "angle": 22.5, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "ST-18", "name": "Curve R 333.4 mm, 22.5°", "kind": "curve", "radius": 333.4, "angle": 22.5, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "ST-19", "name": "Curve R 333.4 mm, 45°", "kind": "curve", "radius": 333.4, "angle": 45, "status": "derived", "sure": "Size from XTrackCAD"},
+    {"number": "ST-44", "name": "Curved turnout right 139.2 mm, 33.8°", "kind": "curvedTurnout", "side": "right", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",22],["arc",298.5,-22.5]]},{"id": "t2", "from": "A", "to": "C", "leg": "right", "path": [["arc",263.5,-33.75]]}], "status": "derived", "sure": "Size from XTrackCAD", "mirror": "ST-45"},
+    {"number": "ST-45", "name": "Curved turnout left 139.2 mm, 33.8°", "kind": "curvedTurnout", "side": "left", "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",22],["arc",298.5,22.5]]},{"id": "t2", "from": "A", "to": "C", "leg": "left", "path": [["arc",263.5,33.75]]}], "status": "derived", "sure": "Size from XTrackCAD", "mirror": "ST-44"},
+    {"number": "ST-7", "name": "Crossing 91 mm, 25°", "kind": "crossing", "crossings": [["main", "t2"]], "angle": 25, "tracks": [{"id": "main", "from": "A", "to": "B", "start": [0,0,0], "path": [["line",91]]},{"id": "t2", "from": "C", "to": "D", "start": [4.263,19.2291,-25], "path": [["line",91]]}], "status": "derived", "sure": "Size from XTrackCAD"}
   ]
 }
