@@ -124,7 +124,7 @@ export function design(given, { min = 0, say = (v) => `${v.toFixed(1)} mm` } = {
       derived.slipTangent = T; derived.drawRadius = R;
       if (!(T > 0)) add('V-12', 'error', 'toe', 'The frog toe leaves no room for the slip');
       else if (T >= m) add('V-12', 'error', 'leg1', `The slip track needs half tracks longer than ${say(T)}`);
-      if (R < min) add('V-8', 'warning', 'angle', `The slip has a radius of ${say(R)}, below the smallest one allowed in this plan`);
+      if (R < min) add('V-8', 'warning', 'angle', `The slip has a radius of ${say(R)}, below the minimum of this plan`);
       const bend = (q) => [...line(rest), ...arc(R, q * theta), ...line(rest)];
       tracks.push({ id: 'slip1', from: 'A', to: 'D', leg: sg > 0 ? 'left' : 'right', path: bend(sg) });
       if (type === 'doubleSlip') tracks.push({ id: 'slip2', from: 'C', to: 'B', leg: sg > 0 ? 'right' : 'left', path: bend(-sg) });
@@ -134,7 +134,7 @@ export function design(given, { min = 0, say = (v) => `${v.toFixed(1)} mm` } = {
 
   // ---- everything that starts with points ----
   const f = set('frontTail', 2 * G, 'ours'), lead = set('lead', known?.lead ?? 1.9 * GN, known ? why : 'ours'), p = set('spacing', table ? table.spacing * IN : 3.5 * G, 'ours');
-  if (!known && from.lead === 'ours') add('V-0', 'info', 'lead', `NMRA has no table for ${hasTable(scale) ? `#${+n.toFixed(2)}` : 'this scale'}. The lead is a rough default of this planner`);
+  if (!known && from.lead === 'ours') add('V-0', 'info', 'lead', `NMRA has no table for ${hasTable(scale) ? `#${+n.toFixed(2)}` : 'this scale'}. The lead is our own estimate`);
   set('closureRadius', known ? known.rail - G / 2 : null, why);
   // The tables say nothing about curves that share the turn between two branches.
   const Rc = ['wye'].includes(type) && from.closureRadius !== 'user' ? null : v.closureRadius;
@@ -142,7 +142,7 @@ export function design(given, { min = 0, say = (v) => `${v.toFixed(1)} mm` } = {
   derived.icl = icl;
   if (!(icl > 0)) { add('V-4', 'error', 'lead', 'The branch would leave the track outside the piece: lengthen the lead or the front tail'); return done(null); }
   if (from.closureRadius === 'user' && Rc / (2 * n) > GN) add('V-9', 'warning', 'closureRadius', 'This curve would run into the frog: radius and angle do not fit together');
-  if (Rc !== null && Rc < min) add('V-8', 'warning', 'closureRadius', `The closure radius of ${say(Rc)} is below the smallest one allowed in this plan`);
+  if (Rc !== null && Rc < min) add('V-8', 'warning', 'closureRadius', `The closure radius of ${say(Rc)} is below the minimum of this plan`);
   const T = Math.max(1e-6, Math.min(icl, GN - v.toe));
   if (!(GN - v.toe > 0)) { add('V-1', 'error', 'toe', 'The frog toe is longer than the frog leaves room for'); return done(null); }
   derived.drawStart = icl - T;
@@ -218,7 +218,7 @@ function curved(input, { G, v, from, derived, add, done, min, say, set, set0 }) 
     else if (a <= least) add('V-11', 'error', k, `Must be more than ${least.toFixed(2)}°, where the frog is`);
     else if ((a - least) * RAD * R < heel - 1e-6) add('V-6', 'warning', k, 'Little room behind the frog to cut the rails');
   }
-  if (R1 < min) add('V-8', 'warning', 'innerRadius', `The inner radius is below the smallest one allowed in this plan, ${say(min)}`);
+  if (R1 < min) add('V-8', 'warning', 'innerRadius', `The inner radius is below the minimum of this plan, ${say(min)}`);
   const left = input.side !== 'right', side = left ? 'left' : 'right', turn = (p) => (left ? p : mirrored(p));
   return done({ kind: 'curvedTurnout', side, angle: +frog.angle.toFixed(4), innerRadius: R1, radius: R2, tracks: [
     { id: 'main', from: 'A', to: 'B', start: [0, 0, 0], path: turn([...line(s), ...arc(R2, a2)]) }, { id: side, from: 'A', to: 'C', leg: side, path: turn(arc(R1, a1)) }] });
@@ -253,13 +253,13 @@ function measured(input, { G, v, from, derived, add, done, error, min, say }) {
     const [o, i] = ['B', 'C'].map((k) => (paths[k].find((q) => q[0] === 'arc') || [0, Infinity])[1]);
     if (!(i < o)) add('V-11', 'error', 'C.a', 'The inner track must curve more sharply than the outer one');
     else { const f = curvedFrog(i, o, G); if (f) Object.assign(derived, { angle: f.angle, frogNumber: f.n }); }
-    if (i < min) add('V-8', 'warning', 'C.a', `The inner curve comes out at a radius of ${say(i)}, below the smallest one allowed in this plan`);
+    if (i < min) add('V-8', 'warning', 'C.a', `The inner curve comes out at a radius of ${say(i)}, below the minimum of this plan`);
   }
   if (type === 'wye' && !error()) { const a = E.B[2] + E.C[2]; derived.angle = a; derived.frogNumber = frogNumber(a); }
   if (error()) return done(null);
   // Only typed closure radii count for warnings; the drawn curve is ours.
   const R = ok(input.closureRadius) ? input.closureRadius : type === 'curved' ? undefined : null, start = [0, 0, 0];
-  if (ok(input.closureRadius)) { from.closureRadius = 'user'; if (R < min) add('V-8', 'warning', 'closureRadius', 'The closure radius is below the smallest one allowed in this plan'); }
+  if (ok(input.closureRadius)) { from.closureRadius = 'user'; if (R < min) add('V-8', 'warning', 'closureRadius', 'The closure radius is below the minimum of this plan'); }
   const tr = (id, to, leg, path, first) => ({ id, from: 'A', to, leg, ...(first ? { start } : {}), path }), common = { kind: KINDS[type] || type, checkRadius: R };
   const angle = +(derived.angle ?? E.C[2]).toFixed(4);
   if (type === 'wye') return done({ ...common, angle, tracks: [tr('left', 'B', 'left', paths.B, true), tr('right', 'C', 'right', paths.C)] });
@@ -290,7 +290,7 @@ const LABELS = { angle: 'frog angle', lead: 'lead', closureRadius: 'closure radi
 export function origins(r) {
   const by = (w) => Object.keys(r.from).filter((k) => r.from[k] === w && LABELS[k]).map((k) => LABELS[k]), table = r.derived.table;
   if (r.input.mode === 'ends') return [['Measured', ['ends of the tracks']], ['Drawn by this planner', ['the curve between them']]];
-  return [[`NMRA ${table}`, by('nmra')], [`Estimated between NMRA ${table} rows`, by('near')], ['Defaults of this planner', by('ours')], ['Computed', by('derived')], ['Typed', by('user')]].filter(([, l]) => l.length);
+  return [[`NMRA ${table}`, by('nmra')], [`Estimated between NMRA ${table} rows`, by('near')], ['Our defaults', by('ours')], ['Computed', by('derived')], ['Typed', by('user')]].filter(([, l]) => l.length);
 }
 export const originText = (r) => origins(r).map(([t, l]) => `${t}: ${l.join(', ')}`).join('. ');
 

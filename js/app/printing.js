@@ -32,7 +32,7 @@ export async function printDialog(ui, one = null) {
     layout = layoutPages(b, { paper: paper.value, custom: paper.value === 'own' ? [pw.current, pt.current] : undefined, landscape: side.value === 'l', margin: margin.current, overlap: overlap.current, scale: scale.value === 'fit' ? 'fit' : scale.value === 'own' ? 1 / own.current : +scale.value });
     info.classList.toggle('warn', !!layout.error);
     if (layout.error) { info.textContent = `${layout.error}.`; box.replaceChildren(); layout = null; return; }
-    if (layout.pages.length > 600) { info.textContent = `That would be ${layout.pages.length} pages. Choose a smaller scale.`; info.classList.add('warn'); layout = null; box.replaceChildren(); return; }
+    if (layout.pages.length > 600) { info.textContent = `${layout.pages.length} pages is too many. Choose a smaller scale.`; info.classList.add('warn'); layout = null; box.replaceChildren(); return; }
     const last = layout.pages.at(-1), W = last.x + last.w - b.x1, T = last.y + last.h - b.y1, unit = Math.max(W, T) / 100;
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', `${n4(b.x1 - unit)} ${n4(b.y1 - unit)} ${n4(W + 2 * unit)} ${n4(T + 2 * unit)}`);
@@ -54,7 +54,7 @@ export async function printDialog(ui, one = null) {
       svg.append(g);
     }
     box.replaceChildren(svg);
-    info.textContent = `${layout.cols} × ${layout.rows} sheets at ${ratioText(layout.scale)}; ${chosen.length} will be printed. Click a page to leave it out.`;
+    info.textContent = `${layout.cols} × ${layout.rows} sheets at ${ratioText(layout.scale)}; ${chosen.length} to print. Click a page to leave it out.`;
   }
   drawPlan();
   sel.input.addEventListener('change', () => { drawPlan(); draw(); });

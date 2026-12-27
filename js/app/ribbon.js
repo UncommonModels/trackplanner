@@ -3,7 +3,6 @@ import { h, $, keyText, selectBox } from './dom.js';
 import { icon } from './icons.js';
 import { gridSizes, formatExact } from '../core/units.js';
 import { TABS, CONTEXT_TABS } from './commands.js';
-import { anyScale } from './library-browser.js';
 
 export class Ribbon {
   constructor(app, commands) {
@@ -80,14 +79,14 @@ export class Ribbon {
   }
   /** Arrows appear only where the commands are wider than the window. */
   fit() {
-    const { body, arrows } = this, open = [...body.querySelectorAll('.libbtn.front')], rest = body.querySelector('.libmore');
+    const { body, arrows } = this, open = [...body.querySelectorAll('.libchip')], rest = body.querySelector('.libmore');
     for (const a of arrows) a.hidden = true;
     if (rest) {
       // Open libraries that do not fit are one click away in the list of all.
       open.forEach((b) => { b.hidden = false; }); rest.hidden = true;
       const spare = open.filter((b) => !b.classList.contains('on'));
       let n = 0;
-      while (body.scrollWidth > body.clientWidth && spare.length) { spare.pop().hidden = true; rest.hidden = false; rest.textContent = `${++n} more open`; }
+      while (body.scrollWidth > body.clientWidth && spare.length) { spare.pop().hidden = true; rest.hidden = false; rest.textContent = `+${++n}`; rest.setAttribute('aria-label', `${n} more`); }
     }
     if (body.scrollWidth > body.clientWidth + 1) for (const a of arrows) a.hidden = false;
     this.edges();
@@ -101,12 +100,8 @@ export class Ribbon {
   libraryGroups() {
     const { app } = this;
     if (!app.libraryIndex) return [];
-    const any = anyScale(app), ids = new Set(any.map((l) => l.id)), open = app.openLibs.filter((id) => !ids.has(id)).map((id) => ({ library: id, label: app.libs.get(id).name, tip: 'Show this library in the palette', front: true }));
-    return [
-      ['Find', ['browseLibraries']], ['Your own', ['customTurnout', 'importParts', 'exportParts']],
-      ['Any scale', any.map((l) => ({ library: l.id, label: l.name, tip: l.id === 'my' ? 'Turnouts and crossings of your own' : `${l.parts} pieces` }))],
-      ...(open.length ? [['Open now', [...open, { more: true }]]] : []),
-    ];
+    const open = app.openLibs.map((id) => ({ library: id, label: app.libs.get(id).name }));
+    return [['Track', ['browseLibraries', 'genericTurnouts']], ...(open.length ? [['In the palette', [...open, { more: true }]]] : []), ['My parts', ['customTurnout', 'myParts', 'importParts', 'exportParts']]];
   }
   item(it) {
     const { app } = this;
@@ -124,9 +119,10 @@ export class Ribbon {
     }
     if (it.more) return h('button', { type: 'button', class: 'libmore', hidden: true, onclick: () => this.commands.browseLibraries.run() });
     if (it.library) {
-      const b = h('button', { type: 'button', class: `libbtn ${it.front ? 'front' : ''}`, 'data-lib': it.library, title: it.tip, onclick: () => { if (!it.front && app.openLibs.includes(it.library) && app.activeLib === it.library) app.closeLibrary(it.library); else app.openLibrary(it.library).catch((e) => app.say(e.message, 'warn')); } }, it.front ? null : h('span', { class: 'tick' }, '✓'), h('span', null, it.label));
-      this.items.push(() => { const on = it.front ? app.activeLib === it.library : app.openLibs.includes(it.library); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-      return b;
+      const show = h('button', { type: 'button', 'data-lib': it.library, onclick: () => app.openLibrary(it.library) }, it.label), label = `Remove ${it.label}`;
+      const el = h('div', { class: 'libchip' }, show, h('button', { type: 'button', class: 'x', title: label, 'aria-label': label, onclick: () => app.closeLibrary(it.library) }, icon('close', 12)));
+      this.items.push(() => { const on = app.activeLib === it.library; el.classList.toggle('on', on); show.setAttribute('aria-pressed', String(on)); });
+      return el;
     }
     if (it.unit || it.grid) {
       const s = it.unit ? selectBox(it.options, app.unit, (v) => app.setUnit(v))
@@ -147,7 +143,7 @@ export class Ribbon {
     if (this.libState !== this.libraryState()) {
       const had = this.body.contains(document.activeElement) ? document.activeElement.dataset : null;
       this.build();
-      if (had) this.body.querySelector(had.cmd ? `[data-cmd="${had.cmd}"]` : `[data-lib="${had.lib}"]`)?.focus();
+      if (had) (this.body.querySelector(`[data-lib="${had.lib}"]`) || this.body.querySelector(`[data-cmd="${had.cmd || 'browseLibraries'}"]`))?.focus();
       return;
     }
     for (const f of this.items) f();

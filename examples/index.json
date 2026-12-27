@@ -28,11 +28,18 @@
   "text": "60 × 36 inches. Two ovals 1 1/4 in apart, a #5 crossover in each direction and a spur."
  },
  {
+  "id": "bachmann-ez-ho-oval",
+  "file": "bachmann-ez-ho-oval.trackplan.json",
+  "image": "bachmann-ez-ho-oval.svg",
+  "title": "Bachmann E-Z Track oval with a passing track",
+  "text": "8 × 4 feet in HO. The standard turnout and 18 in curves, with a spur."
+ },
+ {
   "id": "piko-a-double-oval",
   "file": "piko-a-double-oval.trackplan.json",
   "image": "piko-a-double-oval.svg",
   "title": "Piko A double-track oval",
-  "text": "2300 × 1250 mm in H0. Two ovals joined by crossovers in both directions, with a siding at the front."
+  "text": "2300 × 1250 mm in HO. Two ovals joined by crossovers in both directions, with a siding at the front."
  },
  {
   "id": "lionel-o36-siding",
@@ -60,7 +67,7 @@
   "file": "free-mo-loop.trackplan.json",
   "image": "free-mo-loop.svg",
   "title": "Free-mo loop",
-  "text": "18 × 10 feet in H0: six modules with 24 in end plates and bridge rails."
+  "text": "18 × 10 feet in HO: six modules with 24 in end plates and bridge rails."
  },
  {
   "id": "free-mon-loop",

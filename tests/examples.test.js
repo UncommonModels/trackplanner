@@ -28,7 +28,7 @@ for (const e of readJson('examples/index.json')) {
 }
 test('examples: open ends and grades', () => {
   const open = Object.fromEntries(EXAMPLES.map((e) => { const d = e.make(); return [e.id, D.openEnds(d).length]; }));
-  assert.deepEqual(open, { 'kato-n-passing-track': 0, 'kato-n-figure-eight': 0, 'atlas-n-55-double-oval': 1, 'piko-a-double-oval': 1, 'lionel-o36-siding': 0, 'kato-n-valley': 0, 'free-trak-loop': 0, 't-trak-table': 0, 'free-mo-loop': 0, 'free-mon-loop': 0 });
+  assert.deepEqual(open, { 'kato-n-passing-track': 0, 'kato-n-figure-eight': 0, 'atlas-n-55-double-oval': 1, 'bachmann-ez-ho-oval': 1, 'piko-a-double-oval': 1, 'lionel-o36-siding': 0, 'kato-n-valley': 0, 'free-trak-loop': 0, 't-trak-table': 0, 'free-mo-loop': 0, 'free-mon-loop': 0 });
   const d = EXAMPLES[1].make(), g = d.pieces.map((p) => maxGradeOf(d, p));
   assert.ok(Math.max(...g) < 3.05 && Math.min(...g) > 2.3);
 });

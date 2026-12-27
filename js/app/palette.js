@@ -3,7 +3,7 @@ import { h, $, button, showMenu } from './dom.js';
 import { icon } from './icons.js';
 import { KIND_GROUPS, KIND_NAMES, outline, describePart, fullName } from '../core/parts.js';
 import { TYPES, KINDS } from '../core/turnouts.js';
-import { SCALES, geomOf } from '../core/doc.js';
+import { SCALES, geomOf, scaleName } from '../core/doc.js';
 import { sureness } from './panels.js';
 import { packNote } from '../core/partslist.js';
 import { chainBox } from '../core/path.js';
@@ -77,15 +77,15 @@ export class Palette {
     this.tabs.replaceChildren(...app.openLibs.map((id) => {
       const l = app.libs.get(id), on = id === app.activeLib;
       return h('div', { class: `lib-tab ${on ? 'on' : ''}` },
-        h('button', { type: 'button', role: 'tab', 'aria-selected': String(on), title: `${l.name}, scale ${l.scale}`, onclick: () => { app.activeLib = id; app.openLibrary(id); } }, l.name),
-        h('button', { type: 'button', class: 'x', title: `Close ${l.name}`, 'aria-label': `Close ${l.name}`, onclick: () => app.closeLibrary(id) }, icon('close', 12)));
+        h('button', { type: 'button', role: 'tab', 'aria-selected': String(on), onclick: () => { app.activeLib = id; app.openLibrary(id); } }, l.name),
+        h('button', { type: 'button', class: 'x', title: `Remove ${l.name}`, 'aria-label': `Remove ${l.name}`, onclick: () => app.closeLibrary(id) }, icon('close', 12)));
     }));
     // With many open libraries the strip scrolls; keep the one in front in sight.
     const front = this.tabs.querySelector('.on');
     if (front) this.tabs.scrollTop = front.offsetTop - this.tabs.offsetTop - 4;
     this.entries = [];
     const lib = this.lib, q = this.search.value.trim().toLowerCase();
-    if (!lib) { this.list.replaceChildren(h('p', { class: 'empty' }, 'No library is open. ', button({ label: 'Browse libraries', onclick: () => browseLibraries(app, '#lib-add') }))); return; }
+    if (!lib) { this.list.replaceChildren(h('p', { class: 'empty' }, button({ label: 'Add track', onclick: () => browseLibraries(app, '#lib-add') }))); return; }
     const words = q.split(/\s+/).filter(Boolean), hit = (p) => words.every((w) => {
       const n = parseFloat(w.replace(',', '.').replace(/^[rl](?=\d)/, ''));
       return `${p.number} ${p.name} ${KIND_NAMES[p.kind]} ${p.group || ''} ${p.nominal || ''} ${(p.aliases || []).join(' ')}`.toLowerCase().includes(w) || (/^[rl]?[\d.,]+$/.test(w) && [p.length, p.radius, p.innerRadius, p.stockLength].some((v) => v !== undefined && Math.abs(v - n) < 0.5));
@@ -112,15 +112,15 @@ export class Palette {
         h('button', { type: 'button', class: 'phead', 'aria-expanded': String(!closed), onclick: () => { if (closed) this.folded.delete(key); else this.folded.add(key); this.build(); } }, icon(closed ? 'right' : 'chevron', 14), h('span', null, name), h('span', { class: 'n' }, String(items.length))),
         closed ? null : [...same.values()].map((set) => {
           const open = this.expanded.has(set[0].id);
-          return [h('div', { class: 'pwrap' }, this.entry(set[0], k), set.length > 1 ? h('button', { type: 'button', class: 'more', 'aria-expanded': String(open), title: open ? 'Hide the other versions' : `${set.length - 1} more with the same shape, for example with other sleepers`, 'aria-label': `Other versions of ${set[0].number}: ${set.length - 1}`, onclick: () => { if (open) this.expanded.delete(set[0].id); else this.expanded.add(set[0].id); this.build(); } }, open ? '−' : `+${set.length - 1}`) : own ? this.ownMenu(set[0]) : null),
+          return [h('div', { class: 'pwrap' }, this.entry(set[0], k), set.length > 1 ? h('button', { type: 'button', class: 'more', 'aria-expanded': String(open), title: open ? 'Hide the other versions' : `${set.length - 1} more with the same shape`, 'aria-label': `Other versions of ${set[0].number}: ${set.length - 1}`, onclick: () => { if (open) this.expanded.delete(set[0].id); else this.expanded.add(set[0].id); this.build(); } }, open ? '−' : `+${set.length - 1}`) : own ? this.ownMenu(set[0]) : null),
             open ? set.slice(1).map((p) => this.entry(p, k, true)) : null];
         }));
     });
     const hints = words.length && !own ? this.suggestions(lib, words, parts) : [];
-    if (!out.length) out.push(h('p', { class: 'empty' }, words.length ? `Nothing in ${lib.name} matches "${this.search.value.trim()}".` : own ? `No parts of your own${lib.parts.length ? ` for this gauge. There are ${lib.parts.length} for others` : ' yet'}.` : `NMRA has no turnout table for scale ${scale}. "Custom turnout" makes one from your own values.`));
+    if (!out.length) out.push(h('p', { class: 'empty' }, words.length ? 'Nothing found' : own ? `No parts of your own${lib.parts.length ? ` for this gauge` : ' yet'}.` : `None for ${scaleName(scale)}. Make a custom turnout instead.`));
     out.push(...hints);
     if (this.perScale) out.unshift(h('div', { class: 'ptools' }, button({ label: 'Custom turnout', icon: 'turnoutadd', onclick: () => this.turnouts.open() }), own ? [button({ label: 'Import', cls: 'flat', onclick: () => this.turnouts.importParts() }), button({ label: 'Export', cls: 'flat', onclick: () => this.turnouts.exportParts() })] : null));
-    if (parts.length) out.push(h('p', { class: 'source' }, `Dimensions: ${lib.source}.${lib.note ? ` ${lib.note}.` : ''} "≈" marks values that are derived or not confirmed by the maker.`));
+    if (parts.length) out.push(h('p', { class: 'source' }, `≈ not confirmed by the maker. Source: ${lib.source.replace(/; see docs.*$/, '')}.${lib.note ? ` ${lib.note}.` : ''}`));
     this.list.replaceChildren(...out);
     this.count();
   }
@@ -133,13 +133,13 @@ export class Palette {
   /** Pieces of the maker that are left out for want of dimensions, and what can stand in for them. */
   suggestions(lib, words, found) {
     const base = { scale: lib.scale in SCALES ? lib.scale : this.app.doc.settings.scale }, all = (lib.omitted || []).filter((o) => words.every((w) => `${o.numbers.join(' ')} ${o.name}`.toLowerCase().includes(w))).slice(0, 12);
-    const row = (title, why, input, name, hint) => h('div', { class: 'stand-in' }, h('strong', null, title), h('span', null, why), input ? button({ label: `Make a generic ${TYPES[input.type].toLowerCase()}`, onclick: () => this.turnouts.open({ start: { input: { ...base, ...input }, name, hint } }) }) : null);
-    const out = all.map((o) => row(`${o.numbers.join(', ')}  ${o.name}`, `Not in this library: ${o.why}.`, o.input, `Generic ${o.name} for ${lib.name} ${o.numbers[0]}`, `Stands in for ${lib.name} ${o.numbers[0]}. Only the ${o.input?.type === 'curved' ? 'radii are' : o.input?.angle ? 'angle is' : 'type is'} the maker's; the size is a default of this planner. Leave room, and measure the real piece.`));
+    const row = (title, why, input, name, hint) => h('div', { class: 'stand-in' }, h('strong', null, title), why ? h('span', null, why) : null, input ? button({ label: `Use a generic ${TYPES[input.type].toLowerCase()}`, onclick: () => this.turnouts.open({ start: { input: { ...base, ...input }, name, hint } }) }) : null);
+    const out = all.map((o) => row(`${o.numbers.join(', ')}  ${o.name}`, `${o.why[0].toUpperCase()}${o.why.slice(1)}.`, o.input, `Generic ${o.name} for ${lib.name} ${o.numbers[0]}`, `Stands in for ${lib.name} ${o.numbers[0]}. Only the ${o.input?.type === 'curved' ? 'radii are' : o.input?.angle ? 'angle is' : 'type is'} the maker's. The size is ours, so leave room.`));
     if (!out.length && !this.perScale) {
       const text = words.join(' '), type = WANTED.find(([re]) => re.test(text))?.[1], kind = type && (KINDS[type] || type);
-      if (type && !found.length && !lib.parts.some((p) => p.kind === kind && !p.superseded)) out.push(row(`No ${TYPES[type].toLowerCase()} in ${lib.name}`, 'A generic one can stand in for it.', { type, ...(type === 'crossing' ? { angle: 30 } : {}) }));
+      if (type && !found.length && !lib.parts.some((p) => p.kind === kind && !p.superseded)) out.push(row(`No ${TYPES[type].toLowerCase()} in ${lib.name}`, '', { type, ...(type === 'crossing' ? { angle: 30 } : {}) }));
     }
-    return out.length ? [h('section', { class: 'stand-ins', 'aria-label': 'Left out' }, h('h3', null, 'Left out of this library'), out)] : [];
+    return out.length ? [h('section', { class: 'stand-ins', 'aria-label': 'Left out' }, h('h3', null, 'Not in this library'), out)] : [];
   }
   /** In a set-up the palette offers modules: ready-made ones, those in use and the user's own. */
   buildModules() {
@@ -149,14 +149,14 @@ export class Palette {
     const groups = modules.offers(), all = groups.flatMap((g) => g.parts), k = (W - 10) / Math.max(1, ...all.map((p) => Math.max(...p.size)));
     const out = groups.map(({ name, parts }) => { const list = parts.filter((p) => words.every((w) => `${p.number} ${p.name}`.toLowerCase().includes(w))); return list.length ? h('section', { class: 'pgroup' }, h('div', { class: 'phead' }, h('span', null, name), h('span', { class: 'n' }, String(list.length))), list.map((p) => this.entry(p, k))) : null; }).filter(Boolean);
     if (!out.length) out.push(h('p', { class: 'empty' }, all.length ? 'No module matches this search.' : 'Loading modules...'));
-    out.push(h('p', { class: 'source' }, 'Ready-made modules are plain ones with starter track. "Add from file" on the Modules tab puts your own here.'));
+    out.push(h('p', { class: 'source' }, 'Your own modules: Add from file on the Modules tab.'));
     this.list.replaceChildren(...out);
     this.count();
   }
   entry(p, k, sub) {
     const mod = p.kind === 'module', info = mod ? `${p.name}: ${p.system}, ${this.app.size(...p.size)}` : partInfo(p, this.app.unit);
     const badge = h('span', { class: 'badge', hidden: true });
-    const el = h('button', { type: 'button', class: `part ${sub ? 'sub' : ''}`, 'data-part': p.id, title: `${info}\nClick: place it. Shift+click: attach it to the selected end. Drag: put it anywhere.`, 'aria-label': info }, mod ? moduleSvg(p, k) : partSvg(p, k), h('span', { class: 'ptext' }, mod ? [h('span', { class: 'num' }, p.name), h('span', { class: 'nm' }, this.app.size(...p.size))] : [h('span', { class: 'num' }, p.number, p.status === 'derived' ? h('span', { class: 'approx' }, '≈') : null), h('span', { class: 'nm' }, p.nominal && !p.name.includes(p.nominal) ? `${p.nominal} ${p.name}` : p.name === p.number ? this.app.len(p.length) : p.name)]), badge);
+    const el = h('button', { type: 'button', class: `part ${sub ? 'sub' : ''}`, 'data-part': p.id, title: `${info}\nShift+click: attach`, 'aria-label': info }, mod ? moduleSvg(p, k) : partSvg(p, k), h('span', { class: 'ptext' }, mod ? [h('span', { class: 'num' }, p.name), h('span', { class: 'nm' }, this.app.size(...p.size))] : [h('span', { class: 'num' }, p.number, p.status === 'derived' ? h('span', { class: 'approx' }, '≈') : null), h('span', { class: 'nm' }, p.nominal && !p.name.includes(p.nominal) ? `${p.nominal} ${p.name}` : p.name === p.number ? this.app.len(p.length) : p.name)]), badge);
     el.addEventListener('pointerdown', (e) => {
       if (e.button) return;
       // A touch may be the start of scrolling, so only a sideways pull lifts a piece out.

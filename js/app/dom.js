@@ -111,7 +111,7 @@ function valueBox(reader, writer, value, onchange, { live = false, disabled = fa
 export const lengthBox = (value, unit, onchange, opts = {}) => {
   const ok = (r) => (r.ok && ((opts.min !== undefined && r.mm < opts.min - 1e-9) || (opts.max !== undefined && r.mm > opts.max + 1e-9)) ? { ok: false } : r);
   const el = valueBox((t) => ok(parseLength(t, unit)), (v) => editLength(v, unit), value, onchange, opts);
-  el.title = `Accepts for example 12.5, 4 7/8", 2' 3" or 30 cm. A plain number is in ${UNITS[unit].label.toLowerCase()}.`;
+  el.title = `For example 12.5, 4 7/8", 2' 3" or 30 cm`;
   return el;
 };
 export const numberBox = (value, onchange, opts = {}) => {

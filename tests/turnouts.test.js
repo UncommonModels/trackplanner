@@ -116,10 +116,10 @@ test('T-22: frog number and angle', () => { close(frogAngle(6), 9.527, 0.0005); 
 test('values say where they come from; nothing is called NMRA that is not', () => {
   const all = Object.fromEntries(origins(design({ type: 'left', scale: 'N', frogNumber: 6 })));
   assert.deepEqual(all['NMRA RP-12.36'], ['frog angle', 'frog toe', 'frog heel', 'lead', 'closure radius']);
-  assert.deepEqual(all['Defaults of this planner'], ['front tail', 'track spacing']);
-  assert.match(part('generic-nmra/N #6 L').origin, /RP-12\.36.*Defaults of this planner: front tail/);
+  assert.deepEqual(all['Our defaults'], ['front tail', 'track spacing']);
+  assert.match(part('generic-nmra/N #6 L').origin, /RP-12\.36.*Our defaults: front tail/);
   assert.ok(Object.keys(Object.fromEntries(origins(design({ type: 'left', scale: 'N', frogNumber: 5.5 })))).some((k) => /^Estimated/.test(k)));
-  assert.match(bad({ type: 'left', scale: 'N', frogNumber: 20 })[0].text, /no table for #20\. The lead is a rough default/);
+  assert.match(bad({ type: 'left', scale: 'N', frogNumber: 20 })[0].text, /no table for #20\. The lead is our own estimate/);
   assert.ok(!origins(design({ type: 'wye', scale: 'N', angle: 22.5 })).some(([t]) => /NMRA/.test(t)));
   assert.match(bad({ type: 'left', scale: 'H0m', gauge: 12 })[0].text, /no table for this scale/);
   assert.equal(nmraRow('N', 6, 'straight').from, 'RP-12.35');

@@ -15,17 +15,21 @@ import { DEEPEST, GROUNDS, PROFILES, TABLE_THICKNESS, nameOf, risingPoints, shap
 import { drawTerrain } from './terrain-draw.js';
 import { isLane, laneOf } from '../modules/convert.js';
 import { profileOf } from '../modules/profile.js';
+import { nearMisses } from '../core/near.js';
 import { checkModule, summary } from '../modules/rules.js';
 import { closureGaps, modulesOf } from '../modules/setup.js';
 
 export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const gradeText = (g, s) => (s.gradeUnit === '‰' ? `${(g * 10).toFixed(1)} ‰` : `${g.toFixed(2)} %`);
-export const STYLE_NAMES = { normal: 'Normal', hidden: 'Tunnel (hidden)', bridge: 'Bridge', embankment: 'Embankment' };
+export const STYLE_NAMES = { normal: 'Normal', hidden: 'Tunnel', bridge: 'Bridge', embankment: 'Embankment' };
 const row = (label, value, title) => h('div', { class: 'row' }, h('span', { class: 'field-label' }, label), h('span', { class: 'value', title: title || '' }, value));
 const LENGTH_ALL = (doc, pieces) => pieces.reduce((n, p) => { const g = D.geomOf(doc, p); return n + (D.partOf(doc, p).separate ? g.routes.reduce((a, r) => a + r.len, 0) : g.len); }, 0);
 
 /** What is to be said about how sure the dimensions of a part are. */
-export const sureness = (p) => (p.input ? p.input.mode === 'ends' ? '. Measured by you' : '. Not a product: a generic piece for planning' : p.status === 'derived' ? '. Dimensions not confirmed by the maker' : '');
+export const sureness = (p) => (p.input ? p.input.mode === 'ends' ? '. Measured by you' : '. Generic, not a product' : p.sure ? `. ${p.sure}` : p.status === 'derived' ? '. Size not confirmed by the maker' : '');
+
+/** A gap that the uncertain size of a part explains. */
+export const nearText = (n, unit) => `Gap of ${formatFine(n.distance, unit)}. The size of ${n.part.number} is not certain, so it may still fit.`;
 
 export class Inspector {
   constructor(app, actions, commands) {
@@ -50,7 +54,7 @@ export class Inspector {
   plan() {
     const { app } = this, d = app.doc, flat = app.flat, kind = app.planKind, m = d.module, profile = m && profileOf(m.standard, m.class), name = h('input', { type: 'text', value: d.meta.title, 'aria-label': 'Plan name', maxLength: 120, placeholder: 'Untitled plan', onchange: () => app.commit('Rename plan', { ...app.doc, meta: { ...app.doc.meta, title: name.value.trim() } }) });
     const len = LENGTH_ALL(flat, flat.pieces), n = this.act.warnings().filter((w) => w.level !== 'advice').length;
-    return [h('h3', null, { plan: 'This plan', module: 'This module', setup: 'This set-up' }[kind]), field('Name', name), kind === 'module' ? row('Standard', `${profile?.name || m.standard}${profile?.className ? ` ${profile.className}` : ''} ${m.standardVersion}`) : null, kind === 'setup' ? row('Modules', String(modulesOf(d).length)) : null, row('Scale', `${d.settings.scale}  1:${D.SCALES[d.settings.scale][0]}`), kind === 'setup' ? null : row('Work area', this.size(...d.settings.workArea)), row('Track', `${count(flat.pieces.length, 'piece')}, ${this.len(len)}`), row(kind === 'setup' ? 'Open module ends' : 'Open ends', String(D.openEnds(d).length)), row('Warnings', String(n)), h('p', { class: 'tip' }, kind === 'setup' ? 'Click a module in the palette to place it. Shift+click attaches it to the selected end. Double-click a module on the plan to open it.' : 'Click a piece in the palette to place it. Shift+click attaches it to the selected open end.')];
+    return [h('h3', null, { plan: 'This plan', module: 'This module', setup: 'This set-up' }[kind]), field('Name', name), kind === 'module' ? row('Standard', `${profile?.name || m.standard}${profile?.className ? ` ${profile.className}` : ''} ${m.standardVersion}`) : null, kind === 'setup' ? row('Modules', String(modulesOf(d).length)) : null, row('Scale', `${D.scaleName(d.settings.scale)}  1:${D.SCALES[d.settings.scale][0]}`), kind === 'setup' ? null : row('Work area', this.size(...d.settings.workArea)), row('Track', `${count(flat.pieces.length, 'piece')}, ${this.len(len)}`), row(kind === 'setup' ? 'Open module ends' : 'Open ends', String(D.openEnds(d).length)), row('Warnings', String(n)), h('p', { class: 'tip' }, kind === 'setup' ? 'Click a module to place it, Shift+click to attach it. Double-click one on the plan to open it.' : 'Click a piece to place it, Shift+click to attach it.')];
   }
   pose(id, end) {
     const { app } = this, e = D.endPose(app.doc, id, end), off = !!D.blockedBy(app.doc, D.connected(app.doc, [id])) || app.readOnly, set = (c) => this.act.setPose(id, end, { ...D.endPose(app.doc, id, end), ...c });
@@ -114,6 +118,8 @@ export class Inspector {
       const r = D.residual(app.doc, o.joint);
       out.push(row('Joined to', `${name(D.pieceOf(app.doc, o.id))}, end ${o.end}`), row('Gap', D.isMisfit(r) ? `${formatFine(r.distance, app.unit)}, ${r.angle.toFixed(3)}°` : 'none'), checkBox('Electrically isolated', o.joint.isolated, () => this.act.isolate(), { disabled: app.readOnly }));
     }
+    const near = o ? null : nearMisses(app.doc).find((n) => [n.a, n.b].some(([id, end]) => id === s.id && end === s.end));
+    if (near) out.push(h('p', { class: 'info' }, nearText(near, app.unit)), button({ label: 'Join', icon: 'link', disabled: app.readOnly, onclick: () => this.act.acceptGap(near) }));
     out.push(this.pose(s.id, s.end), field('Height', z, f ? 'Fixed here' : 'Calculated; typing a value fixes it'));
     if (f) out.push(button({ label: 'Clear height', icon: 'clear', onclick: () => this.act.clearHeight() }));
     return out;
@@ -122,7 +128,7 @@ export class Inspector {
   moduleEnd(s) {
     const { app } = this, d = app.doc, p = D.pieceOf(d, s.id), e = D.endPose(d, s.id, s.end), o = D.links(d).get(D.endKey(s.id, s.end)), name = (id, end) => (isLane(id) ? laneOf(id) : `${D.pieceOf(d, id).label || D.partOf(d, D.pieceOf(d, id)).number}, end ${end}`);
     const at = [row('X', this.len(e.x)), row('Y', this.len(fromPlanY(d, e.y))), row('Direction', `${+e.h.toFixed(3)}°`)];
-    if (isLane(s.id)) { const f = d.module.interfaces.find((i) => i.lanes.some((l) => l.id === laneOf(s.id))), l = f.lanes.find((q) => q.id === laneOf(s.id)); return [h('h3', null, `Track ${l.id} at end ${f.id}`), row('Use', l.role === 'main' ? 'Main track' : 'Extra track'), row('From the middle', this.len(Math.abs(l.offset))), row('Joined to', o ? name(o.id, o.end) : 'nothing yet'), ...at, h('p', { class: 'tip' }, 'The ends of a module stay in place. "Edit end" on the Modules tab changes them.')]; }
+    if (isLane(s.id)) { const f = d.module.interfaces.find((i) => i.lanes.some((l) => l.id === laneOf(s.id))), l = f.lanes.find((q) => q.id === laneOf(s.id)); return [h('h3', null, `Track ${l.id} at end ${f.id}`), row('Use', l.role === 'main' ? 'Main track' : 'Extra track'), row('From the middle', this.len(Math.abs(l.offset))), row('Joined to', o ? name(o.id, o.end) : 'nothing yet'), ...at, h('p', { class: 'tip' }, 'Change module ends with Edit end on the Modules tab.')]; }
     const f = D.partOf(d, p).faces[s.end.split(':')[0]];
     return [h('h3', null, o ? 'Module joint' : 'Module end'), row('Module', name(p.id, s.end)), o ? row('Joined to', name(o.id, o.end)) : null, row('Tracks', f.lanes.map((l) => l.id).join(', ')), row('End plate', this.len(f.width)), ...at];
   }
@@ -145,12 +151,12 @@ export class Inspector {
       return [row('Size', this.size(b.x2 - b.x1, b.y2 - b.y1)), pick('Surface', 'ground', Object.entries(GROUNDS).map(([k, [n]]) => [k, n])), field('Height', lengthBox(o.z, u, (v) => set('Height', { z: v }), { disabled: off, label: 'Height', min: DEEPEST, max: 5000 }), o.z < 0 ? null : 'Less than 0 makes a valley'),
         ...(flat ? [] : [field('Flat top', lengthBox(o.flat || 0, u, (v) => set('Flat top', { flat: v }), { disabled: off, label: 'Flat top', min: 0 }), `Up to ${this.len(S.radius * 2)} across`), pick('Slope', 'profile', Object.entries(PROFILES))]), curve,
         ...(o.marks?.length ? [h('h3', null, 'Height points'), h('div', { class: 'marks' }, o.marks.map((m, i) => h('div', { class: 'pair' }, cell(`Height of point ${i + 1}`, m[2], (v) => set('Height point', { marks: live().marks.map((q, k) => (k === i ? [q[0], q[1], v] : q)) })), button({ label: `Delete point ${i + 1}`, icon: 'trash', iconOnly: true, cls: 'flat', disabled: off, onclick: () => { const rest = live().marks.filter((_, k) => k !== i); set('Delete height point', { marks: rest.length ? rest : undefined }); } }))))] : []),
-        flat ? null : button({ label: 'Add height point', icon: 'plus', disabled: off, onclick: () => act.addMark(o.id) }), h('p', { class: 'tip' }, 'Heights count from the table top. Where hills overlap the highest counts, for valleys the deepest.')].filter(Boolean);
+        flat ? null : button({ label: 'Add height point', icon: 'plus', disabled: off, onclick: () => act.addMark(o.id) }), h('p', { class: 'tip' }, 'Heights count from the table top.')].filter(Boolean);
     }
     const common = [len('Depth', 'depth', 8, 0), len('Bank width', 'bank', 0, 0), curve];
-    if (o.kind === 'lake') return [row('Size', this.size(b.x2 - b.x1, b.y2 - b.y1)), row('Area', formatArea(terrainArea(o), u)), len('Water level', 'level'), ...common, h('p', { class: 'tip' }, 'The level counts from the table top, so a negative one lies below it.')];
+    if (o.kind === 'lake') return [row('Size', this.size(b.x2 - b.x1, b.y2 - b.y1)), row('Area', formatArea(terrainArea(o), u)), len('Water level', 'level'), ...common, h('p', { class: 'tip' }, 'Counts from the table top.')];
     const up = new Set(risingPoints(o));
-    return [...common, h('h3', null, 'Points, downstream'), h('table', { class: 'river' }, h('thead', null, h('tr', null, ['', 'Width', 'Level'].map((t) => h('th', null, t)))), h('tbody', null, o.points.map((p, i) => h('tr', { class: up.has(i) ? 'bad' : '' }, h('td', null, i + 1), h('td', null, cell(`Width at point ${i + 1}`, p[2], (v) => set('River width', { points: pts(i, { 2: v }) }), { min: 1 })), h('td', null, cell(`Level at point ${i + 1}`, p[3], (v) => set('Water level', { points: pts(i, { 3: v }) }))))))), up.size ? h('p', { class: 'info warn' }, 'The water would run uphill at the marked points.') : null, button({ label: 'Turn the river round', icon: 'swap', disabled: off, onclick: () => set('Turn river round', { points: o.points.map((p, i, all) => [p[0], p[1], p[2], all[i][3]]).toReversed().map((p, i) => [p[0], p[1], p[2], o.points[i][3]]) }) })].filter(Boolean);
+    return [...common, h('h3', null, 'Points, downstream'), h('table', { class: 'river' }, h('thead', null, h('tr', null, ['', 'Width', 'Level'].map((t) => h('th', null, t)))), h('tbody', null, o.points.map((p, i) => h('tr', { class: up.has(i) ? 'bad' : '' }, h('td', null, i + 1), h('td', null, cell(`Width at point ${i + 1}`, p[2], (v) => set('River width', { points: pts(i, { 2: v }) }), { min: 1 })), h('td', null, cell(`Level at point ${i + 1}`, p[3], (v) => set('Water level', { points: pts(i, { 3: v }) }))))))), up.size ? h('p', { class: 'info warn' }, 'The water runs uphill at the marked points.') : null, button({ label: 'Turn the river round', icon: 'swap', disabled: off, onclick: () => set('Turn river round', { points: o.points.map((p, i, all) => [p[0], p[1], p[2], all[i][3]]).toReversed().map((p, i) => [p[0], p[1], p[2], o.points[i][3]]) }) })].filter(Boolean);
   }
   object({ coll, obj: o }) {
     const { app } = this, set = (label, c) => app.commit(label, D.updateObject(app.doc, o.id, c)), off = app.readOnly, b = boxOf(coll, o);
@@ -221,7 +227,7 @@ export class Layers {
   }
   async remove(id) {
     const { app } = this, d = app.doc, l = d.layers.find((q) => q.id === id), n = this.count(id);
-    if (n && !await confirmBox('Delete layer', `"${l.name}" holds ${n} ${n === 1 ? 'item' : 'items'}, which will be deleted too. Undo brings them back.`, 'Delete')) return;
+    if (n && !await confirmBox('Delete layer', `"${l.name}" holds ${n} ${n === 1 ? 'item' : 'items'}. Delete them too?`, 'Delete')) return;
     const ids = [...d.pieces, ...D.COLLECTIONS.flatMap((c) => d[c])].filter((o) => o.layer === id && o.id !== d.module?.board).map((o) => o.id), rest = d.layers.filter((q) => q.id !== id);
     const next = d.activeLayer === id ? rest[0].id : d.activeLayer, board = d.tableTops.find((t) => t.id === d.module?.board && t.layer === id), kept = board ? D.updateObject(d, board.id, { layer: next }) : d;
     app.commit('Delete layer', { ...(ids.length ? D.deleteItems(kept, ids) : kept), layers: rest.map((q) => (q.id === next ? { ...q, visible: true, locked: false } : q)), activeLayer: next });
@@ -233,11 +239,11 @@ export class Layers {
     this.el.replaceChildren(...d.layers.map((l, i) => {
       const active = l.id === d.activeLayer, small = (name, label, run, on, off) => h('button', { type: 'button', class: `mini ${on ? '' : 'off'}`, 'aria-pressed': String(on), 'aria-label': `${label}: ${l.name}`, title: off || label, disabled: !!off || app.readOnly, onclick: run }, icon(name, 16));
       const colour = h('input', { type: 'color', value: l.color, title: 'Colour of this layer', 'aria-label': `Colour: ${l.name}`, disabled: app.readOnly, onchange: () => this.set(l.id, 'Layer colour', { color: colour.value }) });
-      const name = h('button', { type: 'button', class: 'lname', title: active ? 'New items go on this layer. Double-click to rename' : 'Click to make this the active layer. Double-click to rename', 'aria-pressed': String(active), onclick: () => { if (!active) this.change('Active layer', d.layers.map((q) => (q.id === l.id ? { ...q, visible: true, locked: false } : q)), { activeLayer: l.id }); }, ondblclick: () => this.rename(l.id, this.el.children[i].querySelector('.lname')) }, l.name);
+      const name = h('button', { type: 'button', class: 'lname', title: active ? 'Active layer. Double-click to rename' : 'Click to make active. Double-click to rename', 'aria-pressed': String(active), onclick: () => { if (!active) this.change('Active layer', d.layers.map((q) => (q.id === l.id ? { ...q, visible: true, locked: false } : q)), { activeLayer: l.id }); }, ondblclick: () => this.rename(l.id, this.el.children[i].querySelector('.lname')) }, l.name);
       const menu = h('button', { type: 'button', class: 'mini', 'aria-label': `More: ${l.name}`, title: 'More', disabled: app.readOnly, onclick: () => { const r = menu.getBoundingClientRect(); showMenu(r.right - 180, r.bottom, this.menu(l, i), menu); } }, icon('chevron', 14));
       const line = h('div', { class: `layer ${active ? 'active' : ''}`, draggable: 'true' },
-        small(l.visible ? 'eye' : 'eyeoff', l.visible ? 'Hide' : 'Show', () => this.set(l.id, l.visible ? 'Hide layer' : 'Show layer', { visible: !l.visible }), l.visible, active && 'The active layer cannot be hidden'),
-        small(l.locked ? 'lock' : 'unlock', l.locked ? 'Unlock' : 'Lock', () => this.set(l.id, l.locked ? 'Unlock layer' : 'Lock layer', { locked: !l.locked }), !l.locked, active && 'The active layer cannot be locked'),
+        small(l.visible ? 'eye' : 'eyeoff', l.visible ? 'Hide' : 'Show', () => this.set(l.id, l.visible ? 'Hide layer' : 'Show layer', { visible: !l.visible }), l.visible, active && 'This is the active layer'),
+        small(l.locked ? 'lock' : 'unlock', l.locked ? 'Unlock' : 'Lock', () => this.set(l.id, l.locked ? 'Unlock layer' : 'Lock layer', { locked: !l.locked }), !l.locked, active && 'This is the active layer'),
         colour, name, h('span', { class: 'n' }, String(this.count(l.id))), menu);
       line.addEventListener('dragstart', (e) => { this.drag = l.id; e.dataTransfer.setData('text/plain', l.name); });
       line.addEventListener('dragover', (e) => { if (this.drag) { e.preventDefault(); line.classList.add('over'); } });

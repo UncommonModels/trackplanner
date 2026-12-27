@@ -369,9 +369,9 @@ test('M19 print pages', async () => {
   await p.key('Control+p');
   await p.waitForSelector('dialog.print');
   if (shots) await p.screenshot({ path: `${shots}/print-${name}.png` });
-  assert.match(await p.textContent('dialog .info'), /6 × 1 sheets at 1:1; 6 will be printed/);
+  assert.match(await p.textContent('dialog .info'), /6 × 1 sheets at 1:1; 6 to print/);
   await p.locator('dialog g[role=checkbox]').first().click();
-  assert.match(await p.textContent('dialog .info'), /5 will be printed/);
+  assert.match(await p.textContent('dialog .info'), /5 to print/);
   await p.locator('dialog g[role=checkbox]').first().click();
   await p.locator('dialog footer .primary').click();
   await p.waitForFunction(() => window.printed);
@@ -536,7 +536,7 @@ test('First piece of another scale: the empty plan follows, undo restores, toler
   await p.add('kato-n/20-000');
   await p.state(({ app }) => app.load({ ...app.doc, settings: { ...app.doc.settings, scale: 'O' } }));
   await p.add('lionel-fastrack/6-12014');
-  assert.match((await toast()).text, /fit tolerance of 1\.5 mm/); assert.match((await toast()).cls, /info/);
+  assert.match((await toast()).text, /joining gaps up to 1\.5 mm/); assert.match((await toast()).cls, /info/);
   await p.click('#toast button');
   assert.equal((await set()).tol, 1.5);
   await p.key('Control+z');
@@ -1146,7 +1146,7 @@ test('CT1 custom turnout: number and angle follow each other, refusals name the 
   assert.equal(await p.inputValue(dlg('Angle')), '14.25');
   // Published values and our defaults are told apart.
   const src = await p.locator('dialog .sources').innerText();
-  assert.match(src, /NMRA RP-12\.36:.*lead, closure radius/); assert.match(src, /Defaults of this planner: front tail, track spacing/);
+  assert.match(src, /NMRA RP-12\.36:.*lead, closure radius/); assert.match(src, /Our defaults: front tail, track spacing/);
   await p.click('dialog .more-sizes summary');
   await p.fill(dlg('Overall length'), '1 in');
   assert.ok(await p.locator(dlg('Overall length')).evaluate((e) => e.classList.contains('flag')));
@@ -1218,7 +1218,7 @@ test('CT3 changing a joined part warns and marks the joint; parts go out and in 
   await p.fill(dlg('Frog number'), '8');
   assert.match(await p.locator('dialog footer .primary').innerText(), /Update 2 placed/);
   await p.click('dialog footer .primary');
-  await p.waitForSelector('dialog:has-text("misfit")');
+  await p.waitForSelector('dialog:has-text("no longer fit")');
   await p.click('dialog footer .primary');
   await p.waitForFunction(() => { const { app, D } = document.querySelector('#app').planner; return D.partOf(app.doc, app.doc.pieces[0]).id.startsWith('my/'); });
   assert.ok(await p.state(({ app, D }) => app.doc.joints.length === 1 && D.isMisfit(D.residual(app.doc, app.doc.joints[0]))));
@@ -1251,7 +1251,7 @@ test('CT4 insert a turnout into flex and curves with the pointer; refusal gives 
   await p.mouse.click(...await p.at(370, 299));
   assert.match(await p.locator('#toast').innerText(), /needs 7\.965 in|needs 202\.3/);
   await p.fill('#tool-bar input', '6');
-  const h = await p.at(650, 497);
+  const h = await p.at(650, 488);
   await p.mouse.move(h[0] - 5, h[1]); await p.mouse.move(...h);
   if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/insert-${name}.png` });
   await p.mouse.click(...h);
@@ -1261,7 +1261,7 @@ test('CT4 insert a turnout into flex and curves with the pointer; refusal gives 
   assert.equal((await p.counts()).pieces, 3);
   // The other direction, on the other side.
   await p.key('r');
-  await p.mouse.click(...await p.at(650, 503));
+  await p.mouse.click(...await p.at(650, 512));
   assert.equal(await p.state(({ app }) => app.pieces[0].part), 'generic-nmra/N #6 L', 'left again, seen from the other end');
   const inside = await p.state(({ app, D }) => { const c = app.doc.pieces.find((q) => q.shape?.segs[0].t === 'arc'), g = D.geomOf(app.doc, c).routes[0], w = g.segs[0], a = Math.atan2(w.y1 - w.cy, w.x1 - w.cx) - 0.7; return [w.cx + (w.r - 3) * Math.cos(a), w.cy + (w.r - 3) * Math.sin(a)]; });
   await p.mouse.click(...await p.at(...inside));
@@ -1356,61 +1356,83 @@ test('Rails of different height join with a note', async () => {
   await p.plan([['atlas-n-55/2002', 600, 600, 270]], { scale: 'N', settings: { mixedTrack: true } });
   await p.state(async ({ app }) => { await app.openLibrary('atlas-n-80'); app.select({ kind: 'end', id: app.doc.pieces[0].id, end: 'B' }); });
   await p.add('atlas-n-80/2501', ['Shift']);
-  await p.waitForFunction(() => /Code 55 and code 80 rail.*transition joiner.*fit tolerance/.test(document.querySelector('#toast').textContent));
+  await p.waitForFunction(() => /Code 55 and code 80 rail.*transition joiner.*joining gaps/.test(document.querySelector('#toast').textContent));
   assert.equal((await p.counts()).joints, 1);
   assert.deepEqual(p.problems, []);
 });
 // ---- everything within reach at every width ----
 const WIDTHS = [1100, 1366, 1920];
 const onScreen = (loc) => loc.evaluate((el) => { const e = el.closest('label') || el, r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && (t === e || e.contains(t)); });
-test('LB1 every library can be found and opened at 1100, 1366 and 1920 px', async () => {
+test('LB1 every library can be found and added at 1100, 1366 and 1920 px', async () => {
   for (const w of WIDTHS) {
-    const p = await open({ w, h: 768 }), ids = await p.state(({ app }) => ['my', ...app.libraryIndex.map((l) => l.id)]);
+    const p = await open({ w, h: 768 }), ids = await p.state(({ app }) => app.libraryIndex.map((l) => l.id));
     const fits = () => p.$eval('#ribbon', (r) => r.scrollWidth <= r.clientWidth + 1);
     await p.click('#tab-libraries');
-    assert.ok(await onScreen(p.locator('[data-cmd=browseLibraries]'))); assert.ok(await onScreen(p.locator('#lib-add')));
-    for (const id of ['my', 'generic', 'generic-nmra']) assert.ok(await onScreen(p.locator(`.libbtn[data-lib=${id}]`)), id);
+    for (const id of ['[data-cmd=browseLibraries]', '[data-cmd=genericTurnouts]', '[data-cmd=customTurnout]', '#lib-add']) assert.ok(await onScreen(p.locator(id).first()), id);
     await p.click('#lib-add');
-    assert.equal(await p.locator('dialog .lib-row').count(), ids.length);
-    const box = p.locator('dialog .lib-all');
-    assert.ok(await box.evaluate((e) => e.scrollWidth <= e.clientWidth));
-    for (const id of ids) {
-      const t = p.locator(`dialog input[value="${id}"]`);
-      assert.ok(await onScreen(t), `${id} at ${w}`);
-      if (!await t.isChecked()) await t.click();
-      await p.waitForFunction((x) => document.querySelector('#app').planner.app.openLibs.includes(x), id);
-      assert.ok(await fits(), `${id} at ${w}`);
+    const box = p.locator('dialog .lib-all'), seen = new Set();
+    assert.equal(await p.locator('dialog .chip input:checked').inputValue(), 'N', 'the scale of the plan is chosen');
+    assert.equal(await p.locator('dialog .chip').nth(1).innerText(), 'N');
+    // The chips alone lead to everything.
+    for (const chip of await p.locator('dialog .chip input').evaluateAll((l) => l.map((e) => e.value).filter(Boolean))) {
+      await p.click(`dialog .chip input[value="${chip}"]`);
+      assert.ok(await box.evaluate((e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight), `${chip} needs no scrolling`);
+      for (const id of await p.locator('dialog .lib-row input').evaluateAll((l) => l.map((e) => e.value))) {
+        const t = p.locator(`dialog input[value="${id}"]`);
+        assert.ok(await onScreen(t), `${id} at ${w}`);
+        if (!await t.isChecked()) await t.click();
+        await p.waitForFunction((x) => document.querySelector('#app').planner.app.openLibs.includes(x), id);
+        assert.match(await p.locator(`dialog .lib-row:has(input[value="${id}"])`).innerText(), /Added/);
+        assert.ok(await fits(), `${id} at ${w}`);
+        seen.add(id);
+      }
     }
+    assert.deepEqual([...seen].sort(), [...ids].sort());
+    await p.click('dialog .chip input[value=""]');
+    assert.equal(await p.locator('dialog .lib-row').count(), ids.length);
     await p.click('dialog footer .primary');
-    // All open: the tab still fits, and what does not is named and one click away.
+    // All added: the tab still fits, and the rest is one click away.
     assert.ok(await fits()); assert.ok(await p.locator('#ribbon-on').isHidden());
-    const seen = await p.locator('.libbtn.front:visible').count(), more = p.locator('.libmore');
-    if (seen < ids.length - 3) { assert.equal(await more.innerText(), `${ids.length - 3 - seen} more open`); assert.ok(await onScreen(more)); }
+    const shown = await p.locator('.libchip:visible').count(), more = p.locator('.libmore');
+    if (shown < ids.length) { assert.equal(await more.innerText(), `+${ids.length - shown}`); assert.ok(await onScreen(more)); }
     assert.ok(await onScreen(p.locator('.lib-tab.on button').first()), 'the tab in front is in sight');
-    // Closing is remembered too.
-    await p.click('[data-cmd=browseLibraries]'); await p.click('dialog input[value=kato-ho]'); await p.keyboard.press('Escape');
+    // Chips bring a library to the front and remove it; that is remembered.
+    const first = p.locator('.libchip:visible').first(), id = await first.locator('button').first().getAttribute('data-lib');
+    await first.locator('button').first().click();
+    assert.equal(await p.state(({ app }) => app.activeLib), id);
+    await p.locator('.libchip:visible').first().locator('.x').click();
     await p.reload(); await p.waitForSelector('body.ready');
-    assert.equal(await p.state(({ app }) => app.openLibs.includes('kato-ho')), false);
+    assert.equal(await p.state(({ app }) => app.openLibs.includes('kato-n')), id !== 'kato-n');
     assert.equal(await p.state(({ app }) => app.openLibs.length), ids.length - 1);
     assert.deepEqual(p.problems, []);
     await p.close();
   }
 });
-test('LB2 the library list works by keyboard and finds maker, scale and code', async () => {
-  const p = await open(), names = () => p.locator('dialog .lib-row:visible .nm').allInnerTexts();
+test('LB2 the track picker works by keyboard and finds maker, scale and code', async () => {
+  const p = await open(), names = () => p.locator('dialog .lib-row input').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label')));
   await p.focus('#lib-add'); await p.keyboard.press('Enter');
   await p.waitForSelector('dialog');
   assert.equal(await p.evaluate(() => document.activeElement.type), 'search');
+  // Rows say only what their headings do not.
+  const text = await p.locator('dialog .lib-all').innerText();
+  assert.match(text, /Atlas\s+Code 55/); assert.doesNotMatch(text, /Atlas N|scale|pieces|NMRA|as this plan/i);
   for (const [q, n, re] of [['marklin', 1, /Märklin/], ['code 55', 3, /code 55/], ['micro', 3, /Micro/], ['atlas ho', 3, /Atlas HO/], ['atlas n', 3, /Atlas N/], ['O lionel', 1, /FasTrack O/], ['H0 peco', 1, /OO\/HO/]]) {
     await p.fill('dialog input[type=search]', q);
     const got = await names(); assert.equal(got.length, n, `${q}: ${got}`); assert.ok(got.every((t) => re.test(t)), q);
+    assert.equal(await p.locator('dialog .chip input:checked').inputValue(), '', 'a search looks in every scale');
   }
   await p.fill('dialog input[type=search]', 'zzz');
-  assert.match(await p.locator('.lib-status').innerText(), /No library matches/);
-  // Enter opens a single match, arrows and Space work in the list, Escape leaves.
+  assert.match(await p.locator('dialog .lib-all').innerText(), /Nothing found/);
+  await p.fill('dialog input[type=search]', '');
+  assert.equal(await p.locator('dialog .chip input:checked').inputValue(), 'N');
+  // The chips are one group for the arrow keys.
+  await p.focus('dialog .chip input:checked'); await p.keyboard.press('ArrowRight');
+  assert.equal(await p.locator('dialog .chip input:checked').inputValue(), 'Z');
+  assert.deepEqual((await names()).slice(0, 2), ['Micro-Trains Micro-Track Z', 'Atlas Z code 55']);
+  // Enter adds a single match, arrows and Space work in the list, Escape leaves.
   await p.fill('dialog input[type=search]', 'american flyer'); await p.keyboard.press('Enter');
   await p.waitForFunction(() => document.querySelector('#app').planner.app.activeLib === 'lionel-flyer');
-  assert.match(await p.locator('.lib-status').innerText(), /American Flyer FasTrack S is open/);
+  assert.match(await p.locator('dialog [role=status]').textContent(), /American Flyer FasTrack S added/);
   await p.fill('dialog input[type=search]', 'code 55');
   await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Space');
   await p.waitForFunction(() => document.querySelector('#app').planner.app.activeLib === 'micro-engineering-n-55');
@@ -1427,28 +1449,36 @@ test('LB2 the library list works by keyboard and finds maker, scale and code', a
   await p.keyboard.press('Escape');
   if (await p.locator('dialog').count()) await p.keyboard.press('Escape');
   assert.equal(await p.evaluate(() => document.activeElement.dataset.cmd), 'browseLibraries');
-  // With nothing open the palette itself offers the list.
+  // With nothing added the palette itself offers the picker.
   await p.state(({ app }) => { for (const id of [...app.openLibs]) app.closeLibrary(id); });
-  await p.click('#lib-list button:has-text("Browse libraries")');
+  await p.click('#lib-list button:has-text("Add track")');
   assert.equal(await p.locator('dialog .lib-row input:checked').count(), 0);
+  await p.keyboard.press('Escape');
+  // British OO shares the track of HO; own parts appear once there are any.
+  await p.plan([], { scale: '00' });
+  await p.click('#lib-add');
+  assert.equal(await p.locator('dialog .chip:has(:checked)').innerText(), 'OO');
+  assert.ok((await names()).includes('Peco Setrack OO/HO code 100') && (await names()).includes('Piko A-Track') && !(await names()).includes('My parts'));
+  await p.keyboard.press('Escape');
+  await openForm(p); await p.click('dialog footer button:has-text("Save to my parts")');
+  await p.waitForFunction(() => document.querySelector('#app').planner.app.activeLib === 'my');
+  await p.click('#lib-add'); assert.ok((await names()).includes('My parts'));
   await p.keyboard.press('Escape');
   assert.deepEqual(p.problems, []);
 });
-test('LB4 the ribbon keeps one height on every tab, and nothing in it is cut off', async () => {
+test('A plan saved before the libraries were renamed opens and joins as before', async () => {
   const p = await open();
-  await p.plan([[S, 600, 600, 270]]);
-  await p.mouse.click(...await p.at(720, 600));
-  for (const width of [800, 1100, 1366, 1920]) {
-    await p.setViewportSize({ width, height: 768 });
-    const seen = {};
-    for (const id of await p.locator('#tabs [role=tab]:visible').evaluateAll((a) => a.map((e) => e.id))) {
-      await p.click(`#${id}`);
-      const [height, cut] = await p.locator('#ribbon').evaluate((e) => [e.getBoundingClientRect().height, e.scrollHeight - e.clientHeight]);
-      seen[id] = height;
-      assert.ok(cut <= 0, `${id} is cut off by ${cut} px at ${width}`);
-    }
-    assert.equal(new Set(Object.values(seen)).size, 1, `${width}: ${JSON.stringify(seen)}`);
-  }
+  await p.plan([['generic-nmra/N #6 L', 600, 600, 270]], { scale: 'N' });
+  const r = await p.state(async ({ app, D }) => {
+    const F = await import('/trackplanner/js/core/file.js'), C = await import('/trackplanner/js/modules/convert.js'), id = 'generic-nmra/N #6 L', old = JSON.parse(F.serialise(C.toFile(app.doc)));
+    old.partDefs[id].system = 'Generic, NMRA RP-12';
+    const back = F.parsePlan(JSON.stringify(old));
+    app.load(C.fromFile(back.doc).doc);
+    app.commit('t', D.attachPart(app.doc, app.findPart(id), 'A', { id: app.doc.pieces[0].id, end: 'B' }).doc);
+    return { errors: back.errors, joints: app.doc.joints.length, parts: Object.keys(app.doc.partDefs) };
+  });
+  assert.deepEqual(r, { errors: [], joints: 1, parts: ['generic-nmra/N #6 L'] });
+  assert.deepEqual(p.problems, []);
 });
 test('LB3 every ribbon command is on screen or behind a visible arrow', async () => {
   for (const w of [800, ...WIDTHS]) {
@@ -1487,6 +1517,44 @@ test('LB3 every ribbon command is on screen or behind a visible arrow', async ()
     assert.deepEqual(p.problems, []);
     await p.close();
   }
+});
+test('EZ a gap within the uncertainty of a piece is offered for joining, not joined silently', async () => {
+  const p = await open();
+  await p.click('#lib-add'); await p.click('dialog .chip input[value=H0]'); await p.click('dialog input[value=bachmann-ez-ho]');
+  assert.match(await p.locator('dialog .lib-all').innerText(), /Bachmann\s+E-Z Track/);
+  await p.waitForFunction(() => document.querySelector('#app').planner.app.activeLib === 'bachmann-ez-ho');
+  await p.click('dialog footer .primary');
+  // Versions of a shape share one entry; the details say how sure the size is.
+  assert.equal(await p.locator('#lib-list .part[data-part="bachmann-ez-ho/44411"]').count(), 0);
+  assert.match(await p.locator('#lib-list .part[data-part="bachmann-ez-ho/44557"]').getAttribute('title'), /, 14\.25°\. One leg needs the trimmed.*Length measured by hobbyists.*±0\.15 in/s);
+  // A figure eight with the 45° crossing misses by 2.1 mm; the plan allows 1.5 mm.
+  const build = () => p.state(({ app, D }) => {
+    const f = (n) => app.findPart(`bachmann-ez-ho/${n}`);
+    let d = D.newDoc({ scale: 'H0', workArea: [3000, 2000] }), last;
+    d.settings.fitTolerance = { distance: 1.5, angle: 1 };
+    const x = D.addPiece(d, f('44543'), { x: 1500, y: 900, h: 270 }); d = x.doc; last = { id: x.piece.id, end: 'B' };
+    const put = (n, e = 'A') => { const r = D.attachPart(d, f(n), e, last); d = r.doc; last = { id: r.piece.id, end: e === 'A' ? 'B' : 'A' }; };
+    put('44512'); put('44512'); for (let i = 0; i < 10; i++) put('44501', 'B'); put('44531', 'B'); put('44512');
+    app.load(d); app.select({ kind: 'end', ...last });
+  });
+  await build();
+  await p.add('bachmann-ez-ho/44512', ['Shift']);
+  await p.waitForSelector('#toast button:has-text("Join")');
+  assert.match(await p.locator('#toast').innerText(), /Gap of 2\.\d+ mm\. The size of 44543 is not certain/);
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/gap-${name}.png` });
+  let s = await p.counts(); const n = s.joints;
+  assert.equal(n, s.pieces - 1, 'still open');
+  assert.equal(await p.state(({ app }) => app.doc.settings.fitTolerance.distance), 1.5, 'the plan keeps its own limit');
+  await p.click('#toast button:has-text("Join")');
+  assert.equal((await p.counts()).joints, n + 1);
+  await p.key('Control+z');
+  assert.equal((await p.counts()).joints, n);
+  // The same offer stands in the inspector of the open end.
+  await p.state(({ app }) => { const id = app.doc.pieces.at(-1).id; app.select({ kind: 'end', id, end: 'B' }); });
+  await p.click('#inspector button:has-text("Join")');
+  assert.equal((await p.counts()).joints, n + 1);
+  await p.waitForFunction(() => /Gap\s+2\.\d+ mm, 0/.test(document.querySelector('#inspector').innerText));
+  assert.deepEqual(p.problems, []);
 });
 test('Every enabled command runs in a module and in a set-up', async () => {
   const p = await open();

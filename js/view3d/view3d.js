@@ -36,7 +36,7 @@ export class View3D {
     Object.assign(this, { app, host, trainMode, hidden: true, keys: new Set(), buffers: {} });
     this.canvas = h('canvas', { tabindex: '0', 'aria-label': '3D view of the layout. Drag to turn, right-drag to move, wheel to zoom' });
     this.gl = this.canvas.getContext('webgl2', { antialias: true, preserveDrawingBuffer: false });
-    if (!this.gl) throw new Error('This browser or device has no WebGL 2, which the 3D view needs. Everything else still works.');
+    if (!this.gl) throw new Error('The 3D view needs WebGL 2, which this browser does not have.');
     this.bar = h('div', { class: 'bar3d' }, button({ label: 'Reset', icon: 'reset', onclick: () => this.reset() }), button({ label: 'From above', icon: 'top', onclick: () => { this.walking(false); this.pitch = 89.5; this.yaw = 0; this.draw(); } }), this.walkBtn = button({ label: 'Walk', icon: 'walk', tip: 'Walk through the layout with the arrow keys', onclick: () => this.walking(!this.walk) }), checkBox('Tunnel track', this.hidden, (v) => { this.hidden = v; this.stale = true; this.draw(); }), button({ label: 'Snapshot', icon: 'camera', onclick: () => this.snapshot() }), h('span', { class: 'grow note' }), button({ label: 'Back to plan', icon: 'close', cls: 'primary', onclick: () => this.leave() }));
     host.replaceChildren(this.canvas, this.bar);
     this.still = matchMedia('(prefers-reduced-motion: reduce)');

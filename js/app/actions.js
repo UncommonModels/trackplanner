@@ -49,10 +49,10 @@ export class Actions {
   /** After the first piece: tell what was taken over, and show the new work area. */
   adopted(was) {
     const { app } = this, a = was.settings, b = this.doc.settings, out = [];
-    if (a.scale !== b.scale) out.push(`scale ${b.scale} (1:${D.SCALES[b.scale][0]})`);
-    if (a.fitTolerance.distance !== b.fitTolerance.distance) out.push(`a fit tolerance of ${this.len(b.fitTolerance.distance)}`);
+    if (a.scale !== b.scale) out.push(`scale ${D.scaleName(b.scale)}`);
+    if (a.fitTolerance.distance !== b.fitTolerance.distance) out.push(`joining gaps up to ${this.len(b.fitTolerance.distance)}`);
     if (a.workArea !== b.workArea) { out.push(`a work area of ${app.size(...b.workArea)}`); this.view.fitPlan(); }
-    if (out.length) app.say(`The empty plan now uses ${new Intl.ListFormat('en-GB').format(out)}, to suit this track. Undo takes it back.`);
+    if (out.length) app.say(`The plan now uses ${new Intl.ListFormat('en-GB').format(out)}, to suit this track.`);
   }
   /**
    * Where the first piece goes: low on the table and heading right, so that left-hand curves,
@@ -90,7 +90,7 @@ export class Actions {
     const other = D.partOf(app.doc, D.pieceOf(app.doc, t.id));
     if (part.kind === 'module') return this.addModule(part, t);
     if (!D.partsFit(app.doc.settings, part, other)) {
-      app.say(part.gauge === other.gauge && part.rails !== other.rails ? `${part.number} has ${part.rails || 2} rails and cannot join ${other.system}, which has ${other.rails || 2}.` : part.gauge !== other.gauge ? `${part.number} has a gauge of ${formatExact(part.gauge, app.unit)} and cannot join track of ${formatExact(other.gauge, app.unit)}.` : `${part.system} and ${other.system} are different systems. Turn on "Allow mixed track" to join them.`, 'warn');
+      app.say(part.gauge === other.gauge && part.rails !== other.rails ? `${part.number} has ${part.rails || 2} rails and cannot join ${other.system}, which has ${other.rails || 2}.` : part.gauge !== other.gauge ? `${part.number} has a gauge of ${formatExact(part.gauge, app.unit)} and cannot join track of ${formatExact(other.gauge, app.unit)}.` : `${part.system} and ${other.system} are different systems. Turn on Allow mixed track in Settings.`, 'warn');
       return this.addLoose(part);
     }
     // Curves are entered at their first end; a turnout at its toe.
@@ -106,7 +106,7 @@ export class Actions {
     if (app.lastAdd) app.lastAdd.goal = t;
     return this.tellWay(ways, w);
   }
-  tellWay(ways, w) { if (ways.length > 1) this.app.hint(`Joined by end ${w.end.replace(/:.*/, '')}. R: next of ${ways.length} ways`); }
+  tellWay(ways, w) { if (ways.length > 1) this.app.hint(`End ${w.end.replace(/:.*/, '')}. R: next of ${ways.length} ways`); }
   /** R right after adding a module: the next way in which it fits there. */
   nextWay() {
     this.redoLast((l) => {
@@ -121,10 +121,10 @@ export class Actions {
   get canTurnModule() { const { lastAdd: l, doc } = this.app; return !!doc.setup && !!l?.target && l.doc === doc; }
   /** Why these objects may not move: the board of a module belongs to its ends. */
   boardBlocks(ids) { const b = this.doc.module?.board; return b && [...ids].includes(b) ? 'the board belongs to the module ends. Its corners can be dragged' : null; }
-  repeat() { const p = this.app.recent[0]; if (p) this.addAttached(p); else this.app.hint('Add a piece first; Space then repeats it'); }
+  repeat() { const p = this.app.recent[0]; if (p) this.addAttached(p); else this.app.hint('Add a piece first'); }
   redoLast(change) {
     const { app } = this, l = app.lastAdd;
-    if (!l || l.doc !== app.doc || !l.target) { app.hint('This works right after attaching a piece'); return; }
+    if (!l || l.doc !== app.doc || !l.target) { app.hint('Attach a piece first'); return; }
     const next = change(l);
     if (!next) return;
     const r = D.attachPart(l.base, l.part, next.end, next.target);
@@ -156,7 +156,7 @@ export class Actions {
   }
   quickAttach(x, y) {
     const { app } = this;
-    if (!app.recent.length) { app.hint('Pieces you have used will be offered here'); return; }
+    if (!app.recent.length) { app.hint('Nothing used yet'); return; }
     showMenu(x, y, app.recent.map((p) => ({ label: fullName(p), run: () => this.addAttached(p) })), this.view.canvas);
   }
   nextOpenEnd(step) {
@@ -221,7 +221,7 @@ export class Actions {
     if (why) { app.hint(`This track cannot be flipped: ${why}`); return; }
     for (const { coll, obj } of app.objects) G.joinBox(b, boxOf(coll, obj));
     const cx = (b.x1 + b.x2) / 2, r = D.flipPieces(app.doc, ids, cx, (id) => app.findPart(id));
-    if (r.problems) { alertBox('Nothing was flipped', [`These parts have no mirror image in their library: ${r.problems.join(', ')}.`]); return; }
+    if (r.problems) { alertBox('Nothing was flipped', [`No mirror image for: ${r.problems.join(', ')}.`]); return; }
     let d = r.doc;
     for (const { coll, obj } of app.objects) {
       const mx = ([x, y, ...rest]) => [2 * cx - x, y, ...rest];
@@ -259,8 +259,8 @@ export class Actions {
   async connectEnds() {
     const { app } = this, [a, b] = app.ofKind('end'), doc = app.doc;
     const pa = D.endPose(doc, a.id, a.end), pb = D.endPose(doc, b.id, b.end), tol = doc.settings.fitTolerance;
-    if (!D.compatible(doc, a.id, b.id)) { app.say('These ends belong to different track and cannot join.', 'warn'); return; }
-    if (G.dist(pa.x, pa.y, pb.x, pb.y) > 10 * tol.distance || Math.abs(G.wrap180(pa.h + 180 - pb.h)) > 10 * tol.angle) { app.say(`The ends are more than ${this.len(10 * tol.distance)} or ${10 * tol.angle}° apart. Use "Join ends" to lay track between them.`, 'warn'); return; }
+    if (!D.compatible(doc, a.id, b.id)) { app.say('These two do not join.', 'warn'); return; }
+    if (G.dist(pa.x, pa.y, pb.x, pb.y) > 10 * tol.distance || Math.abs(G.wrap180(pa.h + 180 - pb.h)) > 10 * tol.angle) { app.say(`The ends are more than ${this.len(10 * tol.distance)} or ${10 * tol.angle}° apart. Use Join ends instead.`, 'warn'); return; }
     const ga = D.connected(doc, [a.id]), gb = D.connected(doc, [b.id]);
     if (ga.has(b.id)) { app.commit('Connect', D.connect(doc, [a.id, a.end], [b.id, b.end])); return; }
     const free = (ids) => !D.blockedBy(doc, ids), nameOf = (e) => { const p = D.pieceOf(doc, e.id); return `${p.label || D.partOf(doc, p).number} (${D.connected(doc, [e.id]).size} pieces)`; };
@@ -270,11 +270,17 @@ export class Actions {
     if (why) { app.say(`That side cannot move: ${why}.`, 'warn'); return; }
     app.commit('Connect', D.joinGroup(doc, ids, m, f));
   }
+  /** Join two ends that miss by no more than the uncertainty of a part between them. The gap stays visible. */
+  acceptGap(n) {
+    const L = D.links(this.doc);
+    if ([n.a, n.b].some(([id, end]) => !D.pieceOf(this.doc, id) || L.has(D.endKey(id, end)))) return;
+    this.app.commit('Join', D.connect(this.doc, n.a, n.b), { select: { kind: 'joint', id: n.a[0], end: n.a[1] } });
+  }
   /** Remove a misfit by closing the joint exactly. */
   reconnect() {
     const { app } = this, s = app.ofKind('joint')[0], doc = app.doc, joint = D.links(doc).get(D.endKey(s.id, s.end)).joint, open = D.disconnectJoint(doc, joint);
     const ga = D.connected(open, [joint.a[0]]);
-    if (ga.has(joint.b[0])) { app.say('Both sides are also connected another way round, so neither can move to close this joint.', 'warn'); return; }
+    if (ga.has(joint.b[0])) { app.say('Both sides are held by other joints.', 'warn'); return; }
     const gb = D.connected(open, [joint.b[0]]), useA = ga.size <= gb.size ? !D.blockedBy(doc, ga) : !!D.blockedBy(doc, gb);
     const [m, f, ids] = useA ? [joint.a, joint.b, ga] : [joint.b, joint.a, gb], why = D.blockedBy(doc, ids);
     if (why) { app.say(`This joint cannot be closed: ${why}.`, 'warn'); return; }
@@ -293,7 +299,7 @@ export class Actions {
   }
   async cutDialog() {
     const { app } = this, p = app.pieces[0], len = D.geomOf(app.doc, p).len, box = lengthBox(len / 2, app.unit, null, { min: D.MIN_CUT, max: len - D.MIN_CUT, label: 'Length of the first part' });
-    if (await dialog({ title: 'Cut track', body: [h('p', null, `This piece is ${this.len(len)} long.`), field('Length of the first part', box, 'Measured from the end shown as "A" in the inspector')], buttons: [{ label: 'Cancel', value: false }, { label: 'Cut', primary: true, run: () => box.current !== null }] })) this.cutAt(p.id, box.current);
+    if (await dialog({ title: 'Cut track', body: [h('p', null, `This piece is ${this.len(len)} long.`), field('Length of the first part', box, 'From end A')], buttons: [{ label: 'Cancel', value: false }, { label: 'Cut', primary: true, run: () => box.current !== null }] })) this.cutAt(p.id, box.current);
   }
   merge() {
     const r = D.mergePieces(this.doc, ...this.app.pieceIds, this.app.unit);
@@ -333,7 +339,7 @@ export class Actions {
       return p.id;
     }
     const t = app.targetEnd(), part = this.flexFor(t);
-    if (!part) { app.say('Open a library with flex track for this gauge first, for example "Generic flex track".', 'warn'); return null; }
+    if (!part) { app.say('Add flex track for this gauge first, for example Generic flex track.', 'warn'); return null; }
     const base = D.partsFit(app.doc.settings, part, D.partOf(app.doc, D.pieceOf(app.doc, t.id))) ? app.doc : { ...app.doc, settings: { ...app.doc.settings, mixedTrack: true } };
     const r = D.attachPart(base, part, 'A', t, { shape, ...extra });
     this.added(label, r.doc, r.piece.id, 'A', t);
@@ -370,7 +376,7 @@ export class Actions {
     let shape;
     const tell = () => {
       shape = r.current && len.current && ang.current ? F.easementShape({ radius: r.current, length: len.current, side: side.value, kind: kind.value, angle: ang.current }) : null;
-      info.textContent = !shape ? '' : shape.error || `Total length ${this.len(chainLength(shape.segs))}. Shift between straight and circle ${this.len(len.current ** 2 / 24 / r.current)}.${len.current > 0.8 * r.current ? ' Longer than 0.8 × radius, which NEM 113 advises against.' : ''}`;
+      info.textContent = !shape ? '' : shape.error || `Total length ${this.len(chainLength(shape.segs))}. Shift between straight and circle ${this.len(len.current ** 2 / 24 / r.current)}.${len.current > 0.8 * r.current ? ' Too long for this radius (NEM 113).' : ''}`;
       info.classList.toggle('warn', !!shape?.error);
     };
     side.addEventListener('change', tell);
@@ -393,7 +399,7 @@ export class Actions {
     };
     tell();
     const quarter = () => turns.current !== null && Math.abs(turns.current * 4 - Math.round(turns.current * 4)) < 1e-9;
-    if (!await dialog({ title: 'Helix', body: [field('Radius', r), field('Turns', turns, 'Whole and quarter turns, for example 2.25'), field('Rise per turn', per, 'Negative goes down'), field('Deck thickness', deck), field('Turns to the', side), info], buttons: [{ label: 'Cancel', value: false }, { label: 'Create', primary: true, run: () => [r, per, deck].every((b) => b.current !== null) && quarter() }] })) return;
+    if (!await dialog({ title: 'Helix', body: [field('Radius', r), field('Turns', turns, 'For example 2.25'), field('Rise per turn', per, 'Negative goes down'), field('Deck thickness', deck), field('Turns to the', side), info], buttons: [{ label: 'Cancel', value: false }, { label: 'Create', primary: true, run: () => [r, per, deck].every((b) => b.current !== null) && quarter() }] })) return;
     const o = { radius: r.current, turns: turns.current, side: side.value, rise: per.current, deck: deck.current }, z0 = t ? H.heightsOf(app.doc).z(t.id, t.end) : H.heightsOf(app.doc).z(p.id, 'A');
     let id = p?.id, d;
     if (t) id = this.applyShape('Helix', F.helixShape(o), { helix: o });
@@ -401,7 +407,7 @@ export class Actions {
     else {
       // A sectional curve is replaced by flex of the same gauge, starting at the same end.
       const flex = this.flexFor({ id: p.id });
-      if (!flex) { app.say('Open a library with flex track for this gauge first, for example "Generic flex track".', 'warn'); return; }
+      if (!flex) { app.say('Add flex track for this gauge first, for example Generic flex track.', 'warn'); return; }
       const q = D.addPiece(D.deleteItems(app.doc, [p.id]), flex, D.poseOf(p), { shape: F.helixShape(o), helix: o });
       id = q.piece.id;
       app.commit('Helix', q.doc, { select: piecesOf([id]) });
@@ -414,8 +420,8 @@ export class Actions {
   }
   async parallel() {
     const { app } = this, path = D.asPath(app.doc, app.pieceIds);
-    if (!path) { app.say('Select one unbranched run of connected track.', 'warn'); return; }
-    if (path.some((s) => D.partOf(app.doc, D.pieceOf(app.doc, s.id)).routes.length > 1)) { app.say('The run contains a turnout, crossing or double track. Select plain track only.', 'warn'); return; }
+    if (!path) { app.say('Select one run of track without turnouts.', 'warn'); return; }
+    if (path.some((s) => D.partOf(app.doc, D.pieceOf(app.doc, s.id)).routes.length > 1)) { app.say('Select plain track only, without turnouts or crossings.', 'warn'); return; }
     const first = D.partOf(app.doc, D.pieceOf(app.doc, path[0].id));
     const d = lengthBox(first.spacing || Math.round(first.gauge * 3), app.unit, null, { min: 1, max: 5000, label: 'Distance' }), side = selectBox([['left', 'Left of the direction of travel'], ['right', 'Right of the direction of travel']], 'left', () => show());
     const show = () => {
@@ -429,9 +435,9 @@ export class Actions {
     d.addEventListener('input', show);
     show();
     const parts = this.flexParts(path[0]);
-    if (!parts.length) { app.say('Open a library with flex track for this gauge first, for example "Generic flex track".', 'warn'); this.view.overlay = null; return; }
+    if (!parts.length) { app.say('Add flex track for this gauge first, for example Generic flex track.', 'warn'); this.view.overlay = null; return; }
     const which = selectBox(parts.map((p) => [p.id, `${p.system}: ${p.name}`]), parts[0].id);
-    const ok = await dialog({ title: 'Add parallel track', cls: 'side', body: [field('Distance between centres', d), field('Side', side), field('Track to use', which)], buttons: [{ label: 'Cancel', value: false }, { label: 'Add', primary: true, run: () => d.current !== null }] });
+    const ok = await dialog({ title: 'Add parallel track', cls: 'side', body: [field('Distance between centres', d), field('Side', side), field('Track', which)], buttons: [{ label: 'Cancel', value: false }, { label: 'Add', primary: true, run: () => d.current !== null }] });
     this.view.overlay = null;
     this.view.redraw();
     if (!ok) return;
@@ -441,7 +447,7 @@ export class Actions {
     for (const s of path) {
       const back = s.route.from !== s.from, g = D.geomOf(app.doc, D.pieceOf(app.doc, s.id)), chain = g.routes[0].segs.map((w) => w.src);
       const segs = F.parallelSegs(back ? reverseChain(chain) : chain, k);
-      if (!segs) { app.say(`The curve ${D.partOf(app.doc, D.pieceOf(app.doc, s.id)).number} is too tight for a parallel at this distance.`, 'warn'); return; }
+      if (!segs) { app.say(`The curve ${D.partOf(app.doc, D.pieceOf(app.doc, s.id)).number} is too tight for this distance.`, 'warn'); return; }
       const e = g.ends[s.from], start = G.compose({ ...e, h: e.h + 180 }, { f: 0, l: k, turn: 0 });
       const r = D.addPiece(doc, part, start, { shape: { segs } });
       doc = r.doc;
@@ -457,7 +463,7 @@ export class Actions {
   async setHeight() {
     const { app } = this, pts = this.points(), ids = app.pieceIds, only = pts.length ? pts : null;
     const z0 = only ? H.heightsOf(app.doc).z(only[0].id, only[0].end) : H.meanHeight(app.doc, app.pieces[0]);
-    const z = lengthBox(z0, app.unit, null, { min: -1e5, max: 1e5, label: 'Height' }), lock = checkBox('Lock, so that group commands leave it alone', only && H.heightsOf(app.doc).fixed(only[0].id, only[0].end)?.locked);
+    const z = lengthBox(z0, app.unit, null, { min: -1e5, max: 1e5, label: 'Height' }), lock = checkBox('Lock', only && H.heightsOf(app.doc).fixed(only[0].id, only[0].end)?.locked);
     if (!await dialog({ title: 'Set height', body: [field('Height of the rail top', z), only ? lock : h('p', null, `Every joint and end of the ${ids.length === 1 ? 'selected piece' : `${ids.length} selected pieces`} gets this height.`)], buttons: [{ label: 'Cancel', value: false }, { label: 'Set', primary: true, run: () => z.current !== null }] })) return;
     let d = app.doc;
     if (only) for (const s of only) d = H.setHeight(d, s.id, s.end, z.current, { locked: lock.input.checked }); else d = H.setPiecesHeight(d, ids, z.current);
@@ -466,7 +472,7 @@ export class Actions {
   }
   async raise() {
     const { app } = this, by = lengthBox(10, app.unit, null, { min: -1e4, max: 1e4, label: 'Raise by' }), ids = [...new Set([...app.pieceIds, ...this.points().map((s) => s.id)])];
-    if (!await dialog({ title: 'Raise or lower', body: field('Raise by', by, 'Negative lowers. Fixed heights and objects move; the rest follows.'), buttons: [{ label: 'Cancel', value: false }, { label: 'Apply', primary: true, run: () => by.current !== null }] })) return;
+    if (!await dialog({ title: 'Raise or lower', body: field('Raise by', by, 'Negative lowers.'), buttons: [{ label: 'Cancel', value: false }, { label: 'Apply', primary: true, run: () => by.current !== null }] })) return;
     let d = app.doc;
     if (app.pieceIds.length) {
       // Track without any fixed height is at 0; fix it first so that it can move at all.
@@ -500,7 +506,7 @@ export class Actions {
     const show = () => { app.select(piecesOf(run().pieces), { quiet: true }); this.view.redraw(); };
     const keep = [...app.sel.values()];
     show();
-    const ok = await dialog({ title: 'Create slope', cls: 'side', body: [h('p', null, `Starts at height ${this.len(z0)} and runs to the next open end, turnout or fixed height.`), field('Direction on screen', which), field('Grade (%)', grade, 'Negative goes down'), field('Height at the far end', height)], buttons: [{ label: 'Cancel', value: false }, { label: 'Create', primary: true, run: () => height.current !== null }] });
+    const ok = await dialog({ title: 'Create slope', cls: 'side', body: [h('p', null, `From ${this.len(z0)} to the next open end, turnout or fixed height.`), field('Direction on screen', which), field('Grade (%)', grade, 'Negative goes down'), field('Height at the far end', height)], buttons: [{ label: 'Cancel', value: false }, { label: 'Create', primary: true, run: () => height.current !== null }] });
     app.select(keep);
     if (!ok) return;
     const r = runs[+which.value];
@@ -561,7 +567,7 @@ export class Actions {
     const ring = (x, y, rx, ry) => Array.from({ length: N }, (_, i) => { const t = (i * 2 * Math.PI) / N; return [x + rx * Math.cos(t), y + ry * Math.sin(t)]; });
     const shape = () => { if (!a) return null; if (!b || G.dist(...a, ...b) < 5) return form === 'oval' ? ring(...a, R * 1.5, R * 0.8) : ring(...a, R, R); return form === 'oval' ? ring((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(5, Math.abs(b[0] - a[0]) / 2), Math.max(5, Math.abs(b[1] - a[1]) / 2)) : ring(...a, G.dist(...a, ...b), G.dist(...a, ...b)); };
     input.setTool({
-      name: kind, cursor: 'crosshair', hint: form === 'oval' ? 'Click for the usual size, or drag from corner to corner' : 'Click for the usual size, or drag from the centre outwards',
+      name: kind, cursor: 'crosshair', hint: form === 'oval' ? 'Click, or drag from corner to corner' : 'Click, or drag from the centre',
       down: (p) => { a = p; b = null; }, drag: (p) => { b = p; app.hint(form === 'oval' ? `${this.len(Math.abs(b[0] - a[0]))} × ${this.len(Math.abs(b[1] - a[1]))}` : `Radius ${this.len(G.dist(...a, ...b))}`); },
       up: (p) => { a ||= p; const s = shape(); a = b = null; input.setTool(null); this.land(kind, s, kind === 'hill' ? { flat: Math.min(S.flat, boxSide(s) * 0.3) } : {}); },
       paint: (ctx, px) => { const s = shape(); if (!s) return; ctx.strokeStyle = COLORS.select; ctx.lineWidth = 2 * px; ctx.beginPath(); curveThrough(s, true).forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.stroke(); },
@@ -572,7 +578,7 @@ export class Actions {
     const { app } = this, d = this.doc, [w, t] = d.settings.workArea, chosen = app.objects.find((o) => o.coll === 'tableTops')?.obj || (d.tableTops.length === 1 ? d.tableTops[0] : null);
     if (!chosen && d.tableTops.length) { app.hint('Select the table top first'); return; }
     const kind = selectBox(Object.entries(GROUNDS).map(([k, [n]]) => [k, n]), 'grass');
-    if (!await dialog({ title: 'Ground', body: [h('p', null, `Covers ${chosen ? 'the table top' : 'the work area'} with flat ground. Hills, lakes and rivers go on top.`), field('Surface', kind)], buttons: [{ label: 'Cancel', value: false }, { label: 'Add', primary: true }] })) return;
+    if (!await dialog({ title: 'Ground', body: [h('p', null, `Covers ${chosen ? 'the table top' : 'the work area'}.`), field('Surface', kind)], buttons: [{ label: 'Cancel', value: false }, { label: 'Add', primary: true }] })) return;
     const o = { id: D.uuid(), layer: d.activeLayer, kind: 'hill', points: chosen ? outlinePoints(chosen).map((p) => [p[0], p[1]]) : rectangle(0, 0, w, t), smooth: false, z: 0, flat: 0, profile: 'gentle', ground: kind.value, name: 'Ground' };
     app.commit('Add ground', { ...d, terrain: [o, ...d.terrain] }, { select: { kind: 'object', id: o.id } });
   }
@@ -598,7 +604,7 @@ export class Actions {
     };
     let lastClick = 0;
     input.setTool({
-      name: kind, cursor: 'crosshair', finish, hint: kind === 'river' ? 'Click along the river, downstream. Enter or double-click finishes, Backspace removes the last point' : 'Click each corner. Enter or double-click finishes, Backspace removes the last. Shift: 45°. Ctrl: snap to corners',
+      name: kind, cursor: 'crosshair', finish, hint: kind === 'river' ? 'Click along the river, downstream. Double-click ends, Backspace goes back' : 'Click each corner. Double-click ends, Backspace goes back. Shift: 45°. Ctrl: snap',
       hover: (p, e) => { next = input.guide(p, e, pts.at(-1)); if (pts.length) app.hint(`${this.len(G.dist(...pts.at(-1), ...next))}. Enter or double-click finishes`); },
       up: (p, e) => {
         const q = input.guide(p, e, pts.at(-1)), now = performance.now();
@@ -617,7 +623,7 @@ export class Actions {
       },
     });
   }
-  text() { this.input.setTool({ name: 'text', hint: 'Click where the text should start', cursor: 'text', click: async (p) => { this.input.setTool(null); const t = await this.textDialog({ text: '', size: 40, color: '#222222', angle: 0 }); if (t) this.addObject('texts', { at: p, ...t }, 'Add text'); } }); }
+  text() { this.input.setTool({ name: 'text', hint: 'Click where the text goes', cursor: 'text', click: async (p) => { this.input.setTool(null); const t = await this.textDialog({ text: '', size: 40, color: '#222222', angle: 0 }); if (t) this.addObject('texts', { at: p, ...t }, 'Add text'); } }); }
   async textDialog(o) {
     const ta = h('textarea', { rows: 3, 'aria-label': 'Text' }, o.text), size = lengthBox(o.size, this.app.unit, null, { min: 1, max: 5000, label: 'Letter size' }), color = h('input', { type: 'color', value: o.color, 'aria-label': 'Colour' }), angle = numberBox(o.angle || 0, null, { min: -360, max: 360, label: 'Angle' });
     const ok = await dialog({ title: o.text ? 'Edit text' : 'Add text', body: [field('Text', ta), field('Letter size on the plan', size), field('Colour', color), field('Angle (°)', angle)], buttons: [{ label: 'Cancel', value: false }, { label: 'OK', primary: true, run: () => ta.value.trim() !== '' && size.current !== null && angle.current !== null }] });
@@ -644,29 +650,29 @@ export class Actions {
       },
     });
   }
-  measure() { this.lineTool('measure', 'Drag between two points. It snaps to track ends and corners; Ctrl turns that off. Esc ends', true); }
+  measure() { this.lineTool('measure', 'Drag between two points. Ctrl: no snapping. Esc ends', true); }
   dimension() { this.lineTool('dimension', 'Drag from one point to the other', false, (a, b) => { if (G.dist(...a, ...b) > 1) this.addObject('dimensions', { a, b }, 'Add dimension'); }); }
   cutTool() {
-    this.input.setTool({ name: 'cut', hint: 'Click plain track where it should be cut. Esc ends', cursor: 'crosshair', click: ([x, y]) => { const t = trackAt(this.view, ...this.view.toScreen(x, y)); if (t) this.cutAt(t.id, t.s); } });
+    this.input.setTool({ name: 'cut', hint: 'Click where to cut. Esc ends', cursor: 'crosshair', click: ([x, y]) => { const t = trackAt(this.view, ...this.view.toScreen(x, y)); if (t) this.cutAt(t.id, t.s); } });
   }
   async image() {
     const file = await pickFile('image/png,image/jpeg,image/webp');
     if (!file) return;
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { this.app.say('Please choose a PNG, JPEG or WebP picture.', 'warn'); return; }
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { this.app.say('Choose a PNG, JPEG or WebP picture.', 'warn'); return; }
     let bmp;
     try { bmp = await createImageBitmap(file); } catch { this.app.say('This picture could not be read.', 'warn'); return; }
     const k = Math.min(1, 4096 / Math.max(bmp.width, bmp.height)), c = h('canvas', { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
     const data = k < 1 ? c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.85) : await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(file); });
-    if (data.length > 10e6 && !await confirmBox('Large picture', `This picture adds ${(data.length / 1e6).toFixed(0)} MB to the plan file. Saving will be slow.`, 'Add anyway')) return;
+    if (data.length > 10e6 && !await confirmBox('Large picture', `This picture adds ${(data.length / 1e6).toFixed(0)} MB to the plan file.`, 'Add anyway')) return;
     const [w, t] = this.doc.settings.workArea, s = Math.min(w / c.width, t / c.height);
     this.addObject('images', { at: [0, 0], width: c.width * s, height: c.height * s, angle: 0, opacity: 0.6, locked: false, data, name: file.name.slice(0, 80) }, 'Add picture');
-    this.app.say('Use "Calibrate" to set the true size, then lock the picture.');
+    this.app.say('Set its true size with Calibrate, then lock it.');
   }
   calibrate() {
     const { app } = this, f = app.objects[0], pts = [];
     this.input.setTool({
-      name: 'calibrate', cursor: 'crosshair', hint: 'Click the first of two points whose real distance you know',
+      name: 'calibrate', cursor: 'crosshair', hint: 'Click two points a known distance apart',
       click: async (p) => {
         pts.push(p);
         if (pts.length < 2) { app.hint('Click the second point'); return; }
@@ -744,7 +750,7 @@ export class Actions {
   }
   async createSection() {
     const { app } = this, colours = ['#cc8800', '#2f7ed8', '#3a9d4a', '#c2468c', '#8250c4', '#c4502e', '#1a9c9c', '#7a7a2a'], n = app.doc.sections.length;
-    const name = h('input', { type: 'text', value: `Section ${n + 1}`, maxLength: 80 }), purpose = h('input', { type: 'text', maxLength: 200 }), color = h('input', { type: 'color', value: colours[n % colours.length] }), area = selectBox([['sel', `The ${app.pieceIds.length === 1 ? 'selected piece' : `${app.pieceIds.length} selected pieces`}`], ['area', 'Everything up to isolated joints and open ends']], 'sel');
+    const name = h('input', { type: 'text', value: `Section ${n + 1}`, maxLength: 80 }), purpose = h('input', { type: 'text', maxLength: 200 }), color = h('input', { type: 'color', value: colours[n % colours.length] }), area = selectBox([['sel', `The ${app.pieceIds.length === 1 ? 'selected piece' : `${app.pieceIds.length} selected pieces`}`], ['area', 'Up to isolated joints']], 'sel');
     if (!await dialog({ title: 'Create section', body: [field('Name', name), field('Purpose', purpose), field('Colour', color), field('Track', area)], buttons: [{ label: 'Cancel', value: false }, { label: 'Create', primary: true, run: () => name.value.trim() !== '' }] })) return;
     const s = { id: D.uuid(), name: name.value.trim(), purpose: purpose.value.trim(), color: color.value };
     this.assignSection({ ...app.doc, sections: [...app.doc.sections, s] }, s.id, area.value === 'area' ? this.isolatedArea(app.pieceIds) : app.pieceIds, 'Create section');
@@ -775,7 +781,7 @@ export class Actions {
     if (hit.kind === 'piece') {
       const p = D.pieceOf(this.doc, hit.id), plain = D.canCut(this.doc, p), at = D.distanceAlong(this.doc, hit.id, ...pt).s;
       return [
-        { label: 'Cut here', icon: 'knife', disabled: !plain || app.readOnly, tip: plain ? '' : 'Only plain straights, curves and flex can be cut', run: () => this.cutAt(hit.id, at) }, item('insertTurnout'), item('merge'), item('disconnect'), ...(D.partOf(this.doc, p).input ? [item('changeTurnout', 'Change turnout...')] : []), '-',
+        { label: 'Cut here', icon: 'knife', disabled: !plain || app.readOnly, tip: plain ? '' : 'This piece cannot be cut', run: () => this.cutAt(hit.id, at) }, item('insertTurnout'), item('merge'), item('disconnect'), ...(D.partOf(this.doc, p).input ? [item('changeTurnout', 'Change turnout...')] : []), '-',
         item('rotL'), item('rotR'), item('flip'), item('glue'), '-', item('style-hidden', 'Tunnel'), item('style-bridge'), item('style-embankment', 'Embankment'), '-', item('run'), item('connected'), '-', item('height', 'Set height...'), item('label', 'Label...'), item('section', 'New section...'), '-', item('cut'), item('copy'), item('delete')];
     }
     const f = D.findObject(this.doc, hit.id), o = f.obj, out = [];
@@ -805,7 +811,7 @@ export class Actions {
   }
   async setLabel() {
     const p = this.app.pieces[0], i = h('input', { type: 'text', value: p.label || '', maxLength: 60 });
-    if (await dialog({ title: 'Label', body: field('Label', i, 'For example the name of a turnout'), buttons: [{ label: 'Cancel', value: false }, { label: 'OK', primary: true }] })) this.update('Label', { label: i.value.trim() });
+    if (await dialog({ title: 'Label', body: field('Label', i, 'For example W1'), buttons: [{ label: 'Cancel', value: false }, { label: 'OK', primary: true }] })) this.update('Label', { label: i.value.trim() });
   }
   middleOf(id) { const r = D.geomOf(this.doc, D.pieceOf(this.doc, id)).routes[0]; return poseOnChain(r.segs, r.len / 2); }
 }

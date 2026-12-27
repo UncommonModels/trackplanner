@@ -29,7 +29,7 @@ export class TrainMode {
     this.build();
     this.last = performance.now();
     this.loop = requestAnimationFrame((t) => this.tick(t));
-    app.hint('Click the track to place the train. Click a turnout to switch it');
+    app.hint('Click track to place the train, a turnout to switch it');
     app.emit('mode');
   }
   stop() {
@@ -49,7 +49,7 @@ export class TrainMode {
     this.readout = h('span', { class: 'grow' });
     const speed = h('input', { type: 'range', min: '0', max: '200', step: '5', value: String(this.kmh), 'aria-label': 'Speed', oninput: () => { this.kmh = +speed.value; text(this.kmh); if (this.train?.speed) this.go(); } });
     const cars = h('input', { type: 'range', min: '0', max: '10', step: '1', value: String(this.cars), 'aria-label': 'Number of cars', oninput: () => { this.cars = +cars.value; carText.textContent = `${this.cars} cars`; this.train?.make(this.cars); this.tell(); } }), carText = h('output', { class: 'num' }, `${this.cars} cars`);
-    this.goBtn = button({ label: 'Go', icon: 'play', onclick: () => { if (!this.train) { this.app.hint('Click the track to place the train first'); return; } if (this.train.speed) this.train.speed = 0; else this.go(); this.state(); } });
+    this.goBtn = button({ label: 'Go', icon: 'play', onclick: () => { if (!this.train) { this.app.hint('Place the train first'); return; } if (this.train.speed) this.train.speed = 0; else this.go(); this.state(); } });
     const auto = checkBox('Reverse at the end', this.auto, (v) => { this.auto = v; if (this.train) this.train.autoReverse = v; }), wrong = checkBox('Stop at wrong turnouts', this.wrong, (v) => { this.wrong = v; if (this.train) this.train.stopAtWrong = v; }), follow = checkBox('Follow', this.follow, (v) => { this.follow = v; });
     text(this.kmh);
     this.bar.replaceChildren(icon('train', 20), this.goBtn, button({ label: 'Change direction', icon: 'swap', onclick: () => { this.train?.reverse(); this.view.redraw(); } }), h('label', null, 'Speed ', speed, this.speedText), h('label', null, 'Length ', cars, carText), auto, wrong, follow, this.readout, button({ label: 'Leave', icon: 'close', onclick: () => this.stop() }));

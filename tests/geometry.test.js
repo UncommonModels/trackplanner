@@ -26,7 +26,7 @@ test('M2: every end of every library piece follows the formulas of section 4.3',
         crossing: () => legs(r, s), doubleSlip: () => legs(r, 1),
         doubleStraight: () => ({ B: [r.length, 0, 0], C: [0, r.spacing || raw.spacing, 180], D: [r.length, r.spacing || raw.spacing, 0] }),
         doubleCurve: () => { const k = r.radius - r.innerRadius, [f, l, t] = arc(r.innerRadius, 1); return { B: arc(r.radius, 1), C: [0, k, 180], D: [f, l + k, t] }; },
-        flex: () => ({}), turntable: () => ({ T1: [r.length, 0, 0], T19: [0, 0, 180], T10: [r.length / 2, r.length / 2, 90] }),
+        flex: () => ({}), turntable: () => { const k = 360 / r.angle; return { T1: [r.length, 0, 0], [`T${k / 2 + 1}`]: [0, 0, 180], [`T${k / 4 + 1}`]: [r.length / 2, r.length / 2, 90] }; },
       }[r.kind]();
       if (!want) continue;
       for (const [e, w] of Object.entries(want)) w.forEach((v, i) => {

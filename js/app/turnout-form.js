@@ -14,7 +14,6 @@ import { contentBox } from '../export/print.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const parse = (t) => document.importNode(new DOMParser().parseFromString(t, 'image/svg+xml').documentElement, true);
-const SCALE_NAMES = { H0: 'HO / H0', '00': 'OO, British (16.5 mm track)', 'OO (US)': 'OO, American (19 mm track)' };
 const LEVELS = { error: 'Not possible', warning: 'Warning', info: 'Note' };
 const MORE = {
   turnout: [['frontTail', 'Joint to points'], ['lead', 'Lead, points to frog'], ['closureRadius', 'Closure radius'], ['branch', 'Branch, crossing to end'], ['length', 'Overall length'], ['toe', 'Frog toe'], ['heel', 'Frog heel']],
@@ -49,7 +48,7 @@ export class Turnouts {
     const min = () => (input.scale === app.doc.settings.scale ? app.doc.settings.minRadii[0] : 0), say = (v) => app.len(v);
     const left = h('div', { class: 'tform' }), pic = h('div', { class: 'preview turnout' }), facts = h('div', { class: 'facts' }), notes = h('ul', { class: 'checks-list', role: 'status' }), sources = h('p', { class: 'hint sources' });
     const name = h('input', { type: 'text', value: start.name || '', maxLength: 80, 'aria-label': 'Name' }), number = h('input', { type: 'text', value: start.number || '', maxLength: 40, 'aria-label': 'Part number' }), maker = h('input', { type: 'text', value: start.maker || '', maxLength: 60, 'aria-label': 'Maker' });
-    const both = checkBox('Also make the mirrored hand', !edit);
+    const both = checkBox('Make left and right', !edit);
     let boxes = {}, result = null, more = false;
     const mark = (k, b) => { (boxes[k] ||= []).push(Object.assign(b, { title: b.box.title })); return b; };
     const change = (k, v) => { input[k] = v; refresh(k); };
@@ -69,9 +68,9 @@ export class Turnouts {
       boxes = {};
       const t = input.type, kind = family(t), out = [
         field('Type', selectBox(Object.entries(TYPES), t, (v) => { const f = family(v); for (const k of ['length', 'branch', 'leg1', 'leg2', 'closureRadius', 'ends', 'angle2', 'stagger', 'offset', 'innerArc', 'outerArc']) if (f !== family(input.type) || k === 'ends') delete input[k]; input.type = v; if (!MEASURABLE.includes(v)) input.mode = 'frog'; if (f !== 'curved' && !input.angle && !input.frogNumber) input.frogNumber = 6; build(); }, { 'aria-label': 'Type' })),
-        field('Scale', selectBox(Object.keys(D.SCALES).map((s) => [s, `${SCALE_NAMES[s] || s}, gauge ${D.SCALES[s][1]} mm`]), input.scale, (v) => { input.scale = v; input.gauge = D.SCALES[v][1]; refresh(); }, { 'aria-label': 'Scale' }))];
+        field('Scale', selectBox(Object.keys(D.SCALES).map((s) => [s, `${D.scaleName(s)}, ${D.SCALES[s][1]} mm`]), input.scale, (v) => { input.scale = v; input.gauge = D.SCALES[v][1]; refresh(); }, { 'aria-label': 'Scale' }))];
       const tab = (m, label, off) => h('button', { type: 'button', role: 'tab', id: `tt-${m}`, 'aria-selected': String(input.mode === m), disabled: !!off, title: off || '', onclick: () => { if (input.mode === m) return; if (m === 'ends') seed(); input.mode = m; build(); left.querySelector(`#tt-${m}`).focus(); } }, label);
-      out.push(h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'How the shape is given' }, tab('frog', 'By frog number'), tab('ends', 'By measured ends', MEASURABLE.includes(t) ? '' : 'This type is given by its angle and its lengths')));
+      out.push(h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'How the shape is given' }, tab('frog', 'By frog number'), tab('ends', 'By measured ends', MEASURABLE.includes(t) ? '' : 'Not for this type')));
       const sided = ['curved', 'crossing', 'singleSlip', 'doubleSlip', 'singleCrossover'].includes(t);
       if (sided) input.side ||= 'left';
       const side = sided ? pick('side', t === 'curved' ? 'Curves to the' : 'Second track to the', [['left', 'Left'], ['right', 'Right']]) : null;
@@ -84,8 +83,8 @@ export class Turnouts {
         };
         const line = ([k, label]) => h('tr', null, h('th', { scope: 'row' }, `${label} (${k})`), cell(k, 0, `${label}, along`), ...(k === 'B' && t !== 'wye' && t !== 'curved' ? [h('td', { colSpan: 2, class: 'dim' }, 'on the line')] : [cell(k, 1, `${label}, sideways`), cell(k, 2, `${label}, angle`)]));
         out.push(h('table', { class: 'ends' }, h('thead', null, h('tr', null, ['', 'Along', 'Sideways', 'Angle (°)'].map((c) => h('th', null, c)))), h('tbody', null, Object.entries(ENDS[t]).map(line))));
-        out.push(h('p', { class: 'hint' }, 'Measure to the middle between the rails, from the single end A. Count sideways and the angle as positive on the side of the branch.'));
-        if (t !== 'curved') out.push(len('closureRadius', 'Closure radius', 'If known; only used for warnings'));
+        out.push(h('p', { class: 'hint' }, 'Measure from end A to the middle of the track.'));
+        if (t !== 'curved') out.push(len('closureRadius', 'Closure radius', 'If known'));
       } else if (kind === 'curved') {
         out.push(side, len('outerRadius', 'Outer radius'), len('innerRadius', 'Inner radius'), arcOf('outerArc', 'Outer arc (°)'), arcOf('innerArc', 'Inner arc (°)'));
       } else {
@@ -97,7 +96,7 @@ export class Turnouts {
         if (t === 'wye') out.push(typed('angle2', 'Of this, to the right (°)', {}, 'Empty: both the same'));
         if (kind === 'turnout') {
           if (['N', 'H0', '00'].includes(input.scale)) out.push(pick('switch', 'Points', [['curved', 'Curved switch'], ['straight', 'Straight switch']]));
-          out.push(own('spacing', 'Track spacing', t.endsWith('Crossover') ? 'Between the two tracks' : 'The branch ends half of this to the side'));
+          out.push(own('spacing', 'Track spacing', t.endsWith('Crossover') ? 'Between the two tracks' : ''));
         }
         if (t === 'threeway') out.push(own('stagger', 'Second branch set back by'), pick('first', 'First branch to the', [['left', 'Left'], ['right', 'Right']]));
       }
@@ -105,7 +104,7 @@ export class Turnouts {
         const list = MORE[kind].filter(([k]) => !(t.endsWith('Crossover') && ['branch', 'length'].includes(k)) && !(t === 'wye' && k === 'length') && !(k === 'leg2' && t !== 'crossing') && !(k === 'toe' && t === 'crossing'));
         out.push(h('details', { class: 'more-sizes', open: more, ontoggle: (e) => { more = e.currentTarget.open; } }, h('summary', null, 'More sizes'), list.map(([k, l]) => own(k, l))));
       }
-      out.push(h('fieldset', null, h('legend', null, 'Names, all optional'), field('Name', name), field('Maker', maker), field('Part number', number)), both);
+      out.push(h('fieldset', null, h('legend', null, 'Optional'), field('Name', name), field('Maker', maker), field('Part number', number)), both);
       left.replaceChildren(...out.filter(Boolean));
       refresh();
     };
@@ -165,14 +164,14 @@ export class Turnouts {
     if (how === 'update') return this.update(edit, made, part);
     this.own.keep(made, how === 'replace' && edit?.startsWith('my/') ? [edit] : []);
     await app.openLibrary('my');
-    if (how === 'place') { if (app.targetEnd()) this.act.addAttached(app.findPart(part.id)); else this.act.addLoose(app.findPart(part.id)); } else app.say(`"${part.name}" is now in My parts.`);
+    if (how === 'place') { if (app.targetEnd()) this.act.addAttached(app.findPart(part.id)); else this.act.addLoose(app.findPart(part.id)); } else app.say('Added to My parts');
     return part.id;
   }
 
   /** Exchange the placed copies of a part for its new shape. */
   async update(old, made, part) {
     const { app } = this, r = swapPart(app.doc, old, part);
-    if (r.loose && !await confirmBox('Joints will no longer fit', `The new shape moves ends that are joined: ${r.loose} ${r.loose === 1 ? 'joint' : 'joints'} will be marked as a misfit. Continue?`, 'Update')) return null;
+    if (r.loose && !await confirmBox('Change turnout', `${r.loose} ${r.loose === 1 ? 'joint' : 'joints'} will no longer fit. Continue?`, 'Update')) return null;
     this.own.keep(made, this.own.isKept(old) ? [old] : []);
     app.commit('Change turnout', r.doc, { select: r.ids.map((id) => ({ kind: 'piece', id })) });
     app.prune?.();
@@ -183,29 +182,29 @@ export class Turnouts {
     const p = this.app.findPart(id);
     if (!p?.input) return null;
     const mine = id.startsWith('my/');
-    return this.open({ edit: id, start: { input: p.input, ...(mine ? partToRow(p) : {}), ...(mine ? {} : { hint: 'This changes a copy: the ready-made part stays as it is.' }) } });
+    return this.open({ edit: id, start: { input: p.input, ...(mine ? partToRow(p) : {}), ...(mine ? {} : { hint: 'You are changing a copy.' }) } });
   }
   keepFromPlan(id) {
     const p = this.app.findPart(id), rows = [p, p.mirror && this.app.findPart(p.mirror)].filter(Boolean).map(partToRow);
     this.own.keep(rows);
-    this.app.say(`"${p.name}" is now kept for other plans.`);
+    this.app.say(`Added to My parts`);
   }
   print(id) { const p = this.app.findPart(id); printDialog(this.ui, docOf(p, p.scale)); }
   exportParts() {
-    if (!this.own.rows.length) { this.app.say('There are no parts of your own to export yet.'); return; }
+    if (!this.own.rows.length) { this.app.say('No parts to export yet.'); return; }
     download('my-track-parts.json', this.own.toText(), 'application/json');
   }
   async importParts() {
     const f = await pickFile('.json,application/json');
     if (!f) return;
     const r = f.size < 5e6 ? this.own.read(await f.text()) : null;
-    if (!r) { await alertBox('Nothing was imported', ['This is not a file with parts of this planner.']); return; }
+    if (!r) { await alertBox('Nothing was imported', ['This file has no parts for this planner.']); return; }
     await this.app.openLibrary('my');
     this.app.say(`${r.taken} ${r.taken === 1 ? 'part' : 'parts'} imported${r.left ? `; ${r.left} could not be read` : ''}.`, r.left ? 'warn' : 'info');
   }
   async remove(id) {
     const p = this.app.findPart(id);
-    if (await confirmBox('Delete part', `"${p.name}" will be removed from My parts. Plans that use it keep it.`, 'Delete')) this.own.remove(id);
+    if (await confirmBox('Delete part', `Delete "${p.name}"? Plans that use it keep it.`, 'Delete')) this.own.remove(id);
   }
 
   // ---- put a turnout into track ----
@@ -222,7 +221,7 @@ export class Turnouts {
     const { app, view } = this, input = app.input, bar = $('#tool-bar');
     await app.loadLibrary('generic-nmra').catch(() => {});
     let shown = null, last = null;
-    const box = numberBox(this.frog, (v) => { this.frog = v; again(); }, { min: 2, max: 30, live: true, label: 'Frog number', places: 2 }), info = h('span', { class: 'grow', role: 'status' }, 'Click a straight, a curve or flex track. The pointer chooses the side; move along the track for the direction.');
+    const box = numberBox(this.frog, (v) => { this.frog = v; again(); }, { min: 2, max: 30, live: true, label: 'Frog number', places: 2 }), info = h('span', { class: 'grow', role: 'status' }, 'Click track. The pointer chooses the side.');
     let dir = 1;
     const flip = button({ label: 'Turn round', icon: 'swap', tip: 'Points at the other end (R)', onclick: () => { dir = -dir; again(); } });
     bar.replaceChildren(h('label', null, 'Frog number ', box), ...[4, 5, 6, 8, 10].map((n) => h('button', { type: 'button', class: 'chip', onclick: () => { box.set(n); this.frog = n; again(); } }, `#${n}`)), flip, info, button({ label: 'Done', cls: 'primary', onclick: () => input.setTool(null) }));
@@ -230,7 +229,7 @@ export class Turnouts {
     const find = (pt) => {
       last = pt; shown = null;
       const t = trackAt(view, ...view.toScreen(...pt));
-      if (!t || !app.doc.pieces.some((p) => p.id === t.id)) { info.textContent = 'Point at a straight, a curve or flex track.'; return; }
+      if (!t || !app.doc.pieces.some((p) => p.id === t.id)) { info.textContent = 'Point at plain track.'; return; }
       const g = D.geomOf(app.doc, D.pieceOf(app.doc, t.id)), at = poseOnChain(g.routes[0].segs, t.s);
       // Left of the direction of the piece counts as positive.
       const r = (at.h * Math.PI) / 180, side = (pt[0] - at.x) * -Math.cos(r) + (pt[1] - at.y) * Math.sin(r) >= 0 ? 1 : -1;
@@ -243,7 +242,7 @@ export class Turnouts {
       shown = { ...out, part, geom: D.geomOf(out.doc, D.pieceOf(out.doc, out.id)) };
     };
     input.setTool({
-      name: 'insertTurnout', hint: 'Click track to put a turnout into it. R turns it round, Esc ends', cursor: 'crosshair',
+      name: 'insertTurnout', hint: 'Click track. R turns it round, Esc ends', cursor: 'crosshair',
       hover: (pt) => find(pt), key: (e) => { if (e.key.toLowerCase() !== 'r') return false; dir = -dir; again(); return true; },
       click: (pt) => {
         find(pt);

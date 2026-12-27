@@ -66,7 +66,7 @@ export class App extends EventTarget {
 
   // ---- document changes ----
   commit(label, doc, { select, amend = false } = {}) {
-    if (this.readOnly) { this.say('This plan was made by a newer version and is open for viewing only.', 'warn'); return false; }
+    if (this.readOnly) { this.say('This plan is from a newer version. You can only look at it.', 'warn'); return false; }
     this.previewDoc = null;
     // Every state of a module gets a number of its own, also after an undo.
     if (doc.module?.interfaces && doc !== this.doc) { this.revision = Math.max(this.revision || 0, doc.module.revision) + 1; doc = { ...doc, module: { ...doc.module, revision: this.revision } }; }
@@ -165,7 +165,7 @@ export class App extends EventTarget {
     if (this.libs.has(id)) return this.libs.get(id);
     const meta = this.libraryIndex.find((l) => l.id === id);
     const res = await fetch(new URL(meta.file, this.config.libraries));
-    if (!res.ok) throw new Error(`The track library ${meta.name} could not be loaded (${res.status}).`);
+    if (!res.ok) throw new Error(`${meta.name} could not be loaded (${res.status}).`);
     const lib = expandLibrary(await res.json());
     this.libs.set(id, lib);
     return lib;
@@ -189,9 +189,9 @@ export class App extends EventTarget {
     if (told.includes(doc.meta.id)) return;
     this.toldPlans = [...told, doc.meta.id].slice(-40);
     try { localStorage.setItem(TOLD, JSON.stringify(this.toldPlans)); } catch { /* storage may be blocked */ }
-    this.say(`${lib.name} plans close best with a fit tolerance of ${this.len(need)}. This plan uses ${this.len(doc.settings.fitTolerance.distance)}.`, 'info', {
-      label: 'Raise tolerance',
-      run: () => { const s = this.doc.settings; if (this.doc.meta.id === doc.meta.id) this.commit('Raise fit tolerance', { ...this.doc, settings: { ...s, fitTolerance: { ...s.fitTolerance, distance: Math.max(need, s.fitTolerance.distance) } } }); },
+    this.say(`${lib.name} needs joining gaps up to ${this.len(need)}. This plan allows ${this.len(doc.settings.fitTolerance.distance)}.`, 'info', {
+      label: 'Allow',
+      run: () => { const s = this.doc.settings; if (this.doc.meta.id === doc.meta.id) this.commit('Allow larger gaps', { ...this.doc, settings: { ...s, fitTolerance: { ...s.fitTolerance, distance: Math.max(need, s.fitTolerance.distance) } } }); },
     });
   }
   closeLibrary(id) {
