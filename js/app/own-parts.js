@@ -4,7 +4,7 @@ import { expandPart, mirrorFit } from '../core/parts.js';
 import { isInput, mirrorInput, autoName, turnoutRow } from '../core/turnouts.js';
 
 const STORE = 'track-planner-parts', FORMAT = 'track-planner-parts';
-const LIB = { id: 'my', name: 'My parts', manufacturer: '', scale: 'Any scale', gauge: 16.5, family: '*', source: 'your own entries, NMRA RP-12 and defaults of this planner, as each part says' };
+const LIB = { id: 'my', name: 'My parts', manufacturer: '', scale: 'Any scale', gauge: 16.5, family: '*', source: 'see each part' };
 const hash = (t) => { let a = 0x811c9dc5, b = 5381; for (const c of t) { const k = c.codePointAt(0); a = Math.imul(a ^ k, 16777619) >>> 0; b = (Math.imul(b, 33) + k) >>> 0; } return (a.toString(36) + b.toString(36)).slice(0, 12); };
 const text = (v, n) => String(v ?? '').trim().slice(0, n);
 
@@ -58,7 +58,7 @@ export class OwnParts {
     if (was !== undefined && was !== this.list && app.openLibs.includes('my')) app.emit('libs');
   }
   store() {
-    try { localStorage.setItem(STORE, JSON.stringify(this.rows)); } catch { this.app.say('This browser does not keep your parts. Export them to a file, or save the plan that uses them.', 'warn'); }
+    try { localStorage.setItem(STORE, JSON.stringify(this.rows)); } catch { this.app.say('This browser cannot keep your parts. Export them to a file.', 'warn'); }
     this.refresh();
     if (this.app.openLibs.includes('my')) this.app.emit('libs');
   }

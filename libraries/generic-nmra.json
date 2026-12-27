@@ -1,11 +1,11 @@
 {
   "id": "generic-nmra",
-  "name": "Generic, NMRA RP-12",
+  "name": "Generic turnouts",
   "manufacturer": "Generic",
   "scale": "Any scale",
   "gauge": 9,
   "family": "*",
-  "source": "NMRA RP-12 tables, February 2015, for frog angle, lead and closure radius; tails and spacing are defaults of this planner",
+  "source": "NMRA RP-12 tables, February 2015, for frog angle, lead and closure radius; tails and spacing are ours",
   "note": "Planning aids, not products",
   "parts": [
     {"number": "Z #4 L", "name": "Turnout, left", "gauge": 6.5, "mirror": "Z #4 R", "input": {"type": "left", "scale": "Z", "frogNumber": 4}},

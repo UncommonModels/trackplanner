@@ -72,12 +72,12 @@ Turnouts from numbers live in `js/core/turnouts.js`: `design(input)` turns a sho
          ]
        }
 
-2. Add a line for it to `libraries/index.json`, with the number of parts. An optional `"unit": "inch"` suggests inches for new plans.
+2. Add a line for it to `libraries/index.json`, with the number of parts. `line` is its name below the maker in the track picker, and `look` picks the small picture: `plain`, `bed`, `double`, `street`, `three`, `studs`, `flex` or `turnout`. An optional `"unit": "inch"` suggests inches for new plans.
 3. Run the tests. They load every library in the index.
 
 No code changes are needed. `kind` is one of the names in `KIND_NAMES` in `js/core/parts.js`. Optional fields: `lead` and `tail` for turnouts whose curve does not start at the toe, `group` for a heading of its own in the palette, `family` to let several libraries join each other, `spacing` for double track, `roadbedWidth`, `pack` for pieces sold only in assortments, `"rails": 3` for three-rail track, `nominal` for a size as the maker names it, `minRadii` for a system with limits of its own, `note`, and `"status": "derived"` for values that the maker does not publish. A shape that no kind covers can spell out its routes with `tracks`; see the Unitram pieces.
 
-For a turnout of which only the end of the branch is known, give `branch: [x, y]` with `angle` instead of `radius`; the curve is then drawn to fit. `checkRadius` is the published radius for warnings, or `null` when there is none. `code` is the rail height in thousandths of an inch. `omitted` lists pieces left out, with an `input` for the generic piece that can stand in for each.
+For a turnout of which only the end of the branch is known, give `branch: [x, y]` with `angle` instead of `radius`; the curve is then drawn to fit. `checkRadius` is the published radius for warnings, or `null` when there is none. `code` is the rail height in thousandths of an inch. `sure` says in a few words where an uncertain size comes from, and `uncertain` is how many millimetres a loop through the piece may miss before it is wrong. `omitted` lists pieces left out, with an `input` for the generic piece that can stand in for each.
 
 Use published dimensions and name the source. Leave out what you cannot confirm.
 

@@ -3,6 +3,7 @@ import { terrainWarnings } from './terrain.js';
 import { formatLength, formatFine } from './units.js';
 import { boxesMeet, segmentCross, pointInPolygon, wrap180, dist } from './geom.js';
 import { flattenChain, nearestOnChain, poseOnChain } from './path.js';
+import { nearMisses } from './near.js';
 import { geomOf, partOf, radiusOf, railStep, residual, isMisfit, maxLength, links, SCALES, layerOf } from './doc.js';
 import { heightsOf, gradeOf } from './heights.js';
 
@@ -122,6 +123,7 @@ export function warningsOf(doc, unit = 'mm') {
     const e = geomOf(doc, byId.get(j.a[0])).ends[j.a[1]];
     add('misfit', 'advice', `Joint is off by ${formatFine(r.distance, unit)} and ${r.angle.toFixed(2)}°`, [byId.get(j.a[0]), byId.get(j.b[0])], e.x, e.y);
   }
+  for (const n of nearMisses(doc)) add('near', 'advice', `Gap of ${formatFine(n.distance, unit)}, which the uncertain size of ${n.part.number} may explain`, [byId.get(n.a[0]), byId.get(n.b[0])], n.x, n.y);
   const crossed = new Set();
   for (const c of crossings(doc)) {
     crossed.add(c.a + c.b);

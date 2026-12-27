@@ -8,7 +8,7 @@ import { profileOf } from '../modules/profile.js';
 import { formatArea, formatLength, isImperial } from '../core/units.js';
 
 const ORDER = ['error', 'warning', 'advice', 'hand', 'waived', 'info', 'pass'];
-export const AID = 'These checks are a planning aid. The published standard decides.';
+export const AID = 'A planning aid. The published standard decides.';
 
 class Panel {
   constructor(app, view, modules, box, body) {
@@ -60,7 +60,7 @@ export class ResultsPanel extends Panel {
     document.body.classList.toggle('has-setup', on);
     if (!on) { this.replace(); return; }
     const r = results(app.doc, app.unit), len = (v) => app.len(v), row = (a, b, t) => h('div', { class: 'row' }, h('span', { class: 'field-label' }, a), h('span', { class: 'value', title: t || '' }, b));
-    if (!r.count) { this.replace(h('p', { class: 'empty' }, 'Add modules from the palette. Sizes, loops and gaps then appear here.')); return; }
+    if (!r.count) { this.replace(h('p', { class: 'empty' }, 'Add modules from the palette.')); return; }
     const walk = app.doc.setup.walkway ?? 914.4, [w, t] = r.size.size, same = Math.abs(r.size.tight[0] - Math.max(w, t)) < 1 && Math.abs(r.size.tight[1] - Math.min(w, t)) < 1;
     const loops = r.tracks.filter((q) => q.loop).length, ends = D.openEnds(app.doc), go = (id, end) => () => { const e = D.endPose(app.doc, id, end); app.select({ kind: 'end', id, end }); view.ensureVisible(e.x, e.y); };
     const name = (id) => { const p = D.pieceOf(app.doc, id); return p.label || D.partOf(app.doc, p).number; };
@@ -70,7 +70,7 @@ export class ResultsPanel extends Panel {
       row('Size', app.size(w, t)), same ? null : row('Smallest rectangle', app.size(...r.size.tight), 'At any angle'), row('Area of the boards', formatArea(r.size.area, app.unit)), row('With walkway', app.size(w + 2 * walk, t + 2 * walk)),
       field('Walkway', lengthBox(walk, app.unit, (v) => app.commit('Walkway', { ...app.doc, setup: { ...app.doc.setup, walkway: v } }), { min: 0, max: 10000, label: 'Walkway', disabled: app.readOnly })),
       row('Modules', String(r.count)), row('Loops', String(loops)), r.heights && r.heights[1] > 1 ? row(profileOf(app.doc.setup.standard)?.maxHeight ? 'Rail height' : 'Heights', r.heights[0] === r.heights[1] ? len(r.heights[0]) : `${len(r.heights[0])} to ${len(r.heights[1])}`) : null,
-      r.bridgeRails ? row('Bridge rails', `${r.bridgeRails} of ${isImperial(app.unit) ? '2 in' : '50.8 mm'}`, 'Two for every track at every joint') : null,
+      r.bridgeRails ? row('Bridge rails', `${r.bridgeRails} of ${isImperial(app.unit) ? '2 in' : '50.8 mm'}`, 'Two per track and joint') : null,
       h('h3', null, 'Through tracks'), h('ul', { class: 'plain' }, r.tracks.map((q, i) => h('li', null, `${i + 1}. ${len(q.len)}, ${q.loop ? 'a loop' : 'from end to end'} through ${count(q.modules, 'module')}`))),
       ends.length + part.length ? [h('h3', null, `Open ends (${ends.length + part.length})`), h('ul', { class: 'plain' }, [...ends.map((e) => ({ id: e.id, end: e.end, text: `${name(e.id)}, end ${e.end}` })), ...part.map((o) => ({ id: o.id, end: o.face, track: true, text: `${name(o.id)}, track ${o.lane}: nothing connects to it` }))].slice(0, 40).map((e) => h('li', null, h('button', { type: 'button', class: 'link', onclick: e.track ? () => { app.select({ kind: 'piece', id: e.id }); } : go(e.id, e.end) }, e.text))))] : null,
       bad.length ? [h('h3', null, `Problems (${bad.length})`), h('ul', { class: 'plain issues' }, bad.slice(0, 12).map((i) => h('li', { class: i.level }, h('button', { type: 'button', class: 'link', onclick: () => { app.select([...new Set(i.ids)].map((id) => ({ kind: 'piece', id }))); view.centreOn(i.x, i.y); } }, `${i.text}${i.count > 1 ? ` (${i.count} times)` : ''}`))))] : null,

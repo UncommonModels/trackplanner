@@ -11,7 +11,8 @@ import { OwnParts } from './own-parts.js';
 import { Turnouts } from './turnout-form.js';
 import { Ribbon } from './ribbon.js';
 import { Palette } from './palette.js';
-import { Inspector, Layers, Overview, Status } from './panels.js';
+import { Inspector, Layers, Overview, Status, nearText } from './panels.js';
+import { nearMisses, nearKey } from '../core/near.js';
 import { TrainMode } from './trainmode.js';
 import { Modules } from './modules-ui.js';
 import { RulesPanel, ResultsPanel } from './module-panels.js';
@@ -29,9 +30,17 @@ app.on('doc load', () => {
   if (fresh) { steps = new Set(); stepsOf = d.meta.id; }
   for (const [k] of found) steps.add(k);
   if (fresh || !news.length) return;
-  const text = `Code ${news[0][1][0]} and code ${news[0][1][1]} rail differ in height. This joint needs a transition joiner.`;
+  const text = `Code ${news[0][1][0]} and code ${news[0][1][1]} rail differ in height. Use a transition joiner.`;
   // Adding the piece may bring up a message of its own right after this; keep both.
   setTimeout(() => { const box = $('#toast'); if (/show/.test(box.className)) box.prepend(`${text} `); else app.say(text); });
+});
+let gaps = new Set(), gapsOf = null;
+// Ends that nearly meet: say so once, with a way to accept the gap.
+app.on('doc load', () => {
+  const list = nearMisses(app.doc), fresh = gapsOf !== app.doc.meta.id, news = list.find((n) => !gaps.has(nearKey(n)));
+  if (fresh) { gaps = new Set(); gapsOf = app.doc.meta.id; }
+  for (const n of list) gaps.add(nearKey(n));
+  if (!fresh && news && !app.readOnly) setTimeout(() => toast(nearText(news, app.unit), 'info', 15000, { label: 'Join', run: () => act.acceptGap(news) }));
 });
 const own = new OwnParts(app), turnouts = new Turnouts(app, view, act, ui, own);
 const train = new TrainMode(app, view, (v) => act.len(v));
@@ -87,7 +96,7 @@ $('#help').addEventListener('click', () => ui.help());
 function header() {
   const title = app.doc.meta.title || 'Untitled plan', H = app.history;
   $('#plan-name').textContent = title + (H.dirty ? ' *' : '');
-  $('#plan-name').title = H.dirty ? 'Not saved as a file yet. Click to rename' : 'Click to rename';
+  $('#plan-name').title = H.dirty ? 'Not saved. Click to rename' : 'Click to rename';
   document.title = `${H.dirty ? '* ' : ''}${title} - ${config.name}`;
   for (const b of quick) {
     const id = b.dataset.quick, label = id === 'undo' ? H.undoLabel : id === 'redo' ? H.redoLabel : null;

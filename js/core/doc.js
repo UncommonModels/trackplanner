@@ -25,6 +25,8 @@ export const SCALES = {
   Z: [220, 6.5], N: [160, 9], TT: [120, 12], H0: [87, 16.5], '00': [76.2, 16.5], 'OO (US)': [76.2, 19.05], S: [64, 22.5],
   0: [45, 32], O: [48, 31.75], 1: [32, 45], II: [22.5, 64], H0m: [87, 12], H0e: [87, 9], H0i: [87, 6.5], HOn2: [87.1, 7], Nn3: [160, 6.5],
 };
+/** Scales as people write them. Files keep the keys above. */
+export const scaleName = (s) => ({ '00': 'OO', 'OO (US)': 'American OO' })[s] || s.replace(/^H0/, 'HO');
 /** NEM 111 permitted minima, rounded as the specification quotes them. */
 export const defaultRadii = (gauge) =>
   gauge === 16.5 ? [355, 413, 495] : gauge === 9 ? [194, 225, 270] : [21.5, 25, 30].map((k) => Math.round(k * gauge));
@@ -439,7 +441,7 @@ export function canCut(doc, piece) {
 /** Cut a plain piece at distance s from its first end. */
 export function cutPiece(doc, id, s, unit = 'mm') {
   const p = pieceOf(doc, id), part = partOf(doc, p), g = geomOf(doc, p);
-  if (!canCut(doc, p)) return { error: 'Only plain straights, curves and flex track can be cut' };
+  if (!canCut(doc, p)) return { error: 'This piece cannot be cut' };
   if (s < MIN_CUT - 1e-9 || g.len - s < MIN_CUT - 1e-9) return { error: `Each part must be at least ${formatExact(MIN_CUT, unit)} long` };
   const segs = p.shape ? p.shape.segs : part.routes[0].segs;
   const [one, two] = splitChain(segs, s), { from, to } = part.routes[0];
@@ -463,12 +465,12 @@ export function cutPiece(doc, id, s, unit = 'mm') {
 export function mergePieces(doc, idA, idB, unit = 'mm') {
   const a = pieceOf(doc, idA), b = pieceOf(doc, idB), L = links(doc);
   const part = partOf(doc, a);
-  if (a.part !== b.part || !a.shape || !b.shape || a.helix || b.helix) return { error: 'Choose two flex pieces of the same kind, or two parts cut from one piece' };
+  if (a.part !== b.part || !a.shape || !b.shape || a.helix || b.helix) return { error: 'Choose two flex pieces of one kind, or two parts of one cut piece' };
   if (part.kind !== 'flex' && a.cutOf !== b.cutOf) return { error: 'These parts were cut from different pieces' };
   const { from, to } = part.routes[0];
   const e = [from, to].find((x) => L.get(ek(idA, x))?.id === idB);
   if (!e) return { error: 'The two pieces are not connected' };
-  if (isMisfit(residual(doc, L.get(ek(idA, e)).joint))) return { error: 'The joint between them does not fit exactly' };
+  if (isMisfit(residual(doc, L.get(ek(idA, e)).joint))) return { error: 'The joint has a gap' };
   const eb = L.get(ek(idA, e)).end;
   // Build the result running away from a's free end.
   const flipA = e === from, flipB = eb === to;

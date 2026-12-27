@@ -245,8 +245,8 @@ export function lossesOf(doc) {
   if (doc.texts.length) out.push('text');
   if (doc.dimensions.length) out.push('dimensions');
   if (doc.images.length) out.push('background images');
-  if (doc.heights.length) out.push('which heights are fixed and which are calculated');
-  if (doc.joints.some((j) => j.isolated)) out.push('isolated joints (shown only where the section changes)');
+  if (doc.heights.length) out.push('which heights are fixed');
+  if (doc.joints.some((j) => j.isolated)) out.push('isolated joints, except where sections change');
   if (doc.pieces.some((p) => p.style === 'embankment')) out.push('embankments');
   if (doc.pieces.some((p) => p.glued)) out.push('glued track');
   if (doc.sections.length) out.push('section colours and purposes');

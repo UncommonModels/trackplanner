@@ -292,8 +292,8 @@ export class Input {
     let from, move, alone;
     return {
       start: () => {
-        if (app.readOnly) { app.hint('This plan is open for viewing only'); return false; }
-        if (hit.kind === 'piece' && isLane(hit.id)) { app.hint('The ends of the module stay in place. "Edit end" on the Modules tab changes them'); return false; }
+        if (app.readOnly) { app.hint('View only'); return false; }
+        if (hit.kind === 'piece' && isLane(hit.id)) { app.hint('Change module ends with Edit end on the Modules tab'); return false; }
         const chosen = app.isSelected(hit);
         alone = e.altKey;
         if (!chosen) app.select({ kind: hit.kind, id: hit.id });
@@ -363,7 +363,7 @@ export class Input {
           view.moving = { ids: state.ids, move };
           this.showSnap(state);
         }
-        app.hint(!move ? 'Release outside the plan to cancel' : state.snap ? 'Release to join' : state.refused ? `${state.refused.reason}.` : 'Release to place. Ctrl: do not join');
+        app.hint(!move ? 'Drop outside the plan to cancel' : state.snap ? 'Release to join' : state.refused ? `${state.refused.reason}.` : 'Ctrl: do not join');
       },
       up: (q) => {
         const d = move && this.place(state, move, q.e);

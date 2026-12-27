@@ -154,8 +154,8 @@ export function expandPart(data, lib) {
   const shape = row.tracks ? spelledOut(row.tracks) : SHAPES[row.kind](row);
   const part = {
     id: `${lib.id}/${row.number}`, number: row.number, name: row.name || KIND_NAMES[row.kind],
-    kind: row.kind, library: lib.id, system: lib.name, scale: row.scale || lib.scale, gauge: row.gauge || lib.gauge,
-    family: lib.family || lib.id, status: row.status || 'published',
+    kind: row.kind, library: lib.id, system: row.system || lib.name, scale: row.scale || lib.scale, gauge: row.gauge || lib.gauge,
+    family: row.family || lib.family || lib.id, status: row.status || 'published',
     ends: shape.ends, routes: shape.routes,
   };
   // A dead end is one that nothing here can join: a buffer, or the foreign side of a transition.
@@ -164,11 +164,13 @@ export function expandPart(data, lib) {
   if (shape.crossings || row.crossings) part.crossings = row.crossings || shape.crossings;
   if (row.side) part.side = row.side;
   if (row.mirror) part.mirror = `${lib.id}/${row.mirror}`;
-  for (const k of ['stockLength', 'minRadius', 'minLength', 'maxLength', 'radius', 'innerRadius', 'angle', 'note', 'generic', 'group', 'pack', 'style', 'superseded', 'bridge', 'housing', 'nominal', 'aliases', 'checkRadius', 'code', 'input', 'origin', 'maker']) {
+  for (const k of ['stockLength', 'minRadius', 'minLength', 'maxLength', 'radius', 'innerRadius', 'angle', 'note', 'generic', 'group', 'pack', 'style', 'superseded', 'bridge', 'housing', 'nominal', 'aliases', 'checkRadius', 'code', 'input', 'origin', 'maker', 'sure', 'uncertain']) {
     if (row[k] !== undefined) part[k] = row[k];
   }
   if (lib.code && !part.code) part.code = lib.code;
-  if (row.roadbedWidth || lib.roadbedWidth) part.roadbedWidth = row.roadbedWidth || lib.roadbedWidth;
+  // 0 in a row: a piece without the roadbed of its library.
+  const bed = row.roadbedWidth ?? lib.roadbedWidth;
+  if (bed) part.roadbedWidth = bed;
   if (row.spacing) part.spacing = row.spacing;
   // Third rail in the middle, and radius limits of a system that is built for tighter curves.
   if ((row.rails || lib.rails) === 3) part.rails = 3;
@@ -234,7 +236,7 @@ export function describePart(part, unit = 'mm') {
   else if (part.kind === 'expansion') bits.push(`${L(part.minLength)} to ${L(part.maxLength)}`);
   else if (part.kind !== 'curve' && part.kind !== 'wye' && part.kind !== 'curvedTurnout') bits.push(L(part.length));
   if (part.radius) bits.push(`R ${part.innerRadius ? `${L(part.radius)} / ` : ''}${L(part.innerRadius || part.radius)}`);
-  if (part.angle) bits.push(`${part.angle}°`);
+  if (part.angle) bits.push(`${+part.angle.toFixed(4)}°`);
   if (part.kind === 'curve') bits.push(`arc ${L(part.radius * part.angle * RAD)}`);
   if (part.minRadius) bits.push(`advised minimum R ${L(part.minRadius)}`);
   return bits.join(', ');

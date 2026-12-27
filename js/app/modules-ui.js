@@ -43,7 +43,7 @@ export class Modules {
     if (!await this.ui.mayLeave()) return;
     const { app } = this, u = app.unit, L = (v) => this.len(v), given = { side: 'left' };
     let profile = profileOf(this.doc.module?.standard || this.doc.setup?.standard || (this.doc.settings.scale === 'H0' ? 'free-mo' : this.doc.settings.scale === 'Z' ? 't-trak-z' : 'free-trak')), type = 'straight', cls = null, made = null;
-    const std = selectBox(allProfiles().map((p) => [p.id, `${p.name} ${p.version}, scale ${p.scale}`]), profile.id, () => { cls = null; restart(); }), about = h('p', { class: 'hint' }), classes = h('div'), types = selectBox([], '', () => { type = types.value; clear(); fields(); });
+    const std = selectBox(allProfiles().map((p) => [p.id, `${p.name}, ${D.scaleName(p.scale)}`]), profile.id, () => { cls = null; restart(); }), about = h('p', { class: 'hint' }), classes = h('div'), types = selectBox([], '', () => { type = types.value; clear(); fields(); });
     const box = h('div', { class: 'params' }), picture = h('div', { class: 'preview module' }), info = h('div', { class: 'made', role: 'status' }), title = h('input', { type: 'text', maxLength: 120, placeholder: 'Name of the module' }), starter = checkBox('Lay starter track', true, () => draw());
     const clear = () => { for (const k of Object.keys(given)) if (k !== 'side' && k !== 'tracks') delete given[k]; };
     const restart = async () => {
@@ -74,8 +74,8 @@ export class Modules {
       if (has('angle')) { const b = numberBox(p().angle, set('angle'), { min: 1, max: 180, live: true, label: 'Angle' }); out.push(field('Angle (°)', b), h('div', { class: 'chips' }, (t.quick?.angle || []).map((v) => h('button', { type: 'button', onclick: () => { b.set(v); given.angle = v; draw(); } }, `${v}°`)))); }
       if (has('radius') && !(front && ['corner', 'endcap', 'junction'].includes(type) && !t.quick)) size('radius', 'Radius', two() ? 'Of the inner track' : null);
       if (has('shift')) size('shift', 'Sideways shift', null, { min: -5000 });
-      if (has('reach')) size('reach', 'Distance of the third end', 'From the middle of the main line');
-      if (has('rise')) { const n = selectBox([1, 2, 3, 4, 5, 6].map((i) => [String(19.05 * i), `${L(19.05 * i)}`]), String(p().rise), (v) => { given.rise = +v; tell(); draw(); }), hint = h('p', { class: 'hint' }), tell = () => { const least = profile.rules.find((r) => r.check === 'grade')?.max || 2; hint.textContent = `At ${least} % this needs a length of ${L(gradeLength(p().rise, least, p().endStraight))} or more.`; }; tell(); out.push(field('Rise', n), hint); }
+      if (has('reach')) size('reach', 'Distance of the third end', 'From the main line');
+      if (has('rise')) { const n = selectBox([1, 2, 3, 4, 5, 6].map((i) => [String(19.05 * i), `${L(19.05 * i)}`]), String(p().rise), (v) => { given.rise = +v; tell(); draw(); }), hint = h('p', { class: 'hint' }), tell = () => { const least = profile.rules.find((r) => r.check === 'grade')?.max || 2; hint.textContent = `Needs ${L(gradeLength(p().rise, least, p().endStraight))} or more at ${least} %.`; }; tell(); out.push(field('Rise', n), hint); }
       if (!front && ['corner', 'transition'].includes(type)) out.push(field('Curves to the', selectBox([['left', 'Left'], ['right', 'Right']], given.side, set('side'))));
       if (!front && type === 'corner') size('endStraight', 'Straight at both ends', null, { min: 0 });
       if (has('depth')) size('depth', 'Depth');
@@ -112,19 +112,19 @@ export class Modules {
   tick(id, v) { const { [id]: _, ...rest } = this.doc.module.manualChecks; this.module(v ? 'Mark as checked' : 'Mark as not checked', { manualChecks: v ? { ...rest, [id]: true } : rest }); }
   async accept(r) {
     const why = h('textarea', { rows: 3, maxLength: 300 });
-    if (!await dialog({ title: 'Accept a deviation', body: [h('p', null, h('strong', null, r.rule.title), h('br'), `${r.value}. ${r.rule.original ? `The rule: ${r.rule.original}.` : ''}`), field('Reason', why), h('p', { class: 'hint' }, 'The rule stays listed as accepted, here and on the data sheet. Whoever plans the meeting may still refuse the module.')], buttons: [{ label: 'Cancel', value: false }, { label: 'Accept', primary: true }] })) return;
+    if (!await dialog({ title: 'Accept a deviation', body: [h('p', null, h('strong', null, r.rule.title), h('br'), `${r.value}. ${r.rule.original ? `The rule: ${r.rule.original}.` : ''}`), field('Reason', why), h('p', { class: 'hint' }, 'It stays on the data sheet. The organiser may still refuse the module.')], buttons: [{ label: 'Cancel', value: false }, { label: 'Accept', primary: true }] })) return;
     this.module('Accept deviation', { waivers: [...this.doc.module.waivers.filter((w) => w.rule !== r.rule.id), { rule: r.rule.id, reason: why.value.trim() }] });
   }
   unaccept(id) { this.module('Withdraw deviation', { waivers: this.doc.module.waivers.filter((w) => w.rule !== id) }); }
   markThrough() {
     const ids = this.app.pieceIds, all = this.doc.module.throughRoutes, on = all.find((r) => ids.every((id) => r.pieces.includes(id)));
-    if (on) { this.module('Clear through route', { throughRoutes: all.filter((r) => r !== on) }); this.app.hint('The shortest way counts as the through route again'); return; }
+    if (on) { this.module('Clear through route', { throughRoutes: all.filter((r) => r !== on) }); this.app.hint('Through route: the shortest way'); return; }
     this.module('Mark through route', { throughRoutes: [...all.filter((r) => !r.pieces.some((id) => ids.includes(id))), { pieces: ids }] });
-    this.app.hint('The rules now look at this route');
+    this.app.hint('Through route set');
   }
   mirror() {
     const r = mirrorModule(this.doc, this.find);
-    if (r.problems) { alertBox('Nothing was mirrored', [`These parts have no mirror image in their library: ${r.problems.join(', ')}.`]); return; }
+    if (r.problems) { alertBox('Nothing was mirrored', [`No mirror image for: ${r.problems.join(', ')}.`]); return; }
     this.commit('Mirror module', r.doc);
     this.lost(r.lost);
   }
@@ -153,7 +153,7 @@ export class Modules {
     const pick = selectBox([], id, (v) => { id = v; show(); }), names = () => { pick.replaceChildren(...doc.module.interfaces.map((f) => h('option', { value: f.id }, `End ${f.id}`))); pick.value = id; };
     names(); show();
     const more = h('div', { class: 'pair' }, button({ label: 'Add an end', onclick: () => { if (doc.module.interfaces.length > 11) return; const f = face(), r = addFace(doc, { ...f, at: [f.at[0], f.at[1] + f.width + 50] }); id = r.id; apply(r); names(); show(); } }), button({ label: 'Delete this end', onclick: () => { if (doc.module.interfaces.length < 2) { app.hint('A module needs at least one end'); return; } apply(removeFace(doc, id)); id = doc.module.interfaces[0].id; names(); show(); } }));
-    const ok = await dialog({ title: 'Module ends', cls: 'side', body: [field('End', pick), box, info, more, h('p', { class: 'hint' }, 'The corners of the board at this end move along.')], buttons: [{ label: 'Cancel', value: false }, { label: 'OK', primary: true }] });
+    const ok = await dialog({ title: 'Module ends', cls: 'side', body: [field('End', pick), box, info, more], buttons: [{ label: 'Cancel', value: false }, { label: 'OK', primary: true }] });
     app.previewDoc = null;
     if (ok && doc !== this.doc) this.commit('Edit module end', doc); else this.view.redraw();
   }
@@ -163,14 +163,14 @@ export class Modules {
     const show = () => { list.replaceChildren(...(cuts.length ? cuts.map((c) => h('li', { class: 'pair' }, h('span', null, `Cut of ${this.len(Math.hypot(c.a[0] - c.b[0], c.a[1] - c.b[1]))}${c.at ? ` at ${this.len(c.at)}` : ''}`), button({ label: 'Remove', cls: 'flat', onclick: () => { cuts = cuts.filter((q) => q !== c); show(); } }))) : [h('li', null, 'The module is in one piece.')])); app.preview({ ...this.doc, module: { ...this.doc.module, sectionCuts: cuts } }); };
     show();
     const add = () => { if (at.current === null || !board) return; const p = poses.reduce((a, b) => (Math.abs(b.s - at.current) < Math.abs(a.s - at.current) ? b : a)), s = at.current - p.s, r = (p.h * Math.PI) / 180, c = chordAt(board.points, { x: p.x - Math.sin(r) * s, y: p.y - Math.cos(r) * s, h: p.h }); if (c) { cuts = [...cuts, { a: c[0], b: c[1], at: at.current }]; show(); } else app.hint('There is no board at this distance'); };
-    const ok = await dialog({ title: 'Divide module', cls: 'side', body: [h('p', null, 'Sections make a long module easier to carry. They always stay together, so the joints between them follow the rules for inner end plates.'), field('Distance from end A', at, 'Along the middle of the board'), button({ label: 'Add a cut', onclick: add }), h('h3', null, 'Cuts'), list], buttons: [{ label: 'Cancel', value: false }, { label: 'OK', primary: true }] });
+    const ok = await dialog({ title: 'Divide module', cls: 'side', body: [h('p', null, 'For carrying. The sections always stay together.'), field('Distance from end A', at, ''), button({ label: 'Add a cut', onclick: add }), h('h3', null, 'Cuts'), list], buttons: [{ label: 'Cancel', value: false }, { label: 'OK', primary: true }] });
     app.previewDoc = null;
     if (ok && cuts !== this.doc.module.sectionCuts) this.module('Divide module', { sectionCuts: cuts }); else this.view.redraw();
   }
   async dataSheet() {
     const { app } = this, m = this.doc.module, profile = profileOf(m.standard, m.class), text = (k) => h('input', { type: 'text', value: k === 'name' ? this.doc.meta.title : m[k] || '', maxLength: 120 }), name = text('name'), owner = text('owner'), number = text('number'), stand = lengthBox(m.standHeight || 0, app.unit, null, { min: 0, max: 3000, label: 'Height' });
     const save = () => { const next = { name: name.value.trim(), owner: owner.value.trim(), number: number.value.trim(), standHeight: stand.current ?? m.standHeight }; if (app.readOnly || (next.name === this.doc.meta.title && Object.entries(next).every(([k, v]) => k === 'name' || this.doc.module[k] === v))) return; this.commit('Module data', { ...this.doc, meta: { ...this.doc.meta, title: next.name }, module: { ...this.doc.module, ...next } }); };
-    await dialog({ title: 'Module data sheet', body: [field('Name', name), field('Number', number), field('Owner', owner), field(profile?.maxHeight ? 'Rail height of the lowest end' : 'Height when set up', stand), m.waivers.length ? [h('h3', null, 'Accepted deviations'), h('ul', null, m.waivers.map((w) => h('li', null, `${profile?.rules.find((r) => r.id === w.rule)?.title || w.rule}: ${w.reason || 'no reason given'}`)))] : h('p', { class: 'hint' }, 'No deviations have been accepted.')].flat(), buttons: [{ label: 'Print sheet', run: () => { save(); this.printSheet(); return false; } }, { label: 'Cancel', value: false }, { label: 'OK', primary: true, run: () => { save(); return true; } }] });
+    await dialog({ title: 'Module data sheet', body: [field('Name', name), field('Number', number), field('Owner', owner), field(profile?.maxHeight ? 'At the lowest end' : 'Height when set up', stand), m.waivers.length ? [h('h3', null, 'Accepted deviations'), h('ul', null, m.waivers.map((w) => h('li', null, `${profile?.rules.find((r) => r.id === w.rule)?.title || w.rule}: ${w.reason || 'no reason given'}`)))] : h('p', { class: 'hint' }, 'No deviations have been accepted.')].flat(), buttons: [{ label: 'Print sheet', run: () => { save(); this.printSheet(); return false; } }, { label: 'Cancel', value: false }, { label: 'OK', primary: true, run: () => { save(); return true; } }] });
   }
   printSheet() {
     const m = this.doc.module, profile = profileOf(m.standard, m.class), c = checkModule(this.doc, this.app.unit), s = summary(c.counts), part = modulePart(this.doc), li = (r) => h('li', null, `${r.cite}: ${r.rule.title}. ${r.value}${r.waiver ? `. Reason: ${r.waiver.reason || 'none given'}` : ''}`), some = (t, ...states) => { const l = c.rows.filter((r) => states.includes(r.state)); return l.length ? [h('h2', null, t), h('ul', null, l.map(li))] : []; };
@@ -213,10 +213,10 @@ export class Modules {
   // ---- set-ups ----
   async newSetup() {
     if (!await this.ui.mayLeave()) return;
-    const { app } = this, title = h('input', { type: 'text', maxLength: 120, placeholder: 'Name of the set-up' }), std = selectBox(allProfiles().map((p) => [p.id, `${p.name} ${p.version}, scale ${p.scale}`]), this.doc.module?.standard || 'free-trak', () => tell()), info = h('p', { class: 'hint' });
+    const { app } = this, title = h('input', { type: 'text', maxLength: 120, placeholder: 'Name of the set-up' }), std = selectBox(allProfiles().map((p) => [p.id, `${p.name}, ${D.scaleName(p.scale)}`]), this.doc.module?.standard || 'free-trak', () => tell()), info = h('p', { class: 'hint' });
     const tell = () => { info.replaceChildren(link(profileOf(std.value).url, 'Read the standard')); };
     tell();
-    if (!await dialog({ title: 'New set-up', body: [h('p', null, 'A set-up puts whole modules together. Your own module files can be added to the ready-made ones in the palette.'), field('Name', title), field('Standard', std), info, h('p', { class: 'hint' }, AID)], buttons: [{ label: 'Cancel', value: false }, { label: 'Create', primary: true }] })) return;
+    if (!await dialog({ title: 'New set-up', body: [h('p', null, 'Join whole modules for a meeting.'), field('Name', title), field('Standard', std), info, h('p', { class: 'hint' }, AID)], buttons: [{ label: 'Cancel', value: false }, { label: 'Create', primary: true }] })) return;
     const p = profileOf(std.value), d = D.newDoc({ title: title.value.trim(), scale: p.scale, app: app.config.name, workArea: p.maxHeight && p.scale === 'H0' ? [9000, 6000] : [4500, 3000] });
     d.setup = { version: 1, standard: p.id, walkway: 914.4 };
     app.load(d);
@@ -265,7 +265,7 @@ export class Modules {
     const r = this.read(await f.text());
     if (!r.doc) { await alertBox('This file could not be used', r.errors.slice(0, 6)); return null; }
     const parts = r.doc.setup ? Object.values(r.doc.partDefs).filter((p) => p.kind === 'module') : r.doc.module ? [modulePart(r.doc)] : [], fit = parts.filter((p) => p.scale === this.doc.settings.scale);
-    if (!fit.length) { await alertBox('No module to use', [parts.length ? `The module in this file is for scale ${parts[0].scale}, and this set-up for ${this.doc.settings.scale}.` : 'This file holds an ordinary plan. Only plans made with "New module" have module ends.']); return null; }
+    if (!fit.length) { await alertBox('No module to use', [parts.length ? `The module is ${D.scaleName(parts[0].scale)}, the set-up ${D.scaleName(this.doc.settings.scale)}.` : 'This is an ordinary plan, not a module.']); return null; }
     return fit;
   }
   async addFile() {
@@ -279,7 +279,7 @@ export class Modules {
     const parts = await this.pick(), { app } = this;
     if (!parts) return;
     const all = modulesOf(this.doc), same = parts.map((p) => ({ part: p, ids: all.filter((q) => { const o = D.partOf(this.doc, q); return o.plan.module.id === p.plan.module.id && o.id !== p.id; }).map((q) => q.id) })).filter((r) => r.ids.length);
-    if (!same.length) { await alertBox('Nothing to update', ['This set-up has no other version of that module. Use "Add from file" to add it.']); return; }
+    if (!same.length) { await alertBox('Nothing to update', ['This module is not in the set-up. Use Add from file.']); return; }
     const [{ part, ids }] = same, old = D.partOf(this.doc, D.pieceOf(this.doc, ids[0])), older = part.plan.module.revision < old.plan.module.revision;
     if (!await dialog({ title: `Update ${old.name}`, body: [h('p', null, `${count(ids.length, 'copy', 'copies')} will be replaced.${older ? ' The file holds an older version than this set-up.' : ''}`), h('ul', null, compareModules(old, part, app.unit).map((t) => h('li', null, t)))], buttons: [{ label: 'Cancel', value: false }, { label: 'Replace', primary: true }] })) return;
     this.swap(ids, part, 'Update module');
@@ -336,7 +336,7 @@ export class Modules {
     el.hidden = !on;
     if (!on) return;
     const dirty = this.app.history.dirty;
-    el.replaceChildren(h('span', { class: 'grow' }, `"${p.name}" from ${p.title}`), ...(dirty ? [button({ label: p.copies > 1 ? `Use in all ${p.copies} places` : 'Use in the set-up', cls: 'primary', onclick: () => this.close(true) }), p.copies > 1 ? button({ label: 'Use in this place only', onclick: () => this.close(false) }) : null] : []).filter(Boolean), button({ label: dirty ? 'Back without the changes' : 'Back to the set-up', onclick: async () => { if (!this.app.history.dirty || await confirmBox('Back to the set-up', 'The changes to this module will not be used in the set-up. Continue?', 'Continue')) this.close(null); } }));
+    el.replaceChildren(h('span', { class: 'grow' }, `"${p.name}" from ${p.title}`), ...(dirty ? [button({ label: p.copies > 1 ? `Use in all ${p.copies} places` : 'Use in the set-up', cls: 'primary', onclick: () => this.close(true) }), p.copies > 1 ? button({ label: 'Use in this place only', onclick: () => this.close(false) }) : null] : []).filter(Boolean), button({ label: dirty ? 'Back without the changes' : 'Back to the set-up', onclick: async () => { if (!this.app.history.dirty || await confirmBox('Back to the set-up', 'Discard the changes to this module?', 'Continue')) this.close(null); } }));
   }
 }
 

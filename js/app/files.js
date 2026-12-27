@@ -46,7 +46,7 @@ export class Files {
       for (const k of keys.sort((a, b) => a - b).slice(0, -KEEP)) s.delete(k);
       app.emit('kept', now);
     } catch (e) {
-      if (!this.told) { this.told = true; app.say(`This browser does not keep a copy of your work (${e?.name || 'storage is blocked'}). Save the plan as a file.`, 'warn'); }
+      if (!this.told) { this.told = true; app.say(`This browser does not keep a copy of your work (${e?.name || 'storage is blocked'}). Save your plan as a file.`, 'warn'); }
     }
   }
   async versions() {
@@ -62,7 +62,7 @@ export class Files {
     let doc = r.doc;
     if (example || !doc.meta.id) doc = { ...doc, meta: { ...doc.meta, id: uuid() } };
     app.load(doc, { readOnly: r.readOnly, handle, saved: !stored });
-    if (r.readOnly) await alertBox('Made by a newer version', 'This plan was made by a newer version of the program. You can look at it, but not change it.');
+    if (r.readOnly) await alertBox('Made by a newer version', 'This plan is from a newer version. You can only look at it.');
     const used = new Set(Object.keys(doc.partDefs).map((k) => k.split('/')[0]));
     if (doc.module) for (const id of profileOf(doc.module.standard)?.libraries || []) used.add(id);
     const known = doc.setup ? [] : app.libraryIndex.filter((l) => used.has(l.id));

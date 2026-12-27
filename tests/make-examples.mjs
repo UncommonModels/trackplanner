@@ -83,6 +83,23 @@ export function atlasDouble() {
   return text(d, [560, 400], 'Atlas N code 55', 34);
 }
 
+/** Oval with a passing track and a spur, Bachmann E-Z Track in HO. Published pieces only. */
+export function bachmannOval() {
+  const B = 'bachmann-ez-ho/', s9 = B + '44511', s3 = B + '44512', c18 = B + '44501', L = B + '44561', R = B + '44562';
+  let d = start('Bachmann E-Z Track oval with a passing track', 'H0', [2438.4, 1219.2], 'Only the standard turnout and 18 in curves, because Bachmann publishes their sizes. A turnout takes the place of a 9 in straight. An 18 in curve after each branch makes the passing track parallel, 4.8 in from the main line.', 1.5);
+  d.settings.displayUnit = 'inch';
+  const r = chain([L, s9, s9, s9, s3, [R, 'B', 'A'], ...times(6, c18), s9, s9, L, s9, s9, s3, ...times(6, c18)], { doc: d, at: { x: 609.6, y: 1100, h: 270 } });
+  d = close(r.doc, r.ids);
+  const pass = chain([[c18, 'B'], s9, [c18, 'B']], { doc: d, from: { id: r.ids[0], end: 'C' } });
+  d = close(pass.doc, pass.ids);
+  const spur = chain([[c18, 'B'], s9, s9], { doc: d, from: { id: r.ids[14], end: 'C' } });
+  d = section(section(section(spur.doc, 'Main line', '#2f7ed8', r.ids), 'Passing track', '#cc8800', pass.ids), 'Spur', '#3a9d4a', spur.ids);
+  d = add(d, 'shapes', { points: rectangle(900, 850, 480, 60), fill: '#d5d2ca', stroke: '#77736a', height: 12, name: 'Platform' });
+  d = house(d, 1040, 740, 200, 90, 70, 'Station');
+  d = trees(d, [[560, 560], [620, 620], [540, 660], [1720, 520], [1790, 580]], 34);
+  return text(d, [900, 560], 'Bachmann E-Z Track, HO', 60);
+}
+
 /** Double-track oval with two crossovers and a siding, Piko A in H0. */
 export function pikoDouble() {
   const P = 'piko-a/', g239 = P + '55200', g231 = P + '55201', L = P + '55220', R = P + '55221', r2 = P + '55212', r3 = P + '55213';
@@ -102,7 +119,7 @@ export function pikoDouble() {
   d = house(d, 1040, 320, 260, 110, 75, 'Station');
   d = add(d, 'shapes', { points: [[120, 1215], [640, 1215]], closed: false, stroke: '#8d9196', width: 62, symbol: 'road', name: 'Road' });
   d = trees(d, [[640, 600], [710, 660], [630, 700], [1600, 560], [1690, 620], [1610, 690], [1700, 720]], 37);
-  return text(d, [960, 640], 'Piko A-Track, H0', 60);
+  return text(d, [960, 640], 'Piko A-Track, HO', 60);
 }
 
 /** Oval with a passing siding, Lionel FasTrack O. Sizes in inches, as the maker gives them. */
@@ -187,11 +204,12 @@ export const EXAMPLES = [
   { id: 'kato-n-figure-eight', make: katoEight, title: 'Kato N figure eight with a bridge', text: '1500 × 780 mm. One line crossing over itself on calculated grades. Good for the 3D view and the height profile.' },
   { id: 'kato-n-valley', make: katoValley, title: 'Kato N valley line', text: '1650 × 900 mm. A hill with a tunnel, a river and a bridge. Look at it in the 3D view.' },
   { id: 'atlas-n-55-double-oval', make: atlasDouble, title: 'Atlas N code 55 double-track oval', text: '60 × 36 inches. Two ovals 1 1/4 in apart, a #5 crossover in each direction and a spur.' },
-  { id: 'piko-a-double-oval', make: pikoDouble, title: 'Piko A double-track oval', text: '2300 × 1250 mm in H0. Two ovals joined by crossovers in both directions, with a siding at the front.' },
+  { id: 'bachmann-ez-ho-oval', make: bachmannOval, title: 'Bachmann E-Z Track oval with a passing track', text: '8 × 4 feet in HO. The standard turnout and 18 in curves, with a spur.' },
+  { id: 'piko-a-double-oval', make: pikoDouble, title: 'Piko A double-track oval', text: '2300 × 1250 mm in HO. Two ovals joined by crossovers in both directions, with a siding at the front.' },
   { id: 'lionel-o36-siding', make: lionelOval, title: 'Lionel FasTrack oval with a passing siding', text: '9 × 4 feet in O gauge. O36 curves and switches on three-rail track.' },
   { id: 'free-trak-loop', make: freeTrakSetup, title: 'Free-Trak double-track loop', text: 'A set-up of eight N scale modules. Double-click one to open it.' },
   { id: 't-trak-table', make: tTrakSetup, title: 'T-TRAK loop on one table', text: 'Six N scale modules with four outside corners, 1351 × 731 mm.' },
-  { id: 'free-mo-loop', make: freeMoSetup, title: 'Free-mo loop', text: '18 × 10 feet in H0: six modules with 24 in end plates and bridge rails.' },
+  { id: 'free-mo-loop', make: freeMoSetup, title: 'Free-mo loop', text: '18 × 10 feet in HO: six modules with 24 in end plates and bridge rails.' },
   { id: 'free-mon-loop', make: freeMonSetup, title: 'Free-moN loop', text: '112 × 64 in in N: six modules with 12 in end plates.' },
 ];
 function setupPicture(doc) {

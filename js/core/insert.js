@@ -38,7 +38,7 @@ export function planInsert(doc, id, s, { frogNumber = 6, side = 1, dir = 1, say 
   const p = pieceOf(doc, id), part = partOf(doc, p);
   if (p.helix) return { error: 'A turnout cannot go into a helix' };
   if (p.glued) return { error: 'This track is glued in place' };
-  if (!canCut(doc, p)) return { error: REFUSE[part.kind] || 'A turnout fits only into plain straights, curves and flex track' };
+  if (!canCut(doc, p)) return { error: REFUSE[part.kind] || 'Only plain track can take a turnout' };
   const q = stretch(geomOf(doc, p).routes[0].segs, s), base = { scale: doc.settings.scale, gauge: part.gauge, frogNumber }, all = geomOf(doc, p).len;
   let input, end = 'B', length, frog;
   if (q.t === 'line') {
@@ -48,13 +48,13 @@ export function planInsert(doc, id, s, { frogNumber = 6, side = 1, dir = 1, say 
     length = r.derived.length; frog = r.values.frontTail + r.values.lead;
   } else if (q.t === 'arc') {
     const inside = side === q.sg, G = design({ ...base, type: 'crossing' }).workingGauge, b = branchRadius(q.r, frogNumber, G, inside);
-    if (!b.radius) return { error: inside ? `Inside this curve the frog is at least #${b.least.toFixed(1)}` : `Outside this curve the frog is at least #${b.least.toFixed(1)}: a branch would have to bend the other way` };
+    if (!b.radius) return { error: inside ? `Inside this curve the frog is at least #${b.least.toFixed(1)}` : `Outside this curve the frog is at least #${b.least.toFixed(1)}` };
     input = { scale: base.scale, gauge: base.gauge, type: 'curved', side: dir * q.sg > 0 ? 'left' : 'right', innerRadius: inside ? b.radius : q.r, outerRadius: inside ? q.r : b.radius };
     const r = design(input);
     if (!r.row) return { error: r.checks.find((c) => c.level === 'error').text };
     end = inside ? 'B' : 'C';
     length = r.values[inside ? 'outerArc' : 'innerArc'] * RAD * q.r; frog = r.derived[inside ? 'frogAlongOuter' : 'frogAlongInner'] * RAD * q.r;
-  } else return { error: 'The curve changes its radius here. A turnout needs a straight or an even curve' };
+  } else return { error: 'A turnout needs a straight or an even curve' };
   if (q.to - q.from < length - 1e-6) return { error: `The turnout needs ${say(length)}; there are ${say(q.to - q.from)} of ${q.t === 'line' ? 'straight track' : 'even curve'} here` };
   // The click marks the frog; the turnout slides along where it would not fit.
   let start = Math.max(q.from, Math.min(q.to - length, dir > 0 ? s - frog : s - length + frog));

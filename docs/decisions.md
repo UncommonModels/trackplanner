@@ -123,6 +123,16 @@ Section numbers refer to `spec-modules.md`.
 - The leading M of newer Atlas packing is only an alias where the document names the number (M0521).
 - The minimum radius for Atlas flex is not published, so there is none.
 
+## Bachmann E-Z Track
+
+- One library for each scale. Nickel silver, steel, concrete-tie and decoder versions are rows of their own with the same shape, so the palette folds them into one entry and the parts list keeps them apart. Bulk numbers are aliases.
+- The plan gets the tolerance for published pieces: 1.5 mm in HO, 1 mm in N. A part with an uncertain size carries `uncertain`: 4 mm where the document says so, 2.5 mm (0.1 in) for the 45° and 60° HO crossings, whose measurements differ by up to 0.08 in. Two open ends of one loop that miss by no more than that, and by at most 1°, are offered for joining (`js/core/near.js`). The joint keeps showing its gap.
+- The angle of a numbered turnout is 2 arctan(1/2N) in full precision. Its drawn radius gives no warning, because the maker publishes none.
+- The trimmed fitter is a note in the details of the turnout. It is never placed.
+- Code 100 flex 44371 is in the HO library under the maker's name, with a family of its own: it is not E-Z Track.
+- Pier sets are listed as left out, because they do not change the plan and their steps are not published. So is everything the document marks **omit**.
+- The document counts 41 rows for N with its two pier sets, and 46 for HO with three. Numbers and hands are counted singly here: 48 and 89.
+
 ## Generic and custom turnouts
 
 - Generic and own parts belong to the family `*` and join all track of their gauge, with no need for *Allow mixed track*: they stand in for pieces of any maker. The gauge is the nominal one of the scale; NMRA's working gauge is used only inside the formulas.
@@ -140,9 +150,14 @@ Section numbers refer to `spec-modules.md`.
 
 ## Ribbon and library list
 
-- The Libraries tab holds only what is open, own and generic libraries. All others are in a list grouped by scale, also behind the + in the palette. Open libraries that do not fit in the ribbon are counted in a link to that list, so the tab never scrolls.
+- The Libraries tab has one way to add track, removable chips for what is in the palette, and own parts. Chips that do not fit are counted in a link to the picker, so the tab never scrolls.
+- The picker (`library-browser.js`) starts at the scale of the plan and groups by maker. A row shows only what its headings do not say: `line`, `maker` and `look` in `libraries/index.json`. The full `name` stays unique, for palette tabs, parts list and screen readers.
+- H0 and 00 share one chip, because they run on the same track. A search looks in every scale.
+- The little pictures are drawn in code. They tell roadbed, plain, double, street and three-rail track apart and claim no colours.
 - Any other tab wider than the window gets an arrow at each end, and the wheel scrolls it.
-- A scale name in the search of that list means the scale; 00 and H0 find each other because they share a gauge.
+- A scale name in the search means the scale.
+- Scales read HO and OO throughout, not by locale: makers' names and the generic parts already say HO. Files, ids and exports keep H0 and 00.
+- "Generic, NMRA RP-12" is now "Generic turnouts"; the source stands in the details. Ids did not change. A plan saved earlier shows the old name in its parts list.
 - Closing a library is now remembered, as opening one was.
 
 ## Panels
