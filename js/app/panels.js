@@ -26,6 +26,8 @@ const row = (label, value, title) => h('div', { class: 'row' }, h('span', { clas
 const LENGTH_ALL = (doc, pieces) => pieces.reduce((n, p) => { const g = D.geomOf(doc, p); return n + (D.partOf(doc, p).separate ? g.routes.reduce((a, r) => a + r.len, 0) : g.len); }, 0);
 
 /** What is to be said about how sure the dimensions of a part are. */
+/** Platforms drawn before they had a symbol are known by their name. */
+const isPlatform = (o) => o.symbol === 'platform' || (!o.symbol && o.name === 'Platform');
 export const sureness = (p) => (p.input ? p.input.mode === 'ends' ? '. Measured by you' : '. Generic, not a product' : p.sure ? `. ${p.sure}` : p.status === 'derived' ? '. Size not confirmed by the maker' : '');
 
 /** A gap that the uncertain size of a part explains. */
@@ -175,7 +177,7 @@ export class Inspector {
       out.push(color('Outline', 'stroke', o.closed !== false), len(o.symbol === 'road' ? 'Road width' : 'Line width', 'width', 1, 0),
         field('Line style', selectBox([['', 'Solid'], ['dash', 'Dashed']], o.dash ? 'dash' : '', (v) => set('Line style', { dash: v ? 1 : 0 }), { 'aria-label': 'Line style', disabled: off })),
         field('Opacity (%)', numberBox(Math.round((o.opacity ?? 1) * 100), (v) => set('Opacity', { opacity: v / 100 }), { min: 5, max: 100, label: 'Opacity', disabled: off })), len('Bottom height', 'z'), len(o.closed === false ? 'Wall height' : 'Height of the body', 'height', 0, 0));
-      if (o.closed !== false && o.points.length === 4) out.push(field('Roof', selectBox([['', 'Flat'], ['gable', 'Gable'], ['hip', 'Hipped']], ['gable', 'hip'].includes(o.symbol) ? o.symbol : '', (v) => set('Roof', { symbol: v || undefined }), { 'aria-label': 'Roof', disabled: off })));
+      if (o.closed !== false && o.points.length === 4 && !isPlatform(o)) out.push(field('Roof', selectBox([['', 'Flat'], ['gable', 'Gable'], ['hip', 'Hipped']], ['gable', 'hip'].includes(o.symbol) ? o.symbol : '', (v) => set('Roof', { symbol: v || undefined }), { 'aria-label': 'Roof', disabled: off })));
       out.push(checkBox('Behind everything else', o.background, (v) => set('Background', { background: v }), { disabled: off }));
     }
     if (coll === 'texts') out.push(h('p', { class: 'tip pre' }, o.text), len('Letter size', 'size', 40, 1), color('Colour', 'color'), field('Angle (°)', numberBox(o.angle || 0, (v) => set('Angle', { angle: v }), { label: 'Angle', disabled: off })), button({ label: 'Edit text', icon: 'edit', onclick: () => this.act.editObject(o.id) }));

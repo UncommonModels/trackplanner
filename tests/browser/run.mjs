@@ -1480,6 +1480,18 @@ test('A plan saved before the libraries were renamed opens and joins as before',
   assert.deepEqual(r, { errors: [], joints: 1, parts: ['generic-nmra/N #6 L'] });
   assert.deepEqual(p.problems, []);
 });
+test('SH1 buildings have a roof to choose, platforms do not', async () => {
+  const p = await open(), roof = p.locator('#inspector [aria-label="Roof"]');
+  const drawn = () => p.waitForTimeout(250); // the inspector follows in the next frames
+  const pick = async (i) => { await p.state(({ app }, n) => app.select({ kind: 'object', id: app.doc.shapes[n].id }), i); await drawn(); };
+  for (const [c, a, b] of [['building', [900, 200], [1100, 300]], ['platform', [900, 350], [1300, 400]]]) { await p.cmd('insert', c); await p.drag(await p.at(...a), await p.at(...b)); }
+  await pick(0); assert.equal(await roof.count(), 1);
+  await p.selectOption('#inspector [aria-label="Roof"]', ''); await drawn(); assert.equal(await roof.count(), 1, 'a flat roof can be changed back');
+  await pick(1); assert.equal(await p.locator('#inspector [aria-label="Name"]').inputValue(), 'Platform'); assert.equal(await roof.count(), 0);
+  // Renamed, and as saved by an earlier version.
+  await p.state(({ app, D }) => app.commit('t', D.updateObject(app.doc, app.doc.shapes[1].id, { name: 'Track 1' }))); await drawn(); assert.equal(await roof.count(), 0);
+  await p.state(({ app, D }) => app.commit('t', D.updateObject(app.doc, app.doc.shapes[1].id, { name: 'Platform', symbol: undefined }))); await drawn(); assert.equal(await roof.count(), 0);
+});
 test('LB3 every ribbon command is on screen or behind a visible arrow', async () => {
   for (const w of [800, ...WIDTHS]) {
     const p = await open({ w, h: 768 });

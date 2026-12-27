@@ -540,7 +540,7 @@ export class Actions {
     });
   }
   drawRect(kind) {
-    const look = { rect: { label: 'Add rectangle', o: { fill: '#dfe7d5', stroke: '#6b7a55', width: 1 } }, building: { label: 'Add building', o: { fill: '#d9a58b', stroke: '#6d4534', width: 1, height: 80, symbol: 'gable', name: 'Building' } }, platform: { label: 'Add platform', o: { fill: '#d5d2ca', stroke: '#77736a', width: 1, height: 10, name: 'Platform' } } }[kind];
+    const look = { rect: { label: 'Add rectangle', o: { fill: '#dfe7d5', stroke: '#6b7a55', width: 1 } }, building: { label: 'Add building', o: { fill: '#d9a58b', stroke: '#6d4534', width: 1, height: 80, symbol: 'gable', name: 'Building' } }, platform: { label: 'Add platform', o: { fill: '#d5d2ca', stroke: '#77736a', width: 1, height: 10, symbol: 'platform', name: 'Platform' } } }[kind];
     this.dragTool(kind, 'Drag from corner to corner', (a, b) => (Math.abs(a[0] - b[0]) < 2 || Math.abs(a[1] - b[1]) < 2 ? null : { coll: 'shapes', label: look.label, obj: { points: rectangle(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])), closed: true, z: 0, opacity: 1, ...look.o } }));
   }
   drawCircle() { this.dragTool('circle', 'Drag from the centre outwards', (a, b) => { const r = G.dist(...a, ...b); return r < 2 ? null : { coll: 'shapes', label: 'Add circle', obj: { points: circle(...a, r), closed: true, fill: '#cfe3ee', stroke: '#4f7f99', width: 1, z: 0, opacity: 1 } }; }); }
