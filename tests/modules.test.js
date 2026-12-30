@@ -375,3 +375,88 @@ test('ready-made modules of every standard can be made, have no errors and have 
     }
   }
 });
+
+test('Free-Trak modules with one, three and four ends: every track closes, both hands, no errors', () => {
+  const cases = { branch: [{ angle: 30 }, { angle: 45 }, { angle: 60 }, { angle: 90 }, { angle: 90, radius: 282 }, { angle: 90, radius: 348 }, { angle: 20 }, { angle: 45, length: 1240, from: 310 }], wye: [{ radius: 282 }, { radius: 315 }, { radius: 348 }], split: [{ angle: 30 }, { angle: 45 }, { angle: 90 }], cross: [{}, { length: 930, across: 620 }], balloon: [{ radius: 282 }, { radius: 315 }, { radius: 348 }, { radius: 381 }], siding: [{}, { length: 1500 }], spur: [{}], transition: [{}, { extraLeft: 1, extraRight: 1 }] }, count = { branch: 3, wye: 3, split: 3, cross: 4, balloon: 1, siding: 2, spur: 2, transition: 2 };
+  for (const [type, list] of Object.entries(cases)) for (const params of list) for (const tracks of [1, 2]) for (const side of ['left', 'right']) for (const width of [undefined, 304.8]) {
+    const d = module('free-trak', type, { ...(width && type === 'branch' ? { length: 1240 } : {}), ...params, tracks, side, width }), c = checkModule(d), name = `${type} ${JSON.stringify(params)} ${tracks} ${side} ${width}`;
+    assert.deepEqual(D.openEnds(d), [], name);
+    for (const j of d.joints) assert.ok(D.residual(d, j).distance < 1e-6 && D.residual(d, j).angle < 1e-6, name);
+    assert.deepEqual(c.rows.filter((r) => ['error', 'warning', 'advice'].includes(r.state)).map((r) => [r.rule.id, r.value]), [], name);
+    assert.equal(d.module.interfaces.length, count[type], name);
+    // Every end plate is an edge of the board and nothing of the board lies beyond it.
+    const pts = d.tableTops[0].points;
+    for (const f of d.module.interfaces) {
+      const q = pts.map((p) => G.toLocal({ x: f.at[0], y: f.at[1], h: f.heading }, ...p)), on = q.filter(([a, l]) => Math.abs(a + 1) < 1e-6 && Math.abs(Math.abs(l) - f.width / 2) < 1e-6);
+      assert.equal(on.length, 2, `${name}, end ${f.id}`);
+      if (type !== 'split' && type !== 'branch') assert.ok(q.every(([a]) => a < 1e-6), `${name}, end ${f.id} is in the way`);
+    }
+    // Neighbours need the room outside each plate: no two plates' outer strips may meet.
+    for (const f of d.module.interfaces) for (const g of d.module.interfaces) if (f !== g) for (const l of [-0.5, 0, 0.5]) { const p = G.compose({ x: f.at[0], y: f.at[1], h: f.heading }, { f: 5, l: l * f.width, turn: 0 }), [a, b] = G.toLocal({ x: g.at[0], y: g.at[1], h: g.heading }, p.x, p.y); assert.ok(!(a > 0 && Math.abs(b) < g.width / 2 && a < 200), `${name}: ${f.id} opens into ${g.id}`); }
+  }
+});
+test('Free-Trak branches and loops come in sectional track', () => {
+  for (const [type, params] of [['branch', {}], ['branch', { angle: 45 }], ['wye', {}], ['wye', { tracks: 1 }], ['split', {}], ['cross', {}], ['cross', { tracks: 1 }], ['balloon', {}], ['balloon', { tracks: 1 }], ['siding', {}], ['spur', {}]]) {
+    const d = flatten(module('free-trak', type, params));
+    assert.deepEqual(d.pieces.filter((p) => !p.part.startsWith('kato-n/')).map((p) => p.part), [], type);
+  }
+  const list = (type, params) => Object.fromEntries(partsList(flatten(module('free-trak', type, params))).rows.map((r) => [r.number, r.count]));
+  assert.deepEqual(list('cross', { tracks: 1 }), { '20-000': 4, '20-091/S45': 4, '20-320/X90': 1 });
+  assert.deepEqual(list('balloon', { tracks: 2 }), { '20-010': 2, '20-110': 2, '20-111': 2, '20-120': 6, '20-121': 2 });
+  assert.equal(profileOf('free-trak').turnout.radius, part('kato-n/20-202').routes[1].segs[0].r);
+});
+test('Free-Trak: sizes that cannot work say what they need', () => {
+  const err = (type, params) => { const r = createModule(profileOf('free-trak'), type, params, part); return r.error; };
+  for (const [type, params, key] of [['branch', { length: 500 }, 'length'], ['cross', { length: 150 }, 'length'], ['siding', { length: 800 }, 'length'], ['spur', { length: 500 }, 'length']]) {
+    const e = err(type, params);
+    assert.ok(e?.need > params[key], type);
+    assert.equal(err(type, { ...params, [key]: Math.ceil(e.need) + 1 }), undefined, `${type} with what it asked for`);
+  }
+  assert.match(err('branch', { angle: 10 }), /15°/);
+});
+test('Free-Trak end plates: the width suits the tracks, every end can differ', () => {
+  const widths = (d) => d.module.interfaces.map((f) => f.width), S = (p) => module('free-trak', 'straight', p);
+  assert.deepEqual(widths(S({})), [152.4, 152.4]);
+  assert.deepEqual(widths(S({ extraLeft: 1, extraRight: 1 })), [152.4, 152.4]);
+  assert.deepEqual(widths(S({ extraLeft: 2 })), [203.2, 203.2], 'the main line stays in the middle');
+  assert.deepEqual(widths(S({ extraLeft: 3 })), [304.8, 304.8], '256 mm are needed');
+  assert.deepEqual(widths(S({ widthA: 203.2 })), [203.2, 152.4]);
+  assert.deepEqual(widths(S({ width: 254, widthB: 304.8 })), [254, 304.8]);
+  assert.deepEqual(widths(module('free-trak', 'cross', { widthC: 203.2 })), [152.4, 152.4, 203.2, 152.4]);
+  assert.equal(state(S({ extraLeft: 2, width: 152.4 }), 'plate'), 'warning'); assert.equal(state(S({ extraLeft: 2 }), 'plate'), undefined);
+  // Extra tracks run through, and only where both ends have them.
+  const d = S({ extraLeft: 1, extraRight: 2 });
+  assert.equal(D.openEnds(d).length, 0); assert.equal(d.module.interfaces[0].lanes.length, 5);
+  assert.equal(S({ extraLeft: 1, layExtra: false }).pieces.length, S({}).pieces.length + 2);
+  const uneven = S({ extraLeft: 1, extraRightB: 0 });
+  assert.deepEqual(uneven.module.interfaces.map((f) => f.lanes.length), [3, 2]); assert.equal(D.openEnds(uneven).length, 1);
+  assert.ok(D.openEnds(module('free-trak', 'corner', { extraLeft: 1, extraRight: 1 })).length === 0);
+});
+test('Free-Trak set-ups with balloon loops, wyes and crossings', () => {
+  const one = (t, p = {}) => module('free-trak', t, { tracks: 1, ...p }), dog = results(setup([[one('balloon'), 'A', 'A'], one('straight'), one('balloon')]).doc);
+  assert.equal(dog.tracks.length, 1); assert.deepEqual([dog.tracks[0].turns, dog.tracks[0].modules, dog.open.length], [2, 3, 0]);
+  assert.deepEqual(dog.issues.filter((i) => i.level !== 'info'), []);
+  const half = results(setup([one('straight'), one('balloon')]).doc);
+  assert.deepEqual(half.tracks.map((t) => [t.turns, t.loop, t.modules]), [[1, false, 2]]);
+  const two = results(setup([[module('free-trak', 'balloon'), 'A', 'A'], module('free-trak', 'straight'), module('free-trak', 'balloon')]).doc);
+  assert.equal(two.tracks.length, 1); assert.equal(two.tracks[0].loop, true); assert.equal(two.open.length, 0);
+  // Three balloon loops on a wye, and a train of modules on every end of a crossing.
+  for (const [type, ends] of [['wye', 'ABC'], ['cross', 'ABCD'], ['branch', 'ABC']]) {
+    const p = modulePart(one(type)), b = modulePart(one('balloon'));
+    let d = D.newDoc({ scale: 'N' });
+    d.setup = { version: 1, standard: 'free-trak', walkway: 914.4 };
+    const hub = D.addPiece(d, p, { x: 0, y: 0, h: 0 });
+    d = hub.doc;
+    for (const e of ends) d = D.attachPart(d, b, 'A', { id: hub.piece.id, end: e }).doc;
+    assert.equal(d.joints.length, ends.length); assert.equal(D.openEnds(d).length, 0);
+    assert.deepEqual(setupIssues(d).filter((i) => i.level !== 'info').map((i) => i.text), [], type);
+    assert.deepEqual(reload(d).notes, []);
+  }
+});
+test('new Free-Trak types mirror, reverse and survive a file', () => {
+  for (const type of ['branch', 'wye', 'split', 'cross', 'balloon', 'siding', 'spur']) for (const tracks of [1, 2]) {
+    const d = module('free-trak', type, { tracks }), n = laid(d), gaps = (q) => q.joints.filter((j) => j.isolated).length;
+    for (const [what, q] of [['mirror', mirrorModule(d, part)], ['reverse', reverseModule(d)]]) { assert.ok(!q.problems, `${type} ${q.problems}`); assert.deepEqual(q.lost, [], `${type} ${what}`); assert.equal(laid(q.doc), n); assert.equal(gaps(q.doc), gaps(d), `${type} ${what}`); assert.equal(checkModule(q.doc).counts.error, 0, `${type} ${what}`); }
+    assert.deepEqual(toFile(reload(d).doc), toFile(d));
+  }
+});

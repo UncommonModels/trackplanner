@@ -3,7 +3,8 @@
 import * as D from '../core/doc.js';
 import { wrap180, forward, leftOf, polygonArea, emptyBox, growBox } from '../core/geom.js';
 import { mate, faceName, isTrackEnd, lanePairs, singleDouble } from './mate.js';
-import { placedHeights } from './convert.js';
+import { placedHeights, flatten } from './convert.js';
+import { reversingNotes } from '../core/polarity.js';
 import { checkModule, summary } from './rules.js';
 import { profileOf } from './profile.js';
 import { formatLength } from '../core/units.js';
@@ -110,6 +111,8 @@ export function setupIssues(doc, unit = 'mm') {
   }
   const odd = modulesOf(doc).filter((p) => { const q = D.partOf(doc, p); return profileOf(q.standard)?.types.find((t) => t.id === q.type)?.nonStandard; });
   if (odd.length % 2) { const p = odd[0], rule = profileOf('t-trak').rules.find((r) => r.id === 'TT-P1'); add('warning', `T-TRAK ${profileOf('t-trak').version}, ${rule.clause}: non-standard modules come in pairs or with filler track; there ${odd.length === 1 ? 'is one' : `are ${odd.length}`}.`, odd.map((q) => q.id), { x: p.at[0], y: p.at[1] }); }
+  const flat = flatten(doc), of = new Map(flat.pieces.map((p) => [p.id, p.of || p.id]));
+  for (const n of reversingNotes(flat, (v) => formatLength(v, unit, unit === 'mm' ? 0 : 1))) add(n.level === 'advice' ? 'info' : n.level, n.text, [...new Set(n.ids.map((id) => of.get(id)))], { x: n.x, y: n.y });
   cache.set(doc, { unit, list: out });
   return out;
 }
@@ -145,7 +148,8 @@ export function setupSize(doc) {
 // ---- track through the set-up ----------------------------------------------
 
 /**
- * Main tracks followed from module to module: [{len, loop, modules, ends}], and `open`, the
+ * Main tracks followed from module to module: [{len, loop, turns, modules, ends}], `turns` being the
+ * number of balloon loops at which a train comes back on the same track, and `open`, the
  * main tracks that stop at a module end: [{id, face, lane, joined}].
  */
 export function throughTracks(doc) {
@@ -155,26 +159,26 @@ export function throughTracks(doc) {
   for (const p of modulesOf(doc)) {
     for (const t of checkModule(D.partOf(doc, p).plan).through) {
       if (!t.to) continue;
-      ways.set(key(p.id, t.from), { to: [p.id, t.to], len: t.len });
+      ways.set(key(p.id, t.from), { to: [p.id, t.to], len: t.len, back: t.back });
       if (!ways.has(key(p.id, t.to))) ways.set(key(p.id, t.to), { to: [p.id, t.from], len: t.len });
     }
     for (const f of Object.values(D.partOf(doc, p).faces)) for (const l of f.lanes) if (l.role === 'main' && !mates.has(key(p.id, l.id))) open.push({ id: p.id, face: f.id, lane: l.id, joined: !D.isOpen(doc, p, f.id) });
   }
   const walk = (start) => {
-    let cur = start, len = 0, n = 0;
+    let cur = start, len = 0, n = 0, turns = 0;
     for (;;) {
       const w = ways.get(key(...cur));
-      if (!w || seen.has(key(...cur))) return { len, modules: n, loop: !!w && n > 0 && key(...cur) === key(...start), end: cur };
+      if (!w || seen.has(key(...cur))) return { len, modules: n, turns, loop: !!w && n > 0 && key(...cur) === key(...start), end: cur };
       seen.add(key(...cur)); seen.add(key(...w.to));
-      len += w.len; n++;
+      len += w.len; n++; if (w.back) turns++;
       const next = mates.get(key(...w.to));
-      if (!next) return { len, modules: n, loop: false, end: w.to };
-      if (key(...next) === key(...start)) return { len, modules: n, loop: true };
+      if (!next || (w.back && n > 1)) return { len, modules: n, turns, loop: false, end: w.to };
+      if (key(...next) === key(...start)) return { len, modules: n, turns, loop: true };
       cur = next;
     }
   };
-  // Runs with an end first; what is left over runs in circles.
-  for (const o of open) if (!seen.has(key(o.id, o.lane)) && ways.has(key(o.id, o.lane))) tracks.push(walk([o.id, o.lane]));
+  // Runs with an end first, then those between balloon loops; what is left over runs in circles.
+  for (const o of [...open, ...[...ways].filter(([, w]) => w.back).map(([k]) => { const i = k.lastIndexOf('|'); return { id: k.slice(0, i), lane: k.slice(i + 1) }; })]) if (!seen.has(key(o.id, o.lane)) && ways.has(key(o.id, o.lane))) tracks.push(walk([o.id, o.lane]));
   for (const k of ways.keys()) if (!seen.has(k)) { const i = k.lastIndexOf('|'), t = walk([k.slice(0, i), k.slice(i + 1)]); if (t.modules) tracks.push(t); }
   return { tracks, open };
 }

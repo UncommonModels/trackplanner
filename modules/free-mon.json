@@ -33,7 +33,7 @@
   {"id": "offset", "name": "Offset straight", "custom": true, "defaults": {"length": 1219.2, "radius": 558.8, "shift": 152.4}},
   {"id": "grade", "name": "Grade", "defaults": {"length": 1219.2, "rise": 19.05}, "quick": {"rise": [19.05, 38.1]}, "note": "The rise comes in steps of 3/4 in. Vertical easements need more length."},
   {"id": "terminal", "name": "End of line", "defaults": {"length": 1219.2}},
-  {"id": "free", "name": "Free outline", "defaults": {"length": 1219.2}, "note": "Starts as a straight. Drag the corners of the table top into any shape, and move the ends with Edit interface."}
+  {"id": "free", "name": "Free outline", "defaults": {"length": 1219.2}, "note": "Starts as a straight. Drag the corners of the table top into any shape, and move the ends with Edit end."}
  ],
  "rules": [
   {"id": "FN-E1", "title": "End plate, height; width", "original": "6\"; ≥ 12\"", "limit": "152.4; ≥ 304.8", "level": "required", "clause": "1.1", "check": "plateSize", "minWidth": 304.8, "height": 152.4, "tol": 0.5},
