@@ -8,7 +8,7 @@ import { count } from './panels.js';
 import { AID } from './module-panels.js';
 import { register, profileOf, allProfiles, typeOf } from '../modules/profile.js';
 import { createModule, gradeLength } from '../modules/create.js';
-import { makeLanes, paramsOf } from '../modules/shape.js';
+import { makeLanes, paramsOf, widthNeeded } from '../modules/shape.js';
 import { checkModule, summary, centrePoses, chordAt } from '../modules/rules.js';
 import { modulePart, moduleFile, fromFile, flatten, isLane } from '../modules/convert.js';
 import { changeFace, addFace, removeFace, mirrorModule, reverseModule, replaceModule, compareModules, readyMade } from '../modules/edit.js';
@@ -54,7 +54,8 @@ export class Modules {
       delete given.tracks;
       clear();
       if (!profile.types.some((t) => t.id === type)) type = 'straight';
-      types.replaceChildren(...profile.types.map((t) => h('option', { value: t.id }, `${t.name}${t.custom ? ' (custom)' : t.nonStandard ? ' (non-standard)' : ''}`)));
+      const option = (t) => h('option', { value: t.id }, `${t.name}${t.custom ? ' (custom)' : t.nonStandard ? ' (non-standard)' : ''}`), groups = [...new Set(profile.types.map((t) => t.group).filter(Boolean))];
+      types.replaceChildren(...(groups.length ? groups.map((g) => h('optgroup', { label: g }, profile.types.filter((t) => t.group === g).map(option))) : profile.types.map(option)));
       types.value = type;
       made = null;
       await this.libraries(profile);
@@ -69,23 +70,52 @@ export class Modules {
         out.push(field(label, b, hint), quick ? h('div', { class: 'chips' }, quick.map((v) => h('button', { type: 'button', onclick: () => { b.set(v); given[k] = v; draw(); } }, L(v)))) : null);
       };
       const both = Object.keys(profile.interfaces).length > 1 && !profile.tracks, front = profile.front, has = (k) => k in (t.defaults || {});
-      if (both && type !== 'transition') out.push(field('Tracks', selectBox([['1', 'Single'], ['2', 'Double']], String(p().tracks), (v) => { given.tracks = +v; draw(); })));
+      const plates = profile.plate.sizes, choice = t.tracks || (both ? [1, 2] : []);
+      if (both && type !== 'transition' && choice.length > 1) out.push(field('Tracks', selectBox([['1', 'Single'], ['2', 'Double']], String(p().tracks), (v) => { given.tracks = +v; draw(); })));
       if (has('length')) size('length', 'Length');
       if (has('angle')) { const b = numberBox(p().angle, set('angle'), { min: 1, max: 180, live: true, label: 'Angle' }); out.push(field('Angle (°)', b), h('div', { class: 'chips' }, (t.quick?.angle || []).map((v) => h('button', { type: 'button', onclick: () => { b.set(v); given.angle = v; draw(); } }, `${v}°`)))); }
-      if (has('radius') && !(front && ['corner', 'endcap', 'junction'].includes(type) && !t.quick)) size('radius', 'Radius', two() ? 'Of the inner track' : null);
+      if (has('radius') && !(front && ['corner', 'endcap', 'junction'].includes(type) && !t.quick)) size('radius', 'Radius', two() ? (type === 'balloon' ? 'Of the tightest curve' : 'Of the inner track') : null);
       if (has('shift')) size('shift', 'Sideways shift', null, { min: -5000 });
+      if (has('across')) size('across', 'Length across', 'Between ends C and D');
+      if (has('branchStraight')) size('branchStraight', 'Straight to end C', 'Longer where the boards would touch', { min: 0 });
+      if (['branch', 'siding', 'spur'].includes(type)) { size('from', 'Turnout from end A', null, { min: 0 }); out.at(-2).querySelector('input').set(p().endStraight); }
       if (has('reach')) size('reach', 'Distance of the third end', 'From the main line');
       if (has('rise')) { const n = selectBox([1, 2, 3, 4, 5, 6].map((i) => [String(19.05 * i), `${L(19.05 * i)}`]), String(p().rise), (v) => { given.rise = +v; tell(); draw(); }), hint = h('p', { class: 'hint' }), tell = () => { const least = profile.rules.find((r) => r.check === 'grade')?.max || 2; hint.textContent = `Needs ${L(gradeLength(p().rise, least, p().endStraight))} or more at ${least} %.`; }; tell(); out.push(field('Rise', n), hint); }
-      if (!front && ['corner', 'transition'].includes(type)) out.push(field('Curves to the', selectBox([['left', 'Left'], ['right', 'Right']], given.side, set('side'))));
-      if (!front && type === 'corner') size('endStraight', 'Straight at both ends', null, { min: 0 });
+      if (!front && ['corner', 'transition', 'branch', 'siding', 'spur'].includes(type) || (type === 'balloon' && !two())) out.push(field(['corner', 'transition'].includes(type) ? 'Curves to the' : 'Turnout to the', selectBox([['left', 'Left'], ['right', 'Right']], given.side, set('side'))));
+      if (!front && ['corner', 'split', 'wye', 'balloon'].includes(type)) size('endStraight', type === 'balloon' ? 'Straight at the end' : type === 'corner' ? 'Straight at both ends' : 'Straight at every end', null, { min: 0 });
+      if (type === 'transition' && has('turnout')) out.push(checkBox('Lay the turnout to the second track', p().turnout, set('turnout')));
       if (has('depth')) size('depth', 'Depth');
       if (has('cut')) out.push(checkBox('Cut the back corner', false, set('cut')));
-      if (!front) { size('width', 'End-plate width'); out.at(-2).querySelector('input').set(p().width ?? (p().tracks === 2 && profile.plate.widthDouble) ?? profile.plate.width); if (!out.at(-1)) out.pop(); }
-      if (profile.extraTracks) for (const [k, l] of [['extraLeft', 'Extra tracks, left'], ['extraRight', 'Extra tracks, right']]) out.push(field(l, numberBox(0, set(k), { min: 0, max: 8, int: true, live: true, label: l })));
+      if (!front && !plates) { size('width', 'End-plate width'); out.at(-2).querySelector('input').set(p().width ?? (p().tracks === 2 && profile.plate.widthDouble) ?? profile.plate.width); if (!out.at(-1)) out.pop(); }
+      if (plates) out.push(...ends(t));
+      else if (profile.extraTracks) for (const [k, l] of [['extraLeft', 'Extra tracks, left'], ['extraRight', 'Extra tracks, right']]) out.push(field(l, numberBox(0, set(k), { min: 0, max: 8, int: true, live: true, label: l })));
       box.replaceChildren(...out.filter(Boolean), ...(t.note || t.custom ? [h('p', { class: 'hint' }, `${t.custom ? 'The standard does not define this type. ' : ''}${t.note || ''}`)] : []));
       draw();
     };
     const two = () => paramsOf(profile, type, given).tracks === 2;
+    /** End plates: one size for all or one for each end, and extra tracks where they can run through. */
+    const ends = (t) => {
+      const names = t.group === 'One end' ? ['A'] : type === 'cross' ? ['A', 'B', 'C', 'D'] : t.group === 'Three and four ends' ? ['A', 'B', 'C'] : ['A', 'B'], extra = profile.extraTracks && ['straight', 'corner', 'offset', 'transition', 'terminal', 'free'].includes(type), sizes = profile.plate.sizes;
+      const width = (k, label) => {
+        const own = h('div', { hidden: true }, lengthBox(given[k] ?? sizes[0], u, (v) => { given[k] = v; draw(); }, { min: 1, max: 3000, live: true, label: `${label}, other` }));
+        const pick = selectBox([['', k === 'width' ? 'To suit the tracks' : 'As the others'], ...sizes.map((v) => [String(v), L(v)]), ['own', 'Other...']], given[k] === undefined ? '' : sizes.includes(given[k]) ? String(given[k]) : 'own', (v) => { own.hidden = v !== 'own'; if (v === '') delete given[k]; else given[k] = v === 'own' ? own.firstChild.current ?? sizes[0] : +v; draw(); }, { 'aria-label': label });
+        own.hidden = pick.value !== 'own';
+        return [pick, own];
+      };
+      const number = (k, label, auto) => numberBox(given[k] ?? auto() ?? 0, (v) => { given[k] = v; if (!k.endsWith('B')) for (const f of follow) f(); draw(); }, { min: 0, max: 8, int: true, live: true, label }), follow = [];
+      const each = names.length > 1 ? h('details', { class: 'sub', open: names.some((n) => given[`width${n}`] !== undefined || given[`extraLeft${n}`] !== undefined) }, h('summary', null, 'Each end on its own'), names.map((n) => h('div', { class: 'one-end' }, field(`End ${n}, width`, width(`width${n}`, `End ${n}, width`))))) : null;
+      const out = [field('End-plate width', width('width', 'End-plate width'))];
+      if (extra) {
+        out.push(field('Extra tracks, left', number('extraLeft', 'Extra tracks, left', () => 0), names.length > 1 ? 'Looking out at end A' : 'Looking out'), field('Extra tracks, right', number('extraRight', 'Extra tracks, right', () => 0)), checkBox('Lay the extra tracks too', given.layExtra ?? true, (v) => { given.layExtra = v; draw(); }));
+        if (names.length > 1) for (const [k, l, from] of [['extraLeftB', 'End B, extra left', 'extraRight'], ['extraRightB', 'End B, extra right', 'extraLeft']]) {
+          const b = number(k, l, () => given[from]);
+          follow.push(() => { if (given[k] === undefined) b.set(given[from] || 0); });
+          each.append(field(l, b, k === 'extraLeftB' ? 'Looking out at end B' : null));
+        }
+      }
+      if (each) out.push(each);
+      return out;
+    };
     const draw = () => {
       made = null;
       let r;
@@ -136,12 +166,12 @@ export class Modules {
     const box = h('div'), info = h('p', { class: 'info' }), face = () => doc.module.interfaces.find((f) => f.id === id);
     const apply = (r) => { doc = r.doc; lost = [...new Set([...lost, ...r.lost])].filter((l) => doc.module.interfaces.some((f) => f.lanes.some((q) => q.id === l)) && !D.links(doc).has(D.endKey(`lane:${l}`, 'A'))); app.preview(doc); tell(); };
     const set = (c) => apply(changeFace(doc, id, c));
-    const tell = () => { info.textContent = lost.length ? `Track comes loose at ${lost.join(', ')}.` : 'All track stays joined.'; info.classList.toggle('warn', lost.length > 0); };
+    const tell = () => { const need = profile && !face().front ? widthNeeded(profile, face().lanes) : 0, thin = need > face().width + 1e-6; info.textContent = `${lost.length ? `Track comes loose at ${lost.join(', ')}.` : 'All track stays joined.'}${thin ? ` These tracks need a plate of ${this.len(need)} or more.` : ''}`; info.classList.toggle('warn', lost.length > 0 || thin); };
     const show = () => {
       const f = face(), L = (label, k, opts = {}) => field(label, lengthBox(f[k], u, (v) => set({ [k]: v }), { min: 0, max: 5000, live: true, label, ...opts })), roles = f.lanes.map((l) => l.role), first = roles.indexOf('main'), last = roles.lastIndexOf('main');
       const tracks = { n: roles.filter((r) => r === 'main').length, extraLeft: first, extraRight: roles.length - 1 - last }, lanes = () => set({ lanes: makeLanes(profile, id, tracks.n, tracks) });
       box.replaceChildren(...[
-        L('End-plate width', 'width', { min: 20 }), L('End-plate height', 'height', { min: 10 }),
+        L('End-plate width', 'width', { min: 20 }), profile?.plate.sizes ? h('div', { class: 'chips' }, profile.plate.sizes.map((v) => h('button', { type: 'button', onclick: () => { set({ width: v }); show(); } }, this.len(v)))) : null, L('End-plate height', 'height', { min: 10 }),
         profile && Object.keys(profile.interfaces).length > 1 ? field('Main tracks', selectBox([['1', 'Single'], ['2', 'Double']], String(tracks.n), (v) => { tracks.n = +v; lanes(); })) : null,
         profile?.extraTracks ? [field('Extra tracks, left', numberBox(tracks.extraLeft, (v) => { tracks.extraLeft = v; lanes(); }, { min: 0, max: 8, int: true, label: 'Extra tracks, left' }), 'Looking out of the module'), field('Extra tracks, right', numberBox(tracks.extraRight, (v) => { tracks.extraRight = v; lanes(); }, { min: 0, max: 8, int: true, label: 'Extra tracks, right' }))] : null,
         L('Track overhang', 'faceInset', { max: 20 }), f.railInset || profile?.railInset ? L('Rails cut back by', 'railInset', { max: 100 }) : null,

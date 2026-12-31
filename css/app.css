@@ -362,6 +362,8 @@ table.list .click:hover { background: var(--tp-accent-soft); }
 .preview.module text { opacity: 1; }
 .made ul { max-height: 96px; overflow-y: auto; }
 .opts > .hint { margin: 0 0 8px; }
+.params details.sub { margin: 4px 0 8px; }
+.params details.sub summary { cursor: pointer; padding: 3px 0; }
 .print .whole { grid-column: 1 / -1; min-width: 0; }
 .whole .scroll { max-height: 56vh; overflow: auto; border: 1px solid var(--tp-line); background: #fff; margin-bottom: 8px; }
 .tp-dialog .plain { padding: 0; }

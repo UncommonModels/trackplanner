@@ -3,6 +3,7 @@
 import { cosd, sind, compose, norm360 } from '../core/geom.js';
 import { chainEnd, chainLength, placeChain, poseOnChain } from '../core/path.js';
 import { lanesFor, plateWidth } from './profile.js';
+import { MANY, manyEnds } from './many-ends.js';
 
 const line = (len) => ({ t: 'line', len }), arc = (r, a) => ({ t: 'arc', r, a });
 const clean = (segs) => segs.filter((g) => (g.t === 'line' ? g.len > 1e-9 : Math.abs(g.a) > 1e-9));
@@ -20,6 +21,14 @@ export function makeLanes(profile, id, tracks, { extraLeft = 0, extraRight = 0 }
   return list.map((l, i) => ({ id: `${id}${i + 1}`, ...l }));
 }
 
+/** Width that the tracks at an end plate need, the same on both sides of the middle. */
+export const widthNeeded = (profile, lanes) => 2 * half(lanes.map((l) => l.offset)) + profile.roadbed;
+/** Narrowest usual plate that holds these tracks. */
+export function fittingWidth(profile, tracks, lanes) {
+  const least = plateWidth(profile, tracks), sizes = profile.plate.sizes;
+  return sizes ? sizes.find((w) => w >= least - 0.5 && w >= widthNeeded(profile, lanes)) || sizes.at(-1) : least;
+}
+
 /** S-curve that moves the track sideways by d (left positive), with a straight between the curves. */
 export function sCurve(d, radius, between) {
   const want = Math.abs(d), shift = (a) => 2 * radius * (1 - cosd(a)) + between * sind(a), sg = Math.sign(d) || 1;
@@ -32,7 +41,7 @@ export function sCurve(d, radius, between) {
 }
 
 /** Points along a centre line, dense enough for a smooth edge. */
-function along(ws, from, to) {
+export function along(ws, from, to) {
   const len = ws.reduce((n, w) => n + w.len, 0), out = [];
   let s = 0;
   const stops = new Set([from, to]);
@@ -56,10 +65,10 @@ function band(segs, wa, wb, insetA, insetB) {
 }
 
 const box = (f1, l1, f2, l2) => [[f1, l2], [f2, l2], [f2, l1], [f1, l1]];
-export const paramsOf = (profile, type, given = {}) => ({
-  tracks: profile.defaultTracks, endStraight: profile.endStraight, faceInset: profile.faceInset.default, side: 'left',
-  ...(profile.types.find((t) => t.id === type)?.defaults || {}), ...given,
-});
+export function paramsOf(profile, type, given = {}) {
+  const t = profile.types.find((q) => q.id === type), p = { tracks: profile.defaultTracks, endStraight: profile.endStraight, faceInset: profile.faceInset.default, side: 'left', ...(t?.defaults || {}), ...given };
+  return t?.tracks && !t.tracks.includes(p.tracks) ? { ...p, tracks: t.tracks[0] } : p;
+}
 
 /**
  * {interfaces, outline, tracks, error}. interfaces: [{id, f, l, turn (outward), z, width, front, lanes}];
@@ -68,18 +77,22 @@ export const paramsOf = (profile, type, given = {}) => ({
 export function moduleShape(profile, type, given = {}) {
   const p = paramsOf(profile, type, given), inset = p.faceInset, two = p.tracks === 2;
   const lead = p.endStraight || 0, tracksB = type === 'transition' ? 2 : p.tracks, tracksA = type === 'transition' ? 1 : p.tracks;
-  const edgeA = half(lanesFor(profile, tracksA)), wA = p.widthA || p.width || plateWidth(profile, tracksA), wB = p.widthB || p.width || plateWidth(profile, tracksB);
+  const edgeA = half(lanesFor(profile, tracksA));
   const face = (id, f, l, turn, width, tracks, extra = {}) => ({ id, f, l, turn, z: 0, width, front: null, lanes: makeLanes(profile, id, tracks, extra), ...extra.more });
-  const extras = { extraLeft: p.extraLeft || 0, extraRight: p.extraRight || 0 }, swapped = { extraLeft: extras.extraRight, extraRight: extras.extraLeft };
+  const extras = { extraLeft: p.extraLeft || 0, extraRight: p.extraRight || 0 }, swapped = { extraLeft: p.extraLeftB ?? extras.extraRight, extraRight: p.extraRightB ?? extras.extraLeft };
   if (profile.front) return frontShape(profile, type, p);
+  if (MANY.has(type)) { const s = manyEnds(profile, type, { ...p, extraLeft: 0, extraRight: 0 }); return finish(s, p, inset, profile); }
+  const wA = p.widthA || p.width || fittingWidth(profile, tracksA, makeLanes(profile, 'A', tracksA, extras)), wB = p.widthB || p.width || fittingWidth(profile, tracksB, makeLanes(profile, 'B', tracksB, swapped));
 
   const A = face('A', 0, 0, 180, wA, tracksA, extras);
   const ends = (segs, tracks = p.tracks, z = 0) => { const e = chainEnd(segs); return { ...face('B', e.f, e.l, e.turn, wB, tracks, swapped), z }; };
   /** The same path for every main lane, moved sideways: arcs get wider or tighter. */
-  const lanes = (segs, b) => A.lanes.filter((a) => a.role === 'main').map((a) => {
-    const t = -a.offset, to = b?.lanes.find((q) => q.role === 'main' && Math.abs(q.offset - t) < 1e-6);
+  const lanes = (segs, b, role = 'main') => A.lanes.filter((a) => a.role === role).map((a) => {
+    const t = -a.offset, to = b?.lanes.find((q) => q.role === role && Math.abs(q.offset - t) < 1e-6);
     return { from: a.id, to: to?.id, segs: segs.map((g) => (g.t === 'arc' ? { ...g, r: g.r - Math.sign(g.a) * t } : g)) };
   });
+  /** Extra tracks that go on at the other end, where the curve leaves room for them. */
+  const more = (segs, b) => (profile.extraTracks && p.layExtra !== false ? lanes(segs, b, 'extra').filter((t) => (!b || t.to) && t.segs.every((g) => g.t !== 'arc' || g.r >= TIGHTEST)) : []);
   let segs, B, tracks, outline, C = null, error = null;
   if (type === 'corner') {
     const R = p.radius + (two ? edgeA : 0);
@@ -94,11 +107,11 @@ export function moduleShape(profile, type, given = {}) {
     segs = [line(p.length)];
     B = ends(segs, 2);
     if (!s || need > p.length + 1e-9) error = { need, text: 'too short for this radius' };
-    else { const rest = (p.length - s.length) / 2; tracks = [{ from: 'A1', to: B.lanes.find((q) => q.role === 'main' && Math.abs(q.offset - d) < 1e-6).id, segs: clean([line(rest), ...s.segs, line(rest)]) }]; }
+    else { const rest = (p.length - s.length) / 2; tracks = split(profile, p, A, B, d, lead) || [{ from: A.lanes.find((q) => q.role === 'main').id, to: B.lanes.find((q) => q.role === 'main' && Math.abs(q.offset - d) < 1e-6).id, segs: clean([line(rest), ...s.segs, line(rest)]) }]; if (profile.extraTracks && p.layExtra !== false) tracks.push(...spread(A, B, p, profile, lead)); }
   } else segs = [line(p.length)];
   segs ||= [line(p.length)];
-  if (type === 'terminal') { outline = band(segs, wA, wB, inset, 0); tracks = lanes(segs, null); } else B ||= ends(segs, p.tracks, type === 'grade' ? p.rise : 0);
-  tracks ||= lanes(segs, B);
+  if (type === 'terminal') { outline = band(segs, wA, wB, inset, 0); tracks = [...lanes(segs, null), ...more(segs, null)]; } else B ||= ends(segs, p.tracks, type === 'grade' ? p.rise : 0);
+  tracks ||= [...lanes(segs, B), ...more(segs, B)];
   outline ||= band(segs, wA, wB, inset, inset);
   if (type === 'junction') {
     const wC = p.widthC || p.width || plateWidth(profile, p.tracks), m = p.length / 2, w = Math.max(wA, wB) / 2, y = p.reach;
@@ -108,6 +121,35 @@ export function moduleShape(profile, type, given = {}) {
     if (wC > p.length - 2 * inset) error = { need: wC + 2 * inset, text: 'shorter than the end plate of the third end' };
   }
   return finish({ interfaces: [A, B, C].filter(Boolean), outline, tracks, error, centre: segs }, p, inset, profile);
+}
+
+/** Tightest curve worth laying on an extra track; the main line has a rule of its own. */
+const TIGHTEST = 183;
+/** From one track to two with a turnout: [runs], or null when the length does not allow it. */
+function split(profile, p, A, B, d, lead) {
+  const T = profile.turnout;
+  if (!T || p.turnout === false) return null;
+  // The straight way through the turnout leads to the one track, the branch to the other.
+  const sg = Math.sign(d), s = sCurve(d, p.radius, profile.minReverse), R = profile.minRadius, off = T.radius * (1 - cosd(T.angle)), up = 2 * Math.abs(d) - off;
+  // After the branch a curve back that goes a little too far, and one that puts it right.
+  const c = (up / R + 1 + cosd(T.angle)) / 2;
+  if (!s || up < 0 || c > 1) return null;
+  const over = (Math.acos(c) * 180) / Math.PI, used = lead + s.length + T.radius * sind(T.angle) + R * (sind(T.angle) + 2 * sind(over)), rest = p.length - used;
+  if (rest < lead) return null;
+  const name = (l) => B.lanes.find((q) => q.role === 'main' && Math.abs(q.offset - l) < 1e-6).id;
+  return [
+    { from: A.lanes.find((q) => q.role === 'main').id, to: name(d), steps: [{ segs: clean([line(lead), ...s.segs]) }, { turnout: sg > 0 ? 'right' : 'left', key: 't' }, { segs: [line(p.length - lead - s.length - T.length)] }] },
+    { from: ['t', 'C'], to: name(-d), steps: [{ segs: clean([arc(R, sg * (T.angle + over)), arc(R, -sg * over), line(rest)]) }] },
+  ];
+}
+/** Extra tracks beside a change from one main track to two: they move out by half the spacing. */
+function spread(A, B, p, profile, lead) {
+  const main = A.lanes.findIndex((q) => q.role === 'main'), last = B.lanes.findLastIndex((q) => q.role === 'main'), first = B.lanes.findIndex((q) => q.role === 'main');
+  return A.lanes.flatMap((a, i) => {
+    if (a.role === 'main') return [];
+    const to = B.lanes[i > main ? first - (i - main) : last + (main - i)], s = to && sCurve(to.offset + a.offset, p.radius, profile.minReverse), rest = s && (p.length - s.length) / 2;
+    return s && rest >= lead - 1e-9 ? [{ from: a.id, to: to.id, segs: clean([line(rest), ...s.segs, line(rest)]) }] : [];
+  });
 }
 
 /** T-TRAK: rectangles with the audience in front, `frontEdge` from the middle of the tracks. */
@@ -153,7 +195,7 @@ function frontShape(profile, type, p) {
 
 const flipSeg = (g) => (g.t === 'arc' ? { ...g, a: -g.a } : g);
 function finish(s, p, inset, profile) {
-  const mirror = p.side === 'right' && s.centre.some((g) => g.t === 'arc');
+  const mirror = p.side === 'right' && (s.sided || s.centre.some((g) => g.t === 'arc'));
   const out = {
     ...s,
     interfaces: s.interfaces.map((i) => ({ ...i, faceInset: inset, railInset: profile.railInset })),
@@ -166,7 +208,8 @@ function finish(s, p, inset, profile) {
     return { ...i, l: -i.l + 0, turn: i.turn === 180 ? 180 : -i.turn + 0, lanes };
   });
   out.outline = s.outline.map(([f, l]) => [f, -l + 0]).reverse();
-  out.tracks = s.tracks.map((t) => ({ from: names.get(t.from), to: t.to && names.get(t.to), segs: t.segs.map(flipSeg) }));
+  const at = (e) => (typeof e === 'string' ? names.get(e) : e), step = (q) => (q.segs ? { ...q, segs: q.segs.map(flipSeg) } : q.turnout ? { ...q, turnout: q.turnout === 'left' ? 'right' : 'left' } : q);
+  out.tracks = s.tracks.map((t) => ({ ...t, from: at(t.from), to: at(t.to), ...(t.segs ? { segs: t.segs.map(flipSeg) } : {}), ...(t.steps ? { steps: t.steps.map(step) } : {}) }));
   out.centre = s.centre.map(flipSeg);
   return out;
 }

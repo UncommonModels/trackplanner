@@ -73,8 +73,14 @@ Section numbers refer to `spec-modules.md`.
 - The other open Free-Trak questions use the defaults of the specification. Each is one constant in `js/modules/questions.js` with its number.
 - T-TRAK bodies come from the exact track geometry: corner 364.5 mm, end cap 731 x 364.5 mm, junction 595 mm. The T-TRAK corner with R 447/480 uses the Kato double curve 20-185. An inside corner has its front corner cut off.
 - Free-Trak corners get 186 mm of straight (20-010) at both ends by default, which follows RP 7. Set it to 0 for the corner of section 4.1.
-- A custom junction is a 90 degree T without track on the branch; the builder adds the turnout.
-- A transition module lays one track. The default plate height is 69.85 mm.
+- A *T board* (type `junction`) is a 90 degree T without track on the branch. The types of `js/modules/many-ends.js` lay all of their track.
+- **Free-Trak types with one, three and four ends** follow from the pieces: the #6 turnout (R 718, 15 degrees), curves in steps of 15 degrees and one adjustable 20-050 where a straight comes out odd. The double balloon loop goes out by 60, round by 300 and in by 60 degrees; with radii 33 mm apart it closes exactly. The third plate of a branch moves out in steps of 62 mm until it stands clear of the main board.
+- The board of a balloon loop is the hull of the track with 50 mm to spare. The standard leaves the shape free.
+- A Free-Trak plate takes the narrowest of 6, 8, 10 and 12 in that holds its tracks and their roadbed. The main line stays in the middle, so extra tracks on one side count twice.
+- There is no double-crossover type: nobody publishes the frog number of Kato's 20-210, so the rule for #6 turnouts could not be checked.
+- **Reversing loops** (`js/core/polarity.js`): the side of a rail changes along every piece and across every joint; a ring with an odd number of changes is a short circuit. One gap is not enough, because the train itself bridges it. The insulated stretch is the longest plain track on the ring. The test ignores three-rail track of every scale, Märklin C, K and M track, wooden and LEGO track, and turntables.
+- Free-Trak feeds both main tracks from one bus with the same polarity (Wiring 1.2), so tracks at one end plate count as connected. T-TRAK does not. Nothing is assumed for the other standards.
+- A transition module lays a #6 turnout to the second track where its length allows, otherwise one track. The default plate height is 69.85 mm.
 - In a set-up, loose track is not joined to modules, and there is no work-area edge.
 - Every edit of a module raises its revision. Ready-made modules and examples have fixed ids, so building them again changes nothing.
 - A library's scale is adopted with the first piece only.

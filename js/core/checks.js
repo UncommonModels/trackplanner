@@ -1,5 +1,6 @@
 // Things worth telling the user about: crossings, clearances, radii, grades and misfits.
 import { terrainWarnings } from './terrain.js';
+import { reversingNotes } from './polarity.js';
 import { formatLength, formatFine } from './units.js';
 import { boxesMeet, segmentCross, pointInPolygon, wrap180, dist } from './geom.js';
 import { flattenChain, nearestOnChain, poseOnChain } from './path.js';
@@ -114,6 +115,7 @@ export function warningsOf(doc, unit = 'mm') {
     }
   }
   out.push(...terrainWarnings(doc, { len, name }));
+  for (const n of reversingNotes(doc, (v) => len(v, 0))) out.push({ type: 'polarity', level: n.level, text: n.text, pieces: n.ids, x: n.x, y: n.y, ...(n.joints.length ? { fix: { label: 'Insulate both ends', joints: n.joints } } : {}) });
   const byId = new Map(doc.pieces.map((p) => [p.id, p]));
   for (const j of doc.joints) {
     const [pa, pb] = [byId.get(j.a[0]), byId.get(j.b[0])], step = railStep(partOf(doc, pa), partOf(doc, pb));

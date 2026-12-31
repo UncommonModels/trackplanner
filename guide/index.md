@@ -88,11 +88,27 @@ The example **Kato N valley line** has all of this in it.
 
 A module is a small piece of layout with standard ends, so that it fits modules built by other people. On the **Modules** tab, **New module** offers four standards: Free-Trak, T-TRAK, Free-mo and Free-moN. Choose a type and a size, and you get the board, the end plates and the main track. Add the rest as in any plan.
 
+**Free-Trak** has more types than the others, all laid in Kato Unitrack:
+
+- **Two ends:** straight, corner, offset, single to double track, passing siding and spur.
+- **Three and four ends:** a branch at 15° to 90°, a wye, a double track that splits into two single lines, and a crossing.
+- **One end:** a balloon loop, for single or double track, and an end of line.
+
+**End-plate width** follows the number of tracks unless you pick 6, 8, 10 or 12 inches or type another size. Open **Each end on its own** to make the ends differ. **Extra tracks** run beside the main line, which stays in the middle of the plate. To add an end to a module you already have, use **Edit end**.
+
 - **Rules** shows which rules of the standard are met, with the clause. A few can only be checked by hand: tick them off. If you depart from a rule on purpose, accept it with a reason.
 - **Templates** prints the end plates at true size, or saves them as SVG or DXF.
 - **New set-up** joins modules for a meeting. Hold <kbd>Shift</kbd> and click modules in the palette to attach them one after another. The results tell you whether the ring closes, how much room it takes and which pieces to bring.
 
 The checks are a planning aid. The published standard decides.
+
+## Reversing loops
+
+On two-rail track a train that comes back to the same track turned round joins the left rail to the right one, which is a short circuit. Balloon loops, wyes and some crossovers do this. The planner follows both rails through the plan and lists every such place under **Warnings**. **Insulate both ends** puts insulated joints at the two ends of a suitable stretch. Feed that stretch through an auto-reverser or a reversing switch, and keep trains shorter than it. Such stretches stay listed as advice.
+
+Three-rail track, Märklin track with centre studs, and wooden or LEGO track have no reversing loops, so nothing is said there. Turntables are left out.
+
+On a double-track Free-Trak module both tracks share one bus with the same polarity. A loop from one main track to the other therefore needs the same treatment.
 
 ## Checking the plan
 

@@ -1,6 +1,6 @@
 # Track Planner
 
-A model railroad track planner that runs in the browser: real track pieces, generic and custom turnouts, snapping, flex track, heights, hills and water, module standards (Free-Trak, T-TRAK, Free-mo, Free-moN), 3D view, trains, true-size printing and OMRIF export. It is a static Jekyll site with plain CSS and native ES modules. There is no build step, no third-party code and no server part.
+A model railroad track planner that runs in the browser: real track pieces, generic and custom turnouts, snapping, flex track, heights, hills and water, module standards (Free-Trak with branches, wyes and balloon loops, T-TRAK, Free-mo, Free-moN), reversing-loop warnings, 3D view, trains, true-size printing and OMRIF export. It is a static Jekyll site with plain CSS and native ES modules. There is no build step, no third-party code and no server part.
 
 The name is a working title. Change `title` in `_config.yml` and it changes everywhere.
 

@@ -46,6 +46,33 @@ export function fillKato(segs, find, tiers = TIERS) {
   return out;
 }
 /**
+ * Track piece by piece: every curve and straight in sectional track where that fits, a straight of
+ * an odd length with one adjustable piece, and flexible track for what is left.
+ */
+export function fillPieces(segs, find) {
+  const out = [], loose = [];
+  const flush = () => { if (loose.length) out.push({ flex: true, end: 'A', shape: { segs: loose.splice(0) } }); };
+  for (const g of segs) {
+    const kato = fillKato([g], find), odd = !kato && g.t === 'line' && withExpansion(g.len, find);
+    if (kato || odd) { flush(); out.push(...(kato || odd)); } else loose.push(g);
+  }
+  flush();
+  return out;
+}
+function withExpansion(len, find) {
+  const x = find(`kato-n/${EXPANSION.number}`);
+  let best = null;
+  for (const tier of TIERS) {
+    const parts = tier.map((n) => find(`kato-n/${n}`));
+    for (let rest = Math.max(0, Math.ceil((len - x.maxLength) / STEP) * STEP); rest <= len - x.minLength + 1e-9; rest += STEP) {
+      const pick = combine(parts.map((p) => p.length), rest, STEP);
+      if (pick && (!best || pick.length < best.length - 1)) { best = pick.map((k) => ({ part: parts[k], end: 'A' })); best.push({ part: x, end: 'A', shape: { segs: [{ t: 'line', len: len - rest }] } }); }
+    }
+    if (best) return best;
+  }
+  return null;
+}
+/**
  * Where no sectional pieces fit, still end in Unitrack: straight pieces at both ends of a
  * path that begins and ends straight, with flexible track for the middle.
  */
@@ -86,6 +113,39 @@ function lay(doc, segs, find, profile, from, levels) {
   return { doc: d, ids, last };
 }
 
+/** Lay one run of steps (many-ends.js). `laid` keeps the pieces that later runs start from. */
+function layRun(doc, run, find, profile, laid) {
+  const spot = (e) => (typeof e === 'string' ? [laneId(e), 'A'] : [laid.get(e[0]), e[1]]), ids = [], T = profile.turnout;
+  let d = doc, last = spot(run.from), gap = false;
+  const put = (part, end, leave, shape) => {
+    const extra = shape ? { shape } : {}, r = D.addPiece(d, part, D.poseAtEnd(part, end, D.endPose(d, ...last), shape), extra);
+    d = D.connect(r.doc, [r.piece.id, end], last, gap ? { isolated: true } : {});
+    gap = false;
+    ids.push(r.piece.id);
+    last = [r.piece.id, leave];
+    return r.piece.id;
+  };
+  for (const s of run.steps) {
+    if (s.gap) gap = true;
+    else if (s.turnout) laid.set(s.key, put(find(T[s.turnout]), s.enter || 'A', s.enter === 'B' ? 'A' : 'B'));
+    else if (s.cross) laid.set(s.key, put(find(profile.cross.part), 'A', 'B'));
+    else if (s.buffer) put(find(profile.buffer.part), 'A', null);
+    else for (const q of fillPieces(s.segs, find)) {
+      if (!q.flex) { put(q.part, q.end, q.end === 'A' ? 'B' : 'A', q.shape); continue; }
+      const flex = find(profile.track.flex);
+      for (const segs of stockLengths(q.shape.segs, D.maxLength(d.settings, flex))) put(flex, 'A', 'B', { segs });
+    }
+  }
+  d = D.autoConnect(d, ids);
+  if (!run.to) return { doc: d, missed: false };
+  const goal = spot(run.to), free = (e) => !D.links(d).has(D.endKey(...e));
+  // Flexible track is of no make, so it is joined by name.
+  if (last[1] && free(last) && free(goal)) { const r = D.residual(d, { a: last, b: goal }); if (r.distance < 0.05 && r.angle < 0.05) d = D.connect(d, last, goal); }
+  const o = last[1] && D.links(d).get(D.endKey(...last)), met = !!o && o.id === goal[0] && o.end === goal[1];
+  if (met && run.gapAtEnd) d = { ...d, joints: d.joints.map((j) => (j === o.joint ? { ...j, isolated: true } : j)) };
+  return { doc: d, missed: !met };
+}
+
 /**
  * {doc, error, notes, shape}. find(id) gives library parts; they have to be loaded before.
  * options: {starter: lay track, title, app, now, id}.
@@ -111,7 +171,14 @@ export function createModule(profile, type, given, find, { starter = true, title
   if (!starter) return { doc: d, notes, shape };
   const twin = type === 'large' && layDouble(d, params.radius, find);
   if (twin) return { doc: twin, notes, shape };
+  const laid = new Map();
   for (const run of shape.tracks) {
+    if (run.steps) {
+      const r = layRun(d, run, find, profile, laid);
+      d = r.doc;
+      if (r.missed) notes.push(`The starter track does not reach ${typeof run.to === 'string' ? `track ${run.to}` : 'the turnout'}.`);
+      continue;
+    }
     const kato = profile.track.fill === 'kato-n';
     let { segs } = run, levels = null, stop = null;
     if (type === 'grade' && params.rise) levels = [params.endStraight, params.length - 2 * params.endStraight, params.endStraight].map((len) => [{ t: 'line', len }]);

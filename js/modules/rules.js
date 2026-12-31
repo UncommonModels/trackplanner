@@ -6,9 +6,10 @@ import { wrap180, nearestOnSegment, segmentCross, compose, tand, toLocal } from 
 import { gradeOf, heightsOf } from '../core/heights.js';
 import { EASE as EASE_LENGTH } from '../core/terrain.js';
 import { formatLength } from '../core/units.js';
-import { isLane, laneId, laneOf } from './convert.js';
+import { reversingNotes } from '../core/polarity.js';
+import { isLane, laneId, laneOf, flatten } from './convert.js';
 import { profileOf, citation } from './profile.js';
-import { lanePose, moduleShape } from './shape.js';
+import { lanePose, moduleShape, widthNeeded } from './shape.js';
 import { Q4_FEET_ADVICE, Q6_SHARED_OVERHANG } from './questions.js';
 
 const WORST = ['pass', 'info', 'hand', 'advice', 'waived', 'warning', 'error'];
@@ -52,7 +53,8 @@ const segsOf = (steps) => steps.flatMap((s) => (s.route.from === s.from ? s.rout
 
 /**
  * Through routes: the shortest way from each main lane to a main lane of another end, or
- * on a module with one end the longest way in. A way marked by the user replaces those.
+ * on a module with one end the way round to it or else the longest way in; `back` marks a way that
+ * returns to its own track. A way marked by the user replaces those.
  */
 export function throughRoutes(doc) {
   const m = doc.module, L = D.links(doc), out = [], seen = new Set(), marked = m.throughRoutes.map((r) => new Set(r.pieces || []));
@@ -66,13 +68,17 @@ export function throughRoutes(doc) {
       const o = L.get(k), end = o && isLane(o.id) ? laneOf(o.id) : null, hit = end && main.find((q) => q.lane === end && q.face !== face);
       if (hit && (!best || step.d < best.step.d)) best = { step, to: hit.lane };
     }
-    if (!best && m.interfaces.length === 1) for (const step of ways.values()) if (!best || step.d > best.step.d) best = { step, to: null };
+    if (!best && m.interfaces.length === 1) {
+      const home = (k) => { const o = L.get(k); return o && isLane(o.id) && main.some((q) => q.lane === laneOf(o.id)) ? laneOf(o.id) : null; }, round = [...ways].filter(([k]) => home(k)).sort((a, b) => a[1].d - b[1].d)[0];
+      if (round) best = { step: round[1], to: home(round[0]) };
+      else for (const step of ways.values()) if (!best || step.d > best.step.d) best = { step, to: null };
+    }
     if (!best) { out.push({ from: lane, to: null, steps: [], broken: true }); continue; }
     const key = [lane, best.to].sort().join();
     if (best.to && seen.has(key)) continue;
     seen.add(key);
     const steps = unwind(best.step);
-    out.push({ from: lane, to: best.to, steps, len: best.step.d, segs: segsOf(steps), marked: !!only });
+    out.push({ from: lane, to: best.to, steps, len: best.step.d, segs: segsOf(steps), marked: !!only, back: best.to === lane });
   }
   return out;
 }
@@ -399,16 +405,19 @@ function run(doc, m, profile, unit) {
 function own(c) {
   const out = [], note = (id, title, state, value, ids = [], at = null) => out.push({ rule: { id, title, level: 'own', original: '', limit: '' }, state, value, ids, at, cite: 'Planner' });
   const loose = c.m.interfaces.flatMap((f) => mains(f).filter((l) => !c.L.has(D.endKey(laneId(l.id), 'A'))).map((l) => l.id));
+  const thin = c.m.interfaces.filter((f) => !f.front && f.lanes.length && widthNeeded(c.profile, f.lanes) > f.width + EPS);
+  if (thin.length) note('plate', 'The tracks fit on the end plates', 'warning', thin.map((f) => `${f.id}: ${c.len(f.width)} wide, needs ${c.len(widthNeeded(c.profile, f.lanes))}`).join(', '), [], { x: thin[0].at[0], y: thin[0].at[1] });
   note('laid', 'Main tracks reach the ends', loose.length ? 'warning' : 'pass', loose.length ? `nothing is joined to ${loose.join(', ')}` : 'all joined');
   const broken = c.through.filter((t) => t.broken).map((t) => t.from);
   if (broken.length) note('through', 'Main tracks run through', 'warning', `no way through from ${broken.join(', ')}`);
   const pts = c.board.points, outside = c.doc.pieces.filter((p) => !isLane(p.id) && D.geomOf(c.doc, p).routes.some((r) => flattenChain(r.segs).some((q) => !within(pts, q, c.m.interfaces)))).map((p) => p.id);
   note('outside', 'Track lies on the board', outside.length ? 'warning' : 'pass', outside.length ? `${outside.length} ${outside.length === 1 ? 'piece reaches' : 'pieces reach'} past the outline` : 'yes', outside);
+  for (const n of reversingNotes(flatten(c.doc), c.len)) note('polarity', 'Trains can turn round here', n.level === 'warning' ? 'warning' : 'info', n.text, n.ids, { x: n.x, y: n.y });
   const known = new Set(c.m.interfaces.flatMap((f) => f.lanes.map((l) => c.L.get(D.endKey(laneId(l.id), 'A'))).filter(Boolean).map((o) => D.endKey(o.id, o.end))));
   const cross = D.openEnds(c.doc).filter((e) => !isLane(e.id) && !known.has(D.endKey(e.id, e.end)) && c.m.interfaces.some((f) => { const d = [e.x - f.at[0], e.y - f.at[1]], n = compose({ x: 0, y: 0, h: f.heading }, { f: 1, l: 0, turn: 0 }); return Math.abs(d[0] * n.x + d[1] * n.y) < 5 && Math.hypot(...d) < f.width / 2; }));
   const river = (c.doc.terrain || []).filter((o) => o.kind === 'river' && [o.points[0], o.points.at(-1)].some((p) => c.doc.module.interfaces.some((f) => { const [a, l] = toLocal({ x: f.at[0], y: f.at[1], h: f.heading }, p[0], p[1]); return a > -EASE_LENGTH && Math.abs(l) < f.width / 2; })));
   if (river.length) note('water', 'A river ends at an end plate', 'info', 'the ground rises to the end plate there, so the water stops short of it', [], { x: river[0].points[0][0], y: river[0].points[0][1] });
-  if (cross.length) note('undeclared', 'Every track at an end plate is a declared track', 'warning', 'add the track under Edit interface', cross.map((e) => e.id), cross[0]);
+  if (cross.length) note('undeclared', 'Every track at an end plate is a declared track', 'warning', 'add the track under Edit end', cross.map((e) => e.id), cross[0]);
   if (c.profile.faq) { const r = Math.min(Infinity, ...c.doc.pieces.map((p) => D.radiusOf(c.doc, p))); if (r < c.profile.faq.radius) out.push({ rule: { id: 'faq', title: 'Radius away from the main line', level: 'recommended', original: '> 15"', limit: '381', url: c.profile.faq.url }, state: 'warning', value: c.len(r), ids: c.doc.pieces.filter((p) => D.geomOf(c.doc, p).minR < c.profile.faq.radius).map((p) => p.id), at: null, cite: `${c.profile.name} FAQ` }); }
   if (c.profile.id === 'free-trak') note('feet', 'Adjustable feet', 'info', `Free-Trak gives no range; T-TRAK feet reach ${c.len(Q4_FEET_ADVICE)}`);
   return out;

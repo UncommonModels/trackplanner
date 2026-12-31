@@ -104,8 +104,8 @@ export function readyMade(profile, unit = 'mm') {
   const steepest = profile.rules.find((r) => r.check === 'grade')?.max || 2;
   for (const t of profile.types) {
     if (t.custom || t.id === 'free' || t.id === 'offset') continue;
-    const [key, values] = Object.entries(t.quick || {})[0] || [null, [null]];
-    for (const v of values) for (const tracks of counts) {
+    const [key, all] = Object.entries(t.quick || {})[0] || [null, [null]], values = t.ready || all;
+    for (const v of values) for (const tracks of t.tracks || counts) {
       const long = t.id === 'grade' ? { length: 304.8 * Math.ceil(gradeLength(v, steepest, profile.endStraight) / 304.8 - 1e-9) } : {};
       const params = { ...(key ? { [key]: v } : {}), ...long, ...(counts.length > 1 ? { tracks } : {}) }, what = key === 'angle' ? `${v}°` : key ? `${key === 'radius' ? 'R ' : ''}${len(v)}` : '';
       out.push({ type: t.id, params, group: t.name, title: [t.name.replace(/, .*/, ''), what, counts.length > 1 ? (tracks === 2 ? 'double' : 'single') : ''].filter(Boolean).join(' '), id: uuid5(READY, JSON.stringify([profile.id, profile.class || null, profile.version, t.id, params])) });

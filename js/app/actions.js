@@ -588,6 +588,11 @@ export class Actions {
   }
   /** Apply the way out that a warning offers. */
   fixWarning(w) {
+    if (w.fix.joints) {
+      const has = (j) => w.fix.joints.some(([a, b]) => D.endKey(...j.a) === D.endKey(...a) && D.endKey(...j.b) === D.endKey(...b));
+      this.app.commit(w.fix.label, { ...this.doc, joints: this.doc.joints.map((j) => (has(j) ? { ...j, isolated: true } : j)) }, { select: w.pieces.map((id) => ({ kind: 'piece', id })) });
+      return;
+    }
     this.app.commit(w.fix.label, D.updatePieces(this.doc, w.pieces, { style: w.fix.style }), { select: w.pieces.map((id) => ({ kind: 'piece', id })) });
   }
   /** Lines and free-form areas, corner by corner. kind: line, surface, road or table. */
@@ -807,7 +812,7 @@ export class Actions {
     const { unit, flat } = this.app, list = warningsOf(flat, unit);
     if (!d.setup) return list;
     const of = new Map(flat.pieces.map((p) => [p.id, p.of || p.id]));
-    return [...setupIssues(d, unit).map((i) => ({ level: i.level === 'info' ? 'advice' : i.level, text: `${i.text}${i.count > 1 ? ` (${i.count} times)` : ''}`, pieces: [...new Set(i.ids)], x: i.x, y: i.y })), ...list.map((w) => ({ ...w, pieces: [...new Set(w.pieces.map((id) => of.get(id) || id))] }))];
+    return [...setupIssues(d, unit).map((i) => ({ level: i.level === 'info' ? 'advice' : i.level, text: `${i.text}${i.count > 1 ? ` (${i.count} times)` : ''}`, pieces: [...new Set(i.ids)], x: i.x, y: i.y })), ...list.filter((w) => w.type !== 'polarity').map((w) => ({ ...w, pieces: [...new Set(w.pieces.map((id) => of.get(id) || id))] }))];
   }
   async setLabel() {
     const p = this.app.pieces[0], i = h('input', { type: 'text', value: p.label || '', maxLength: 60 });

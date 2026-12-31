@@ -976,6 +976,59 @@ test('MD3 track snaps to a module end; ends cannot be dragged, nudged or deleted
   assert.equal(await faces(), before);
   assert.deepEqual(p.problems, []);
 });
+test('Free-Trak: loops, ends of different sizes and extra tracks from the dialog', async () => {
+  const p = await open();
+  await p.click('#tab-modules');
+  await p.click('[data-cmd=newModule]');
+  await p.waitForTimeout(300);
+  await p.locator('dialog .opts select').first().selectOption('free-trak');
+  await p.waitForTimeout(300);
+  const type = p.locator('dialog .opts select').nth(1), made = p.locator('dialog .made'), widths = () => p.locator('dialog .preview.module svg').innerHTML();
+  assert.deepEqual(await type.locator('optgroup').evaluateAll((g) => g.map((q) => q.label)), ['Two ends', 'Three and four ends', 'One end', 'Your own shape']);
+  await type.selectOption('straight');
+  await p.getByLabel('Extra tracks, left', { exact: true }).fill('2');
+  await p.waitForTimeout(100);
+  assert.match(await made.innerText(), /^Pass/);
+  const before = await widths();
+  await p.locator('dialog details.sub summary').click();
+  await p.getByLabel('End B, width', { exact: true }).selectOption('304.8');
+  await p.waitForTimeout(100);
+  assert.notEqual(await widths(), before);
+  assert.equal(await p.getByLabel('End B, extra right', { exact: true }).inputValue(), '2');
+  await p.getByLabel('End-plate width', { exact: true }).selectOption('152.4');
+  await p.waitForTimeout(100);
+  assert.match(await made.innerText(), /fit on the end plates/);
+  if (shots) await p.screenshot({ path: `${shots}/free-trak-ends.png` });
+  await type.selectOption('balloon');
+  await p.waitForTimeout(200);
+  assert.match(await made.innerText(), /^Pass/);
+  if (shots) await p.screenshot({ path: `${shots}/free-trak-balloon.png` });
+  await p.click('dialog button.primary');
+  await p.waitForFunction(() => document.querySelector('#app').planner.app.planKind === 'module');
+  await p.waitForTimeout(300);
+  assert.deepEqual(await p.state(({ app }) => [app.doc.module.interfaces.length, app.doc.joints.filter((j) => j.isolated).length]), [1, 2]);
+  assert.match(await p.locator('#rules .rule.info[data-rule=polarity]').textContent(), /auto-reverser/);
+  assert.deepEqual(p.problems, []);
+});
+test('A reversing loop is a warning, and one click insulates both ends', async () => {
+  const p = await open();
+  await p.state(({ app, D }) => {
+    let d = D.newDoc({ scale: 'N' }), t = D.addPiece(d, app.findPart('kato-n/20-202'), { x: 300, y: 300, h: 270 });
+    d = t.doc;
+    let last = { id: t.piece.id, end: 'B' };
+    for (let i = 0; i < 3; i++) { const r = D.attachPart(d, app.findPart('kato-n/20-000'), 'A', last); d = r.doc; last = { id: r.piece.id, end: 'B' }; }
+    app.commit('Loop', D.connect(d, [last.id, 'B'], [t.piece.id, 'C']));
+  });
+  await p.click('#st-warn');
+  const row = p.locator('#warnings li', { hasText: 'Reversing loop' });
+  await row.waitFor();
+  await row.locator('.fix').click();
+  assert.equal(await p.state(({ app }) => app.doc.joints.filter((j) => j.isolated).length), 2);
+  await p.waitForFunction(() => !document.querySelector('#warnings').innerText.includes('Reversing loop'));
+  await p.keyboard.press('Control+z');
+  await row.waitFor();
+  assert.deepEqual(p.problems, []);
+});
 test('Rules panel: failed rule, jump, hand check, accepted deviation, link', async () => {
   const p = await open();
   await newModule(p, 'free-trak', 'straight', 'Test');

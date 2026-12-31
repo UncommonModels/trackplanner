@@ -113,7 +113,13 @@ export function flatten(doc, { floor = true, prefix = false } = {}) {
   let c = flatCache.get(doc);
   if (!c) flatCache.set(doc, (c = {}));
   const k = `${floor}${prefix}`;
-  return (c[k] ||= doc.module ? stripLanes(doc) : openUp(doc, floor, prefix));
+  return (c[k] ||= doc.module ? { ...stripLanes(doc), ties: tiesOf(doc) } : openUp(doc, floor, prefix));
+}
+/** Track ends at one end plate that the same bus feeds, where the standard wires all tracks alike. */
+function tiesOf(doc, name = (id) => id) {
+  if (profileOf(doc.module.standard, doc.module.class)?.bus !== 'same') return [];
+  const L = D.links(doc);
+  return doc.module.interfaces.map((f) => f.lanes.map((l) => L.get(D.endKey(laneId(l.id), 'A'))).filter((o) => o && !o.joint.isolated).map((o) => [name(o.id), o.end])).filter((t) => t.length > 1);
 }
 export function stripLanes(doc) {
   const { module: m, ...rest } = doc, own = (j) => !isLane(j.a[0]) && !isLane(j.b[0]);
@@ -130,6 +136,7 @@ function openUp(doc, floor, prefix) {
   const { setup, ...rest } = doc, Z = placedHeights(doc).z, low = floor || !Z.size ? 0 : Math.min(...Z.values());
   const out = { ...rest, partDefs: {}, pieces: [], joints: [], heights: [], sections: [...doc.sections], ...Object.fromEntries(D.COLLECTIONS.map((c) => [c, [...doc[c]]])) };
   out.plates = [];
+  out.ties = [];
   const laneTrack = new Map(), level = [...Z.values()].every((z) => Math.abs(z - low) < 1e-9);
   for (const p of doc.pieces) {
     const part = D.partOf(doc, p);
@@ -143,6 +150,7 @@ function openUp(doc, floor, prefix) {
       out.partDefs[q.part] = plan.partDefs[q.part];
       out.pieces.push({ ...q, id: id(q.id), layer: p.layer, of: p.id, from: { ns: p.id, id: q.id }, ...(q.cutOf ? { cutOf: id(q.cutOf) } : {}), ...(q.sections ? { sections: again(q.sections) } : {}) });
     }
+    for (const t of tiesOf(plan, id)) out.ties.push(t);
     for (const j of plan.joints) if (shown.has(j.a[0]) && shown.has(j.b[0])) out.joints.push({ ...j, a: [id(j.a[0]), j.a[1]], b: [id(j.b[0]), j.b[1]] });
     if (!level || stripLanes(plan).heights.length) for (const h of anchored(plan, shown)) out.heights.push({ ...h, end: [id(h.end[0]), h.end[1]], z: h.z + z });
     for (const s of plan.sections) out.sections.push({ ...s, id: id(s.id), name: prefix ? `${p.label || part.name}: ${s.name}` : s.name });
