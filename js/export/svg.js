@@ -1,4 +1,5 @@
 // Vector drawing of a plan as SVG text; also used for printed pages.
+import { blockLabel, inkOn, labelSpots } from '../core/blocks.js';
 import { geomOf, partOf, isVisible, openEnds, links } from '../core/doc.js';
 import { offsetSeg, poseOnChain } from '../core/path.js';
 import { compose, dist, headingOf } from '../core/geom.js';
@@ -110,7 +111,11 @@ export function planSvg(doc, opts = {}) {
     return `<g id="layer-${esc(l.id)}" fill="none" stroke-linecap="butt"><title>${esc(l.name)}</title>${out.join('\n')}</g>`;
   });
   const mouths = land && doc.pieces.length ? portalsOf(doc).map((p) => `<path class="portal" d="${portalLine(p).map(([a, b], i, all) => (i ? '' : poly([all[1][1], all[1][0], a, b]))).join('')}" fill="none" stroke="#3a3f44" stroke-width="${n4(0.7 * unit)}"/>`).join('') : '';
-  return { body: tables + land + groups.join('\n') + mouths, open: openEnds(doc).length, joints: L.size / 2 };
+  const ids = labels && doc.sections?.length ? labelSpots(doc).filter((q) => filter(q.piece)).map(({ s, x, y }) => {
+    const t = blockLabel(s), h = 5 * unit, w = (t.length * 2.3 + 3) * unit, c = y - 5.5 * unit;
+    return `<g class="block"><rect x="${n4(x - w / 2)}" y="${n4(c - h / 2)}" width="${n4(w)}" height="${n4(h)}" rx="${n4(unit)}" fill="${s.color}"/><text x="${n4(x)}" y="${n4(c)}" font-family="sans-serif" font-size="${n4(3.4 * unit)}" text-anchor="middle" dy="0.35em" fill="${inkOn(s.color)}" stroke="none">${esc(t)}</text></g>`;
+  }).join('') : '';
+  return { body: tables + land + groups.join('\n') + mouths + ids, open: openEnds(doc).length, joints: L.size / 2 };
 }
 
 /** Stand-alone SVG file. scale: drawn size / plan size. */

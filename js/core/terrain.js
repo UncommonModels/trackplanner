@@ -2,7 +2,7 @@
 // result of a field is an absolute height, as for track: track at height z rests on terrain
 // of height z. Track is never changed here. Original design, see docs/decisions.md.
 import { partOf, geomOf, isVisible } from './doc.js';
-import { heightsOf } from './heights.js';
+import { heightsOf, heightAlong } from './heights.js';
 import { poseOnChain } from './path.js';
 import { compose, nearestOnSegment, pointInPolygon, polygonArea, toLocal, emptyBox, growBox } from './geom.js';
 import { outlinePoints } from './shapes.js';
@@ -228,9 +228,9 @@ export function groundAt(doc, x, y, below) {
 }
 
 /** Samples along a route: pose, height and distance from its start. */
-function along(H, p, r, step) {
-  const za = H.z(p.id, r.from), zb = H.z(p.id, r.to), n = Math.max(2, Math.ceil(r.len / step));
-  return Array.from({ length: n + 1 }, (_, i) => { const s = (r.len * i) / n, q = poseOnChain(r.segs, s); return { x: q.x, y: q.y, h: q.h, s, z: za + ((zb - za) * s) / (r.len || 1) }; });
+function along(H, p, part, g, r, step) {
+  const high = heightAlong(H, p.id, part, g, r), n = Math.max(2, Math.ceil(r.len / step));
+  return Array.from({ length: n + 1 }, (_, i) => { const s = (r.len * i) / n, q = poseOnChain(r.segs, s); return { x: q.x, y: q.y, h: q.h, s, z: high(q, s) }; });
 }
 export const tunnelHeight = (doc) => Math.max(4, doc.settings.minClearance || 0);
 
@@ -246,7 +246,7 @@ export function earthworks(doc, { step = 6 } = {}) {
     if (!isVisible(doc, p)) continue;
     const part = partOf(doc, p), g = geomOf(doc, p), hw = (part.roadbedWidth || part.gauge * 2) / 2 + step * 1.1;
     for (const r of g.routes) {
-      const q = along(H, p, r, Math.min(step, 8));
+      const q = along(H, p, part, g, r, Math.min(step, 8));
       for (const a of q) {
         const n = groundAt(doc, a.x, a.y, p.style === 'hidden' ? Infinity : a.z + 1);
         a.group = n ? (n.table ? groupOf(n.table) : '') : null;
@@ -331,7 +331,7 @@ export function terrainWarnings(doc, { len, name }) {
     if (!isVisible(doc, p) || p.style === 'hidden') continue;
     const g = geomOf(doc, p);
     if (![...fields.values()].some((f) => f.box.x1 < g.box.x2 && f.box.x2 > g.box.x1 && f.box.y1 < g.box.y2 && f.box.y2 > g.box.y1)) continue;
-    for (const r of g.routes) for (const q of along(H, p, r, 8)) {
+    for (const r of g.routes) for (const q of along(H, p, partOf(doc, p), g, r, 8)) {
       const n = groundAt(doc, q.x, q.y, q.z + 1);
       if (!n) continue;
       const over = n.z - q.z, w = n.field.info.water;

@@ -1,5 +1,7 @@
 // Interactive checks in a real browser against the running preview (./preview.sh).
 //   PLAYWRIGHT_DIR=/dir/with/node_modules node tests/browser/run.mjs [firefox|chromium] [filter]
+// SHARD=1/3 runs the first third, so that parts can run side by side.
+// SKIP=speed leaves tests out by title; the speed tests need the machine to themselves.
 // Playwright is deliberately not a dependency of the project.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -14,7 +16,8 @@ const test = (title, fn, opts = {}) => tests.push({ title, fn, opts });
 async function open({ query = '', w = 1366, h = 768, touch = false, locale = 'en-GB', before } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, acceptDownloads: true, hasTouch: touch, locale });
   const p = await ctx.newPage(), problems = [];
-  p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(m.text()); });
+  // Firefox's own note about the address of the preview says nothing about the page.
+  p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('classified as a bounce tracker')) problems.push(m.text()); });
   p.on('pageerror', (e) => problems.push(String(e.stack || e)));
   p.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
   p.problems = problems;
@@ -632,7 +635,7 @@ test('Shoulds: helix, parallel, easement, sections, profile, merge, dimension', 
   await p.keyboard.press('Enter');
   assert.equal(await p.state(({ app }) => app.doc.sections.length), 1);
   await p.cmd('home', 'sections');
-  assert.match(await p.textContent('dialog'), /Section 1|Length/);
+  assert.match(await p.textContent('dialog'), /Block ID.*Length/s);
   await p.keyboard.press('Escape');
   await p.cmd('track', 'cutLen'); await p.keyboard.press('Enter');
   assert.equal((await p.counts()).pieces, 2);
@@ -1008,6 +1011,43 @@ test('Free-Trak: loops, ends of different sizes and extra tracks from the dialog
   await p.waitForTimeout(300);
   assert.deepEqual(await p.state(({ app }) => [app.doc.module.interfaces.length, app.doc.joints.filter((j) => j.isolated).length]), [1, 2]);
   assert.match(await p.locator('#rules .rule.info[data-rule=polarity]').textContent(), /auto-reverser/);
+  assert.deepEqual(p.problems, []);
+});
+test('Block IDs: one block by hand, the rest from insulated joints, rename, no doubles, labels', async () => {
+  const p = await open();
+  await p.state(({ app, D }) => {
+    let d = D.newDoc({ scale: 'N' }), last = null;
+    for (let i = 0; i < 6; i++) { const s = app.findPart('kato-n/20-000'), r = last ? D.attachPart(d, s, 'A', { id: last, end: 'B' }) : D.addPiece(d, s, { x: 200, y: 400, h: 270 }); d = r.doc; last = r.piece.id; }
+    app.load({ ...d, joints: d.joints.map((j, i) => (i % 2 ? { ...j, isolated: true } : j)) });
+    app.select({ kind: 'piece', id: d.pieces[0].id });
+  });
+  await p.cmd('track', 'section');
+  const id = p.locator('dialog input[type=text]').first();
+  assert.equal(await id.inputValue(), 'B1');
+  await id.fill('');
+  await p.click('dialog button.primary');
+  assert.match(await p.locator('dialog .info').innerText(), /needs an ID/);
+  await id.fill('IB101');
+  await p.click('dialog button.primary');
+  const blocks = () => p.state(({ app }) => app.doc.sections.map((s) => [s.block, app.doc.pieces.filter((q) => Object.values(q.sections || {}).includes(s.id)).length]));
+  assert.deepEqual(await blocks(), [['IB101', 2]], 'as far as the insulated joint');
+  await p.cmd('home', 'autoBlocks');
+  assert.match(await p.locator('dialog .info').innerText(), /2 new blocks: IB102, IB103/);
+  await p.click('dialog button.primary');
+  assert.deepEqual(await blocks(), [['IB101', 2], ['IB102', 2], ['IB103', 2]]);
+  if (shots) await p.screenshot({ path: `${shots}/blocks.png` });
+  await p.cmd('home', 'sections');
+  const box = p.locator('dialog .block-id').nth(1);
+  await box.fill('ib103'); await box.press('Tab');
+  assert.match(await p.locator('dialog .info.warn').innerText(), /IB103 already exists/);
+  assert.equal(await box.inputValue(), 'IB102');
+  await box.fill('Yard'); await box.press('Tab');
+  assert.equal((await blocks())[1][0], 'Yard');
+  if (shots) await p.screenshot({ path: `${shots}/blocks-list.png` });
+  await p.keyboard.press('Escape');
+  const look = () => p.state(({ view }) => { view.paint(); return view.canvas.toDataURL(); }), on = await look();
+  await p.state(({ app }) => app.setShow('blockIds', false));
+  assert.notEqual(await look(), on);
   assert.deepEqual(p.problems, []);
 });
 test('A reversing loop is a warning, and one click insulates both ends', async () => {
@@ -1879,7 +1919,8 @@ test('M23 speed with 1000 pieces', async () => {
 });
 
 let failed = 0;
-for (const t of tests.filter((q) => q.title.toLowerCase().includes(filter.toLowerCase()))) {
+const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number);
+for (const t of tests.filter((q) => q.title.toLowerCase().includes(filter.toLowerCase())).filter((q) => !process.env.SKIP || !q.title.includes(process.env.SKIP)).filter((_, i) => i % parts === part - 1)) {
   const s = Date.now();
   try { await Promise.race([t.fn(), new Promise((_, no) => { setTimeout(() => no(new Error('took too long')), 170000).unref(); })]); console.log(`ok   ${t.title} (${Date.now() - s} ms)`); } catch (e) { failed++; console.log(`FAIL ${t.title}\n     ${String(e.stack || e).split('\n').slice(0, 14).join('\n     ')}`); }
   for (const c of browser.contexts()) await c.close().catch(() => {});

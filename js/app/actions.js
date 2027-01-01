@@ -9,6 +9,7 @@ import { poseOnChain, chainLength, reverseChain } from '../core/path.js';
 import { parseClip } from '../core/file.js';
 import { fullName } from '../core/parts.js';
 import { warningsOf } from '../core/checks.js';
+import { COLOURS, MAX_ID, areasOf, assignRoutes, blockWith, blocksFromGaps, freeIds } from '../core/blocks.js';
 import { isImperial, formatExact, formatArea } from '../core/units.js';
 import { h, dialog, field, lengthBox, numberBox, selectBox, checkBox, confirmBox, alertBox, showMenu, pickFile } from './dom.js';
 import { trackAt } from './tools.js';
@@ -747,21 +748,34 @@ export class Actions {
     for (const c of D.COLLECTIONS) if (d[c].some((o) => ids.has(o.id))) d[c] = d[c].map((o) => (ids.has(o.id) ? { ...o, layer: id } : o));
     app.commit('Move to layer', d);
   }
-  /** Track around the selection as far as isolated joints and open ends. */
-  isolatedArea(ids) {
-    const L = D.links(this.doc), seen = new Set(ids), todo = [...ids];
-    while (todo.length) { const id = todo.pop(); for (const e of D.usableEnds(this.doc, D.pieceOf(this.doc, id))) { const o = L.get(D.endKey(id, e)); if (o && !o.joint.isolated && !seen.has(o.id)) { seen.add(o.id); todo.push(o.id); } } }
-    return [...seen];
-  }
   async createSection() {
-    const { app } = this, colours = ['#cc8800', '#2f7ed8', '#3a9d4a', '#c2468c', '#8250c4', '#c4502e', '#1a9c9c', '#7a7a2a'], n = app.doc.sections.length;
-    const name = h('input', { type: 'text', value: `Section ${n + 1}`, maxLength: 80 }), purpose = h('input', { type: 'text', maxLength: 200 }), color = h('input', { type: 'color', value: colours[n % colours.length] }), area = selectBox([['sel', `The ${app.pieceIds.length === 1 ? 'selected piece' : `${app.pieceIds.length} selected pieces`}`], ['area', 'Up to isolated joints']], 'sel');
-    if (!await dialog({ title: 'Create section', body: [field('Name', name), field('Purpose', purpose), field('Colour', color), field('Track', area)], buttons: [{ label: 'Cancel', value: false }, { label: 'Create', primary: true, run: () => name.value.trim() !== '' }] })) return;
-    const s = { id: D.uuid(), name: name.value.trim(), purpose: purpose.value.trim(), color: color.value };
-    this.assignSection({ ...app.doc, sections: [...app.doc.sections, s] }, s.id, area.value === 'area' ? this.isolatedArea(app.pieceIds) : app.pieceIds, 'Create section');
+    const { app } = this, picked = new Set(app.pieceIds), n = app.doc.sections.length, near = areasOf(app.flat).filter((a) => a.routes.some(([p]) => picked.has(p))), gaps = app.doc.joints.some((j) => j.isolated);
+    const id = h('input', { type: 'text', value: freeIds(app.doc)[0], maxLength: MAX_ID }), name = h('input', { type: 'text', maxLength: 80, placeholder: 'For example Main, east' }), purpose = h('input', { type: 'text', maxLength: 200 }), color = h('input', { type: 'color', value: COLOURS[n % COLOURS.length] }), info = h('p', { class: 'info warn', hidden: true, role: 'status' });
+    const area = selectBox([['sel', `The ${picked.size === 1 ? 'selected piece' : `${picked.size} selected pieces`}`], ['area', 'As far as the insulated joints']], gaps && picked.size === 1 ? 'area' : 'sel');
+    const ok = () => { const v = id.value.trim(), used = v && blockWith(app.doc, v); info.hidden = !!v && !used; info.textContent = used ? `Block ${used.block} already exists.` : 'A block needs an ID.'; return !!v && !used; };
+    id.addEventListener('input', ok);
+    if (!await dialog({ title: 'New block', body: [field('Block ID', id), info, field('Name', name), field('Purpose', purpose), field('Colour', color), field('Track', area)], buttons: [{ label: 'Cancel', value: false }, { label: 'Create', primary: true, run: ok }] })) return;
+    const s = { id: D.uuid(), block: id.value.trim(), name: name.value.trim(), purpose: purpose.value.trim(), color: color.value }, doc = { ...app.doc, sections: [...app.doc.sections, s] };
+    if (area.value === 'area') app.commit('New block', assignRoutes(doc, s.id, near.flatMap((a) => a.routes))); else this.assignSection(doc, s.id, app.pieceIds, 'New block');
     if (!app.show.sections) app.setShow('sections', true);
+    if (!app.show.blockIds) app.setShow('blockIds', true);
   }
-  assignSection(doc, sid, ids, label = 'Assign section', route = null) {
+  /** A block for every stretch between insulated joints that has none. */
+  async blocksFromJoints() {
+    const { app } = this, free = areasOf(app.flat).filter((a) => !a.blocks.size);
+    if (!app.doc.joints.some((j) => j.isolated)) { await alertBox('No insulated joints yet', ['Blocks lie between insulated joints. Click a joint, then choose Isolate on the Joint tab.']); return; }
+    if (!free.length) { app.say('All track between insulated joints already belongs to a block.'); return; }
+    const first = h('input', { type: 'text', value: freeIds(app.doc)[0], maxLength: MAX_ID }), info = h('p', { class: 'info', role: 'status' }), tell = () => { const v = first.value.trim(), ids = v ? freeIds(app.doc, free.length, v) : []; info.textContent = v ? `${free.length} new ${free.length === 1 ? 'block' : 'blocks'}: ${ids.length > 4 ? `${ids.slice(0, 2).join(', ')} ... ${ids.at(-1)}` : ids.join(', ')}` : 'A block needs an ID.'; return !!v; };
+    first.addEventListener('input', tell);
+    tell();
+    if (!await dialog({ title: 'Blocks from insulated joints', body: [h('p', null, 'Makes a block of every stretch between insulated joints that has none yet, from left to right.'), field('First ID', first), info], buttons: [{ label: 'Cancel', value: false }, { label: 'Create', primary: true, run: tell }] })) return;
+    const r = blocksFromGaps(app.doc, first.value, app.flat);
+    app.commit('Blocks from insulated joints', r.doc);
+    if (!app.show.sections) app.setShow('sections', true);
+    if (!app.show.blockIds) app.setShow('blockIds', true);
+    app.say(`${r.made.length} ${r.made.length === 1 ? 'block' : 'blocks'} made.`);
+  }
+  assignSection(doc, sid, ids, label = 'Assign block', route = null) {
     this.app.commit(label, D.updatePieces(doc, ids, (p) => {
       const all = route ? { ...p.sections } : {};
       for (const r of D.partOf(doc, p).routes) if (!route || r.id === route) { if (sid) all[r.id] = sid; else delete all[r.id]; }
@@ -781,13 +795,13 @@ export class Actions {
       if (hit.kind === 'end') return [item('repeat', 'Attach last module again'), ...app.recent.slice(0, 6).map((p) => ({ label: `Attach ${p.name}`, run: () => this.addAttached(p) }))];
       return [item('openModule', 'Open this module'), '-', item('rotL'), item('rotR'), item('rotate'), item('glue'), item('disconnect'), '-', item('connected'), item('label', 'Label...'), item('delete')];
     }
-    if (hit.kind === 'joint') return [item('disconnect'), item('reconnect'), item('isolate', 'Isolated joint'), '-', item('height', 'Set height...'), item('slope', 'Create slope...'), item('clearHeight'), item('lockHeight')];
+    if (hit.kind === 'joint') return [item('disconnect'), item('reconnect'), item('isolate', 'Insulated joint'), '-', item('height', 'Set height...'), item('slope', 'Create slope...'), item('clearHeight'), item('lockHeight')];
     if (hit.kind === 'end') return [item('repeat', 'Attach last piece again'), ...app.recent.slice(0, 5).map((p) => ({ label: `Attach ${fullName(p)}`, run: () => this.addAttached(p) })), '-', item('join', 'Join to another end...'), item('connect', 'Connect the two ends'), '-', item('height', 'Set height...'), item('slope', 'Create slope...'), item('clearHeight')];
     if (hit.kind === 'piece') {
       const p = D.pieceOf(this.doc, hit.id), plain = D.canCut(this.doc, p), at = D.distanceAlong(this.doc, hit.id, ...pt).s;
       return [
         { label: 'Cut here', icon: 'knife', disabled: !plain || app.readOnly, tip: plain ? '' : 'This piece cannot be cut', run: () => this.cutAt(hit.id, at) }, item('insertTurnout'), item('merge'), item('disconnect'), ...(D.partOf(this.doc, p).input ? [item('changeTurnout', 'Change turnout...')] : []), '-',
-        item('rotL'), item('rotR'), item('flip'), item('glue'), '-', item('style-hidden', 'Tunnel'), item('style-bridge'), item('style-embankment', 'Embankment'), '-', item('run'), item('connected'), '-', item('height', 'Set height...'), item('label', 'Label...'), item('section', 'New section...'), '-', item('cut'), item('copy'), item('delete')];
+        item('rotL'), item('rotR'), item('flip'), item('glue'), '-', item('style-hidden', 'Tunnel'), item('style-bridge'), item('style-embankment', 'Embankment'), '-', item('run'), item('connected'), '-', item('height', 'Set height...'), item('label', 'Label...'), item('section', 'New block...'), '-', item('cut'), item('copy'), item('delete')];
     }
     const f = D.findObject(this.doc, hit.id), o = f.obj, out = [];
     if (f.coll === 'texts') out.push(item('edit', 'Edit text...'), '-');

@@ -5,7 +5,7 @@ import { browseLibraries } from './library-browser.js';
 import { heightsOf } from '../core/heights.js';
 
 /** A set-up moves whole modules, so whatever works on single pieces is off there. */
-const NOT_IN_SETUP = new Set(['genericTurnouts', 'myParts', 'customTurnout', 'insertTurnout', 'changeTurnout', 'hillRound', 'hillOval', 'hillDraw', 'ground', 'pond', 'lake', 'river', 'cut', 'copy', 'paste', 'flip', 'cutTool', 'cutLen', 'merge', 'divide', 'parallel', 'helix', 'flexStraight', 'flexCurve', 'flexEase', 'join', 'connect', 'reconnect', 'isolate', 'section', 'sections', 'height', 'raise', 'slope', 'smooth', 'clearHeight', 'lockHeight', 'profile', 'run', 'style-normal', 'style-hidden', 'style-bridge', 'style-embankment', 'turnLast']);
+const NOT_IN_SETUP = new Set(['autoBlocks', 'genericTurnouts', 'myParts', 'customTurnout', 'insertTurnout', 'changeTurnout', 'hillRound', 'hillOval', 'hillDraw', 'ground', 'pond', 'lake', 'river', 'cut', 'copy', 'paste', 'flip', 'cutTool', 'cutLen', 'merge', 'divide', 'parallel', 'helix', 'flexStraight', 'flexCurve', 'flexEase', 'join', 'connect', 'reconnect', 'isolate', 'section', 'sections', 'height', 'raise', 'slope', 'smooth', 'clearHeight', 'lockHeight', 'profile', 'run', 'style-normal', 'style-hidden', 'style-bridge', 'style-embankment', 'turnLast']);
 
 export function makeCommands(ctx) {
   const { app, view, act, ui, files, modules, turnouts } = ctx, C = {};
@@ -72,7 +72,8 @@ export function makeCommands(ctx) {
   add('fit', 'Fit plan', 'fit', () => view.fitPlan(), { key: 'F', changes: false, can: plan, tip: 'Show the whole plan' });
   add('fitSel', 'Fit selection', 'fitsel', () => view.fitBox(view.selectionBox(), 80), { key: 'Shift+F', changes: false, can: () => (plan() === true ? need.any() : plan()) });
   add('parts', 'Parts list', 'list', () => ui.partsList(), { changes: false, can: need.doc, tip: 'What to buy' });
-  add('sections', 'Sections', 'section', () => ui.sections(), { changes: false, tip: 'Electrical sections' });
+  add('sections', 'Blocks', 'section', () => ui.sections(), { changes: false, tip: 'Electrical blocks and their IDs' });
+  add('autoBlocks', 'Number blocks', 'section', () => act.blocksFromJoints(), { can: need.doc, tip: 'A block for every stretch between insulated joints' });
   add('warnings', 'Warnings', 'warn', () => ui.warningList(), { changes: false, tip: 'Problems in this plan' });
   add('measure', 'Measure', 'measure', () => act.measure(), { changes: false, can: plan, tip: 'Measure between two points' });
   add('join', 'Join ends', 'join', () => ui.joinEnds(), { tip: 'Fill a gap with flex track' });
@@ -147,7 +148,7 @@ export function makeCommands(ctx) {
   add('connect', 'Connect', 'link', () => act.connectEnds(), { can: need.ends2, tip: 'Join two nearby ends' });
   add('reconnect', 'Reconnect', 'link', () => act.reconnect(), { can: need.joint1, tip: 'Close a gap' });
   add('isolate', 'Isolate', 'section', () => act.isolate(), { can: need.joint, tip: 'Insulate this joint', on: () => { const j = app.ofKind('joint'); return j.length > 0 && j.every((s) => D.links(app.doc).get(D.endKey(s.id, s.end))?.joint.isolated); } });
-  add('section', 'New section', 'section', () => act.createSection(), { can: need.track, tip: 'Electrical section from the selected track' });
+  add('section', 'New block', 'section', () => act.createSection(), { can: need.track, tip: 'Electrical block from the selected track' });
   // Objects
   add('edit', 'Edit', 'edit', () => act.editObject(app.objectIds[0]), { can: () => (app.objects.length === 1 && app.objects[0].coll === 'texts') || 'Select one text' });
   add('front', 'To front', 'front', () => act.order(true), { can: need.object });
@@ -184,14 +185,14 @@ export const TABS = [
     ['Plan', ['new', 'open', 'save', 'saveAs']], ['In this browser', ['versions', 'examples']], ['Details', ['notes', 'settings']], ['Print', ['print']], ['Export', ['omrif', 'svg', 'png', 'dxf']],
   ] },
   { id: 'home', label: 'Home', groups: [
-    ['Clipboard', ['cut', 'copy', 'paste', 'delete']], ['Add', ['repeat', 'turnLast', 'shiftLast']], ['Build', ['join', 'cutTool', 'measure']], ['View', ['fit', 'fitSel', 'actual', 'selectAll']], ['Check', ['parts', 'warnings', 'sections']], ['Try it', ['view3d', 'train']],
+    ['Clipboard', ['cut', 'copy', 'paste', 'delete']], ['Add', ['repeat', 'turnLast', 'shiftLast']], ['Build', ['join', 'cutTool', 'measure']], ['View', ['fit', 'fitSel', 'actual', 'selectAll']], ['Check', ['parts', 'warnings', 'sections', 'autoBlocks']], ['Try it', ['view3d', 'train']],
   ] },
   { id: 'show', label: 'Show', groups: [
     ['Track', [{ select: 'trackStyle', label: 'Track drawn as', options: [['detailed', 'Rails and sleepers'], ['rails', 'Two rails'], ['centre', 'Centre line']] }, showToggle('roadbed', 'Roadbed'), showToggle('hidden', 'Hidden track')]],
     ['Labels', [{ select: 'labels', label: 'On the track', options: [['none', 'Own labels only'], ['number', 'Part numbers'], ['name', 'Part names'], ['grade', 'Grades']] }, showToggle('heights', 'Heights'), showToggle('grades', 'Grades')]],
     ['Joints', [showToggle('ends', 'Open ends'), showToggle('joints', 'Joints'), showToggle('misfits', 'Misfit joints')]],
     ['Checks', [showToggle('warnings', 'Warnings'), showToggle('clearance', 'Low clearance'), showToggle('advice', 'Tight-curve advice', 'Tint curves below the better radii')]],
-    ['Plan', [{ grid: true, label: 'Grid size' }, showToggle('grid', 'Grid'), showToggle('rulers', 'Rulers'), showToggle('tables', 'Table tops'), showToggle('objects', 'Objects'), showToggle('sections', 'Sections')]],
+    ['Plan', [{ grid: true, label: 'Grid size' }, showToggle('grid', 'Grid'), showToggle('rulers', 'Rulers'), showToggle('tables', 'Table tops'), showToggle('objects', 'Objects'), showToggle('sections', 'Blocks'), showToggle('blockIds', 'Block IDs', 'Block IDs on the track')]],
     ['Terrain', [showToggle('terrain', 'Hills and water'), showToggle('contours', 'Contour lines')]],
   ] },
   { id: 'insert', label: 'Insert', groups: [

@@ -240,7 +240,7 @@ body.planner {
 .tp-dialog { border: 1px solid #8d969d; border-radius: 5px; padding: 0; width: 440px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); color: var(--tp-text); background: var(--tp-panel); box-shadow: 0 14px 44px rgba(0, 0, 0, .32); font: inherit; margin: auto; }
 .tp-dialog[open] { display: flex; }
 .tp-dialog::backdrop { background: rgba(20, 30, 40, .34); }
-.tp-dialog.wide { width: 780px; }
+.tp-dialog.wide { width: 860px; }
 .tp-dialog.print { width: 980px; }
 .tp-dialog.side { width: 316px; margin: 150px 16px auto auto; }
 .tp-dialog.side::backdrop { background: rgba(20, 30, 40, .05); }
@@ -362,6 +362,7 @@ table.list .click:hover { background: var(--tp-accent-soft); }
 .preview.module text { opacity: 1; }
 .made ul { max-height: 96px; overflow-y: auto; }
 .opts > .hint { margin: 0 0 8px; }
+.block-id { width: 6em; font-weight: 600; }
 .params details.sub { margin: 4px 0 8px; }
 .params details.sub summary { cursor: pointer; padding: 3px 0; }
 .print .whole { grid-column: 1 / -1; min-width: 0; }

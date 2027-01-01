@@ -3,6 +3,7 @@
 import { links, endKey, geomOf, pieceOf, partOf, SCALES } from './doc.js';
 import { poseOnChain } from './path.js';
 import { norm360, headingOf } from './geom.js';
+import { heightAlong } from './heights.js';
 
 /** Vehicle dimensions in metres on the prototype: [length, bogie spacing, width, height]. */
 const LOCO = [18, 10, 2.9, 4.1], CAR = [24, 17, 2.9, 3.9], GAP = 0.9;
@@ -113,8 +114,8 @@ export class Train {
     let item = this.path[0];
     for (const p of this.path) { item = p; if (s <= n + p.len) break; n += p.len; }
     s = Math.min(item.len, Math.max(0, s - n));
-    const r = geomOf(this.doc, pieceOf(this.doc, item.id)).routes.find((q) => q.id === item.route), back = r.from !== item.from;
-    const q = poseOnChain(r.segs, back ? r.len - s : s), z = H ? H.z(item.id, item.from) + ((H.z(item.id, item.to) - H.z(item.id, item.from)) * s) / (item.len || 1) : 0;
+    const p = pieceOf(this.doc, item.id), g = geomOf(this.doc, p), r = g.routes.find((q) => q.id === item.route), back = r.from !== item.from;
+    const d0 = back ? r.len - s : s, q = poseOnChain(r.segs, d0), z = H ? heightAlong(H, item.id, partOf(this.doc, p), g, r)(q, d0) : 0;
     return { x: q.x, y: q.y, h: back ? norm360(q.h + 180) : q.h, z, id: item.id };
   }
   /** Bodies on the chords between their bogies: {x, y, h, z, dz, ...vehicle}. */

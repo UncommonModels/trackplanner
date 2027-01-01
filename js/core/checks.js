@@ -1,12 +1,13 @@
 // Things worth telling the user about: crossings, clearances, radii, grades and misfits.
 import { terrainWarnings } from './terrain.js';
 import { reversingNotes } from './polarity.js';
+import { openBorders, blockLabel } from './blocks.js';
 import { formatLength, formatFine } from './units.js';
 import { boxesMeet, segmentCross, pointInPolygon, wrap180, dist } from './geom.js';
 import { flattenChain, nearestOnChain, poseOnChain } from './path.js';
 import { nearMisses } from './near.js';
 import { geomOf, partOf, radiusOf, railStep, residual, isMisfit, maxLength, links, SCALES, layerOf } from './doc.js';
-import { heightsOf, gradeOf } from './heights.js';
+import { heightsOf, heightAlong, gradeOf } from './heights.js';
 
 const polyCache = new WeakMap();
 const polyOf = (route) => {
@@ -62,8 +63,8 @@ export function crossings(doc) {
         const tip = (s, r) => Math.min(s, r.len - s) < 1;
         if (tip(sa, ra) && tip(sb, rb)) continue;
         if (list.some((c) => c.a === A.p.id && c.b === B.p.id && dist(c.x, c.y, q.x, q.y) < 5)) continue;
-        const at = (p, r, s) => H.z(p.id, r.from) + ((H.z(p.id, r.to) - H.z(p.id, r.from)) * s) / r.len;
-        const za = at(A.p, ra, sa), zb = at(B.p, rb, sb);
+        const at = (o, r, s) => heightAlong(H, o.p.id, partOf(doc, o.p), o.g, r)(poseOnChain(r.segs, s), s);
+        const za = at(A, ra, sa), zb = at(B, rb, sb);
         list.push({ a: A.p.id, b: B.p.id, x: q.x, y: q.y, za, zb, dz: Math.abs(za - zb), ra: ra.id, rb: rb.id, sa, sb });
       }
     }
@@ -116,6 +117,7 @@ export function warningsOf(doc, unit = 'mm') {
   }
   out.push(...terrainWarnings(doc, { len, name }));
   for (const n of reversingNotes(doc, (v) => len(v, 0))) out.push({ type: 'polarity', level: n.level, text: n.text, pieces: n.ids, x: n.x, y: n.y, ...(n.joints.length ? { fix: { label: 'Insulate both ends', joints: n.joints } } : {}) });
+  for (const b of openBorders(doc)) out.push({ type: 'block', level: 'advice', text: `Blocks ${blockLabel(b.a)} and ${blockLabel(b.b)} meet without an insulated joint, so they cannot be told apart electrically`, pieces: [...new Set(b.pieces.map((p) => p.id))], x: b.x, y: b.y, fix: { label: 'Insulate', joints: b.joints } });
   const byId = new Map(doc.pieces.map((p) => [p.id, p]));
   for (const j of doc.joints) {
     const [pa, pb] = [byId.get(j.a[0]), byId.get(j.b[0])], step = railStep(partOf(doc, pa), partOf(doc, pb));
@@ -156,8 +158,8 @@ function sideBySide(doc, crossed, len) {
         const o = poseOnChain(q.segs, n.s), skew = Math.abs(wrap180(2 * (at.h - o.h))) / 2;
         if (n.s < 0.5 || n.s > q.len - 0.5) continue;
         if (n.d >= body * 0.9 && (skew > 3 || share)) continue;
-        const z = (p, e, s, len) => H.z(p.id, e.from) + ((H.z(p.id, e.to) - H.z(p.id, e.from)) * s) / len;
-        const dz = Math.abs(z(P.p, r, r.len * t, r.len) - z(Q.p, q, n.s, q.len));
+        const z = (o, e, s) => heightAlong(H, o.p.id, partOf(doc, o.p), o.g, e)(poseOnChain(e.segs, s), s);
+        const dz = Math.abs(z(P, r, r.len * t) - z(Q, q, n.s));
         if (dz < doc.settings.minClearance) hit = { d: n.d, x: at.x, y: at.y, over: n.d < body * 0.9 };
       }
     }

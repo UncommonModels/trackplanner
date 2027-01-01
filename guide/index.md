@@ -102,6 +102,16 @@ A module is a small piece of layout with standard ends, so that it fits modules 
 
 The checks are a planning aid. The published standard decides.
 
+## Blocks
+
+An electrical block is a stretch of track with its own detector or feed. Each one has an **ID**, such as B1 or IB101, which the plan shows on the track in the block's colour.
+
+- **Number blocks** on the Home tab makes a block of every stretch between insulated joints, from left to right. To insulate a joint, click it and choose **Isolate**.
+- **New block** on the Track tab makes one from the selected track, or as far as the insulated joints.
+- **Blocks** lists them all with their lengths. Change IDs, names and colours there. An ID can be used only once in a plan.
+
+Where two blocks meet without an insulated joint, the warnings list says so under advice. Switch the labels off with **Block IDs** on the Show tab. Printing and SVG show the IDs when part numbers are on, and the OMRIF export carries them. In a set-up every module keeps its own IDs.
+
 ## Reversing loops
 
 On two-rail track a train that comes back to the same track turned round joins the left rail to the right one, which is a short circuit. Balloon loops, wyes and some crossovers do this. The planner follows both rails through the plan and lists every such place under **Warnings**. **Insulate both ends** puts insulated joints at the two ends of a suitable stretch. Feed that stretch through an auto-reverser or a reversing switch, and keep trains shorter than it. Such stretches stay listed as advice.
@@ -121,7 +131,7 @@ On a double-track Free-Trak module both tracks share one bus with the same polar
 
 **Save** gives you a file that you can open again. The planner also keeps up to ten earlier versions of each plan in this browser, under **Recent**. They disappear if you clear the browser's data, so save the plans that matter.
 
-**OMRIF** exports the track for train control and simulation programs. The format carries geometry, heights and sections, but no part numbers, table tops, hills, water or scenery; the export dialog lists what is left out. SVG, PNG and DXF are there for drawings.
+**OMRIF** exports the track for train control and simulation programs. The format carries geometry, heights and blocks, but no part numbers, table tops, hills, water or scenery; the export dialog lists what is left out. SVG, PNG and DXF are there for drawings.
 
 ## About the dimensions
 

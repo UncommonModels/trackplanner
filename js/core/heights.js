@@ -2,6 +2,7 @@
 // minimising sum(dz^2 / length), which is a resistor network: a uniform grade between two
 // fixed points, a length-weighted mean at a turnout, and level branches.
 import { links, geomOf, partOf, endKey, usableEnds, pieceOf, asPath, onlyExit } from './doc.js';
+import { nearestOnChain, poseOnChain } from './path.js';
 
 const LEVELLED = new Set(['turnout', 'wye', 'threeway', 'curvedTurnout', 'crossing', 'doubleSlip', 'singleSlip', 'doubleCrossover', 'turntable']);
 const cache = new WeakMap();
@@ -162,4 +163,49 @@ export function smoothSlope(doc, ids) {
   let d = doc;
   for (const s of path.slice(0, -1)) d = clearHeight(d, s.id, s.to, { force: false });
   return { doc: setHeight(setHeight(d, a.id, a.from, z0), b.id, b.to, z1) };
+}
+
+const surfaces = new WeakMap();
+const ease = (t) => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
+/**
+ * The plane a turnout or crossing lies in: {at(x, y): height, off: {end: height above it}}.
+ * Its routes share ground, so they must share heights too. Null for plain track.
+ */
+function surfaceOf(H, id, part, g) {
+  let by = surfaces.get(H);
+  if (!by) surfaces.set(H, by = new Map());
+  if (by.has(id)) return by.get(id);
+  by.set(id, null);
+  if (g.routes.length < 2 || part.separate || part.kind === 'turntable') return null;
+  const q = [...new Set(g.routes.flatMap((r) => [r.from, r.to]))].map((e) => ({ e, x: g.ends[e].x, y: g.ends[e].y, z: H.z(id, e) })), mean = (k) => q.reduce((n, p) => n + p[k], 0) / q.length;
+  if (q.every((p) => Math.abs(p.z - q[0].z) < 1e-9)) return null;
+  const mx = mean('x'), my = mean('y'), mz = mean('z'), sum = (f) => q.reduce((n, p) => n + f(p.x - mx, p.y - my, p.z - mz), 0);
+  const xx = sum((x) => x * x), yy = sum((x, y) => y * y), xy = sum((x, y) => x * y), xz = sum((x, y, z) => x * z), yz = sum((x, y, z) => y * z), det = xx * yy - xy * xy;
+  if (det < 1e-6 * (xx + yy) ** 2) return null;
+  const gx = (xz * yy - yz * xy) / det, gy = (yz * xx - xz * xy) / det, at = (x, y) => mz + gx * (x - mx) + gy * (y - my);
+  const out = { at, off: Object.fromEntries(q.map((p) => [p.e, p.z - at(p.x, p.y)])) };
+  by.set(id, out);
+  return out;
+}
+/** Height along a route: (pose, s) => mm, for the pose `s` mm from its start. Every end has exactly its own height. */
+export function heightAlong(H, id, part, g, r) {
+  const f = surfaceOf(H, id, part, g), za = H.z(id, r.from), zb = H.z(id, r.to);
+  if (!f) return (q, s) => za + ((zb - za) * s) / (r.len || 1);
+  const a = f.off[r.from], b = f.off[r.to], short = Math.min(...g.routes.map((o) => o.len)) * 0.4;
+  return (q, s) => f.at(q.x, q.y) + a * (1 - ease(s / short)) + b * (1 - ease((r.len - s) / short));
+}
+/**
+ * Ground beside a route of a turnout or crossing: (pose, s, x, y) => mm above the centre line there.
+ * Each track lies level; the ground between two tracks passes from one height to the other. It depends
+ * on the place only, so that the routes agree where they overlap, and fades out at the ends, where
+ * the next piece is level. Null where nothing slopes across.
+ */
+export function riseBeside(H, id, part, g, r) {
+  if (!surfaceOf(H, id, part, g)) return null;
+  const lines = g.routes.map((o) => ({ o, z: heightAlong(H, id, part, g, o) })), own = lines.find((l) => l.o === r).z, short = Math.min(...g.routes.map((o) => o.len)) * 0.15;
+  return (q, s, x, y) => {
+    let sum = 0, w = 0;
+    for (const { o, z } of lines) { const n = nearestOnChain(o.segs, x, y), k = 1 / (n.d * n.d + 1e-3); sum += k * z(poseOnChain(o.segs, n.s), n.s); w += k; }
+    return (sum / w - own(q, s)) * ease(Math.min(s, r.len - s) / short);
+  };
 }

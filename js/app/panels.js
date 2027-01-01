@@ -1,4 +1,5 @@
 // The docked panels: inspector, layers, overview map and status bar.
+import { blockTitle } from '../core/blocks.js';
 import * as D from '../core/doc.js';
 import * as H from '../core/heights.js';
 import { h, $, field, lengthBox, numberBox, selectBox, checkBox, showMenu, confirmBox, button, steadyPanel } from './dom.js';
@@ -89,7 +90,7 @@ export class Inspector {
     const label = h('input', { type: 'text', value: p.label || '', maxLength: 60, 'aria-label': 'Label', disabled: app.readOnly, onchange: () => app.commit('Label', D.updatePieces(app.doc, [p.id], { label: label.value.trim() })) });
     const max = part.kind === 'flex' && D.maxLength(doc.settings, part), R = D.radiusOf(doc, p), limit = part.checkRadius === null ? 'not published' : Number.isFinite(R) ? this.len(R) : 'straight', secs = doc.sections;
     const now = p.sections || {}, same = part.routes.every((r) => now[r.id] === now[part.routes[0].id]);
-    const secBox = (r) => selectBox([['', 'none'], ...secs.map((s) => [s.id, s.name])], (r ? now[r.id] : same ? now[part.routes[0].id] : '') || '', (v) => this.act.assignSection(app.doc, v || null, [p.id], 'Assign section', r?.id || null), { 'aria-label': r ? `Section of route ${r.id}` : 'Section', disabled: app.readOnly });
+    const secBox = (r) => selectBox([['', 'none'], ...secs.map((s) => [s.id, blockTitle(s)])], (r ? now[r.id] : same ? now[part.routes[0].id] : '') || '', (v) => this.act.assignSection(app.doc, v || null, [p.id], 'Assign block', r?.id || null), { 'aria-label': r ? `Block of route ${r.id}` : 'Block', disabled: app.readOnly });
     return [
       h('h3', null, fullName(part)),
       h('p', { class: 'tip' }, `${part.system}. ${KIND_NAMES[part.kind]}, ${describePart(part, app.unit)}${p.cut ? ', cut to length' : ''}${packNote(part) ? `; ${packNote(part)}` : ''}${sureness(part)}${part.note ? `. ${part.note}` : ''}`),
@@ -104,7 +105,7 @@ export class Inspector {
       field('Built as', selectBox(D.STYLES.map((s) => [s, STYLE_NAMES[s]]), p.style || 'normal', (v) => this.act.setStyle(v), { 'aria-label': 'Built as', disabled: app.readOnly })),
       checkBox('Glued in place', p.glued, () => this.act.toggleGlue(), { disabled: app.readOnly }),
       this.layer(),
-      secs.length ? (part.crossings || part.separate) && part.routes.length > 1 && part.routes.length < 5 ? part.routes.map((r) => field(`Section, ${r.from} to ${r.to}`, secBox(r))) : field('Section', secBox(null)) : null,
+      secs.length ? (part.crossings || part.separate) && part.routes.length > 1 && part.routes.length < 5 ? part.routes.map((r) => field(`Block, ${r.from} to ${r.to}`, secBox(r))) : field('Block', secBox(null)) : null,
     ];
   }
   layer() {
@@ -140,7 +141,7 @@ export class Inspector {
     return [
       h('h3', null, 'Selection'), ps.length ? row('Track', `${count(ps.length, 'piece')}, ${this.len(LENGTH_ALL(app.doc, ps))}`) : null, os.length ? row('Objects', String(os.length)) : null, pts.length ? row('Joints and ends', String(pts.length)) : null,
       ps.length || os.length ? this.layer() : null,
-      ps.length && app.doc.sections.length ? field('Section', selectBox([['?', 'choose'], ['', 'none'], ...app.doc.sections.map((s) => [s.id, s.name])], '?', (v) => v !== '?' && this.act.assignSection(app.doc, v || null, app.pieceIds), { 'aria-label': 'Section' })) : null,
+      ps.length && app.doc.sections.length ? field('Block', selectBox([['?', 'choose'], ['', 'none'], ...app.doc.sections.map((s) => [s.id, blockTitle(s)])], '?', (v) => v !== '?' && this.act.assignSection(app.doc, v || null, app.pieceIds), { 'aria-label': 'Block' })) : null,
       h('ul', { class: 'plain' }, [...by].slice(0, 30).map(([p, n]) => h('li', null, `${n} × ${fullName(p)}`))),
     ];
   }

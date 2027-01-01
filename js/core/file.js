@@ -124,7 +124,7 @@ export function checkPlan(d) {
       return undefined;
     });
     doc.heights.forEach((h, i) => { if (!obj(h) || !ref(h.end) || !num(h.z)) bad(`Height ${i + 1} is damaged.`); });
-    doc.sections.forEach((q, i) => { if (!obj(q) || !str(q.id) || !str(q.name) || !COLOR.test(q.color)) bad(`Section ${i + 1} is damaged.`); });
+    doc.sections.forEach((q, i) => { if (!obj(q) || !str(q.id) || !str(q.name) || (q.block !== undefined && !str(q.block)) || !COLOR.test(q.color)) bad(`Section ${i + 1} is damaged.`); });
     for (const c of COLLECTIONS) {
       doc[c].forEach((o, i) => {
         if (!obj(o) || !OBJECTS[c](o)) return bad(`Item ${i + 1} in "${c}" is damaged.`);

@@ -1,5 +1,6 @@
 // OMRIF 1.0 export. See docs/omrif.md; choices made where the format is silent are
 // listed in docs/decisions.md.
+import { blockTitle } from '../core/blocks.js';
 import { norm360 } from '../core/geom.js';
 import { chainLength, placeChain, poseOnChain, reverseChain, segLength } from '../core/path.js';
 import { geomOf, partOf, links, endKey, residual } from '../core/doc.js';
@@ -186,7 +187,7 @@ export function buildOmrif(doc, { partNumbers = false } = {}) {
   const layout = {
     attributes: { units: 'mm', length: r3(Math.max(1, Math.ceil(x2) + dx)), width: r3(Math.max(1, Math.ceil(y2) + dy)) },
     endpoints, connections, parts,
-    sections: doc.sections.map((s, i) => ({ id: i, name: s.name, length: r3(sectionLen[i]) })),
+    sections: doc.sections.map((s, i) => ({ id: i, name: s.block || s.name ? blockTitle(s) : '', length: r3(sectionLen[i]) })),
   };
   const stretches = stretchesOf(parts, connections);
   if (stretches.length) layout.stretches = stretches;
@@ -246,10 +247,10 @@ export function lossesOf(doc) {
   if (doc.dimensions.length) out.push('dimensions');
   if (doc.images.length) out.push('background images');
   if (doc.heights.length) out.push('which heights are fixed');
-  if (doc.joints.some((j) => j.isolated)) out.push('isolated joints, except where sections change');
+  if (doc.joints.some((j) => j.isolated)) out.push('insulated joints, except where blocks change');
   if (doc.pieces.some((p) => p.style === 'embankment')) out.push('embankments');
   if (doc.pieces.some((p) => p.glued)) out.push('glued track');
-  if (doc.sections.length) out.push('section colours and purposes');
+  if (doc.sections.length) out.push('block colours and purposes');
   if (doc.meta.notes) out.push('plan notes');
   out.push('radius, grade and clearance limits');
   return out;

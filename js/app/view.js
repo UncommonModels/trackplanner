@@ -1,7 +1,8 @@
 // The plan canvas: coordinate conversion, painting and hit-testing.
+import { labelSpots, blockLabel, inkOn } from '../core/blocks.js';
 import * as D from '../core/doc.js';
 import { COLORS, bucketsOf, drawTrack, drawObject, pathsOf, caption, tracePoints } from './draw.js';
-import { heightsOf, gradeOf } from '../core/heights.js';
+import { heightsOf, heightAlong, gradeOf } from '../core/heights.js';
 import { radiusLevel, isOverLong, crossings } from '../core/checks.js';
 import { handlesOf } from '../core/flex.js';
 import { compose, boxOk, emptyBox, joinBox, pointInPolygon, boxesMeet, dist } from '../core/geom.js';
@@ -117,7 +118,7 @@ export class View {
       for (const q of g.routes) {
         const n = nearestOnChain(q.segs, x, y);
         if (n.d > reach) continue;
-        const z = H.z(p.id, q.from) + ((H.z(p.id, q.to) - H.z(p.id, q.from)) * n.s) / q.len;
+        const z = heightAlong(H, p.id, part, g, q)(poseOnChain(q.segs, n.s), n.s);
         if (!best || z > best.z + 0.5 || (z > best.z - 0.5 && n.d < best.d)) best = { kind: 'piece', id: p.id, d: n.d, z, s: n.s, route: q.id };
       }
     }
@@ -222,6 +223,7 @@ export class View {
     }
     this.paintEnds(ctx, plan, px, view, skip);
     this.paintLabels(ctx, doc, px, view, skip);
+    if (S.blockIds && doc.sections.length) this.paintBlockIds(ctx, doc, px, view, skip);
     if (open) drawModuleNames(ctx, plan, { px, view, skip });
     if (mv) {
       const m = mv.move, sub = { ...doc, setup: undefined, module: undefined, pieces: mv.list ||= doc.pieces.filter((p) => mv.ids.has(p.id) || mv.ids.has(p.of)) };
@@ -286,6 +288,17 @@ export class View {
         ctx.stroke(pathsOf({ routes: [r] }, 1).centre);
         ctx.globalAlpha = 1;
       }
+    }
+  }
+  paintBlockIds(ctx, doc, px, view, skip) {
+    const done = [];
+    for (const q of labelSpots(doc)) {
+      if (skip?.has(q.piece.id) || skip?.has(q.piece.of) || q.x < view.x1 || q.x > view.x2 || q.y < view.y1 || q.y > view.y2) continue;
+      const t = blockLabel(q.s), w = (t.length * 7 + 14) * px;
+      // Zoomed far out the labels would hide each other.
+      if (done.some((o) => Math.abs(o.x - q.x) < (o.w + w) / 2 && Math.abs(o.y - q.y) < 17 * px)) continue;
+      done.push({ x: q.x, y: q.y, w });
+      caption(ctx, t, q.x, q.y, px, { colour: inkOn(q.s.color), size: 11.5, box: q.s.color });
     }
   }
   paintLimits(ctx, doc, px, view, skip) {

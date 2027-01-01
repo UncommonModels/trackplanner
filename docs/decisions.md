@@ -61,6 +61,18 @@ Where the specification left a choice, contradicted itself or turned out to be i
 - **Three-rail track.** A library or part with `"rails": 3` draws a centre rail and never joins two-rail track, not even with *Allow mixed track*. `minRadii` replaces the plan's radius limits for systems built for tight curves. `nominal` holds the maker's size, such as a diameter in inches.
 - Large scales start with a larger work area.
 
+## Turnouts and crossings on a slope
+
+- The routes of a turnout or crossing share ground, so they share one surface: the plane through the ends of the piece, or the closest one where there are four. Near each end a route eases over to the exact height there. Trains, terrain and clearance checks use the same line as the 3D view.
+- Each track lies level across. Only the ground between two tracks slopes.
+- The grade shown for a route stays its rise over its length.
+
+## Blocks
+
+- Blocks are the `sections` of the file format, with an optional key `block` for the ID. Older plans open unchanged and show the section's name until it gets an ID.
+- IDs are free text, because every control system has its own pattern. They are unique in a plan without regard to case. Modules are numbered each for itself, so a set-up may hold the same ID twice; the block list names the module.
+- A crossing can carry two blocks, a turnout or slip only one.
+
 ## Modules and set-ups
 
 Section numbers refer to `spec-modules.md`.

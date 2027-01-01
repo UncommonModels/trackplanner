@@ -1,7 +1,7 @@
 // Turns a plan into triangles. Plan x and y stay as they are; z points up. A vertex is
 // nine numbers: position, normal, colour. No DOM and no WebGL here.
 import * as D from '../core/doc.js';
-import { heightsOf } from '../core/heights.js';
+import { heightsOf, heightAlong, riseBeside } from '../core/heights.js';
 import { poseOnChain, nearestOnChain } from '../core/path.js';
 import { compose, pointInPolygon } from '../core/geom.js';
 import { landOf } from './land.js';
@@ -22,14 +22,14 @@ export class Mesh {
   /** Box standing on a pose: along f1..f2, across l1..l2, between heights. */
   box(p, f1, f2, l1, l2, z1, z2, col, { bottom = false } = {}) {
     const q = [[f1, l1], [f2, l1], [f2, l2], [f1, l2]].map(([f, l]) => { const o = compose(p, { f, l, turn: 0 }); return [o.x, o.y]; });
-    const lo = q.map((c) => [...c, z1]), hi = q.map((c) => [...c, z2]);
+    const tilt = q.map((c) => (p.rise ? p.rise(...c) : 0)), lo = q.map((c, i) => [...c, z1 + tilt[i]]), hi = q.map((c, i) => [...c, z2 + tilt[i]]);
     this.quad(hi[0], hi[1], hi[2], hi[3], col);
     if (bottom) this.quad(lo[3], lo[2], lo[1], lo[0], col);
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; this.quad(lo[i], lo[j], hi[j], hi[i], col); }
   }
   /** Sweep a profile [[left, up], ...] along poses that carry z. */
   sweep(poses, profile, col, closed = true) {
-    const ring = poses.map((p) => profile.map(([l, u]) => { const o = compose(p, { f: 0, l, turn: 0 }); return [o.x, o.y, p.z + u]; }));
+    const ring = poses.map((p) => profile.map(([l, u]) => { const o = compose(p, { f: 0, l, turn: 0 }); return [o.x, o.y, p.z + u + (p.rise ? p.rise(o.x, o.y) : 0)]; }));
     for (let i = 1; i < ring.length; i++) for (let j = closed ? 0 : 1; j < profile.length; j++) { const k = (j + profile.length - 1) % profile.length; this.quad(ring[i - 1][k], ring[i][k], ring[i][j], ring[i - 1][j], col); }
   }
   /** Upright prism over a simple polygon. */
@@ -85,17 +85,19 @@ export function buildScene(doc, { hidden = true } = {}) {
     const part = D.partOf(doc, p), g = D.geomOf(doc, p), G = part.gauge, d = depthOf(G), w = (part.roadbedWidth || G * 2) / 2;
     if (part.kind === 'turntable') { turntable(p.style === 'hidden' ? glass : solid, part, g, H.z(p.id, g.routes[0].from), d); continue; }
     for (const r of g.routes) {
-      const za = H.z(p.id, r.from), zb = H.z(p.id, r.to), at = (s) => { const q = poseOnChain(r.segs, s); return { ...q, z: za + ((zb - za) * s) / (r.len || 1) }; };
-      const n = r.segs.every((s) => s.t === 'line') && !(land && p.style === 'hidden') ? 1 : Math.max(2, Math.ceil(r.len / Math.max(3, Math.min((Number.isFinite(g.minR) && g.minR ? g.minR : 100) * 0.09, 40)))), poses = Array.from({ length: n + 1 }, (_, i) => at((r.len * i) / n));
+      const high = heightAlong(H, p.id, part, g, r), beside = riseBeside(H, p.id, part, g, r), at = (s) => { const q = poseOnChain(r.segs, s); return { ...q, z: high(q, s), rise: beside && ((x, y) => beside(q, s, x, y)) }; };
+      const n = !beside && r.segs.every((s) => s.t === 'line') && !(land && p.style === 'hidden') ? 1 : Math.max(2, Math.ceil(r.len / Math.max(3, Math.min((Number.isFinite(g.minR) && g.minR ? g.minR : 100) * 0.09, 40)))), poses = Array.from({ length: n + 1 }, (_, i) => at((r.len * i) / n));
       // Tunnel track is only hidden where there is ground above it.
       const mesh = (q) => (p.style === 'hidden' && !(land && !land.covers(q.x, q.y, q.z)) ? glass : solid), runs = [];
       for (let i = 1; i < poses.length; i++) { const m = mesh(at((r.len * (i - 0.5)) / n)); if (runs.at(-1)?.m === m) runs.at(-1).poses.push(poses[i]); else runs.push({ m, poses: [poses[i - 1], poses[i]] }); }
+      // Where the ground slopes across, the bed needs more points to follow it.
+      const parts = beside ? 12 : 1, top = Array.from({ length: parts + 1 }, (_, i) => [w * 0.8 * ((2 * i) / parts - 1), -d.tie]);
       for (const { m, poses: piece } of runs) {
-        m.sweep(piece, [[-w * 0.8, -d.tie], [w * 0.8, -d.tie], [w, -d.bed], [-w, -d.bed]], C.bed);
+        m.sweep(piece, [...top, [w, -d.bed], [-w, -d.bed]], C.bed);
         for (const s of part.rails === 3 ? [-1, 0, 1] : [-1, 1]) { const c = (s * G) / 2; m.sweep(piece, [[c - G * 0.035, 0], [c + G * 0.035, 0], [c + G * 0.035, -d.rail], [c - G * 0.035, -d.rail]], C.rail); }
       }
       const ties = Math.max(1, Math.round(r.len / (G * 0.46)));
-      for (let i = 0; i < ties; i++) { const q = at(((i + 0.5) * r.len) / ties); mesh(q).box(q, -G * 0.08, G * 0.08, -G * 0.8, G * 0.8, q.z - d.tie, q.z - d.rail * 0.9, C.tie); }
+      for (let i = 0; i < ties; i++) { const q = at(((i + 0.5) * r.len) / ties); for (const [l1, l2] of beside ? [[-0.8, -0.4], [-0.4, 0], [0, 0.4], [0.4, 0.8]] : [[-0.8, 0.8]]) mesh(q).box(q, -G * 0.08, G * 0.08, G * l1, G * l2, q.z - d.tie, q.z - d.rail * 0.9, C.tie); }
       if (p.style !== 'hidden') supports(solid, doc, pieces, H, { p, r, poses, at, w, d, G, ground });
     }
   }
@@ -115,7 +117,8 @@ function supports(m, doc, pieces, H, { p, r, poses, at, w, d, G, ground }) {
     return;
   }
   const t = bridge ? G * 0.35 : 9;
-  m.sweep(poses, [[-w, -d.bed], [w, -d.bed], [w, -d.bed - t], [-w, -d.bed - t]], bridge ? C.girder : C.deck);
+  const parts = poses[0].rise ? 12 : 1;
+  m.sweep(poses, [...Array.from({ length: parts + 1 }, (_, i) => [w * ((2 * i) / parts - 1), -d.bed]), [w, -d.bed - t], [-w, -d.bed - t]], bridge ? C.girder : C.deck);
   if (bridge) for (const s of [1, -1]) m.sweep(poses, [[s * w, G * 0.1], [s * (w + G * 0.08), G * 0.1], [s * (w + G * 0.08), -d.bed - t], [s * w, -d.bed - t]], C.girder);
   if (rise < t + 4) return;
   const n = Math.max(1, Math.round(r.len / 190));
@@ -124,7 +127,8 @@ function supports(m, doc, pieces, H, { p, r, poses, at, w, d, G, ground }) {
     // A pier never stands on other track.
     const blocked = pieces.some((o) => o !== p && D.geomOf(doc, o).box.x1 - G * 2 < q.x && D.geomOf(doc, o).box.x2 + G * 2 > q.x && D.geomOf(doc, o).box.y1 - G * 2 < q.y && D.geomOf(doc, o).box.y2 + G * 2 > q.y && D.geomOf(doc, o).routes.some((k) => nearestOnChain(k.segs, q.x, q.y).d < G * 2 && H.z(o.id, k.from) < q.z - 5));
     if (blocked) continue;
-    if (bridge) m.box(q, -G * 0.4, G * 0.4, -w * 0.75, w * 0.75, foot, z, C.pier); else m.box(q, -5, 5, -w * 0.45, w * 0.45, foot, z, C.post);
+    const foot0 = { ...q, rise: null };
+    if (bridge) m.box(foot0, -G * 0.4, G * 0.4, -w * 0.75, w * 0.75, foot, z, C.pier); else m.box(foot0, -5, 5, -w * 0.45, w * 0.45, foot, z, C.post);
   }
 }
 function turntable(m, part, g, z, d) {

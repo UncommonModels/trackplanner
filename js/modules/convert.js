@@ -7,6 +7,7 @@ import { emptyBox, growBox, makeMove, movePose, norm360 } from '../core/geom.js'
 import { checkPlan } from '../core/file.js';
 import { platesOf } from '../core/terrain.js';
 import { heightsOf } from '../core/heights.js';
+import { blockTitle } from '../core/blocks.js';
 import { uuid5 } from '../core/uuid5.js';
 import { lanePose } from './shape.js';
 import { profileOf } from './profile.js';
@@ -153,7 +154,7 @@ function openUp(doc, floor, prefix) {
     for (const t of tiesOf(plan, id)) out.ties.push(t);
     for (const j of plan.joints) if (shown.has(j.a[0]) && shown.has(j.b[0])) out.joints.push({ ...j, a: [id(j.a[0]), j.a[1]], b: [id(j.b[0]), j.b[1]] });
     if (!level || stripLanes(plan).heights.length) for (const h of anchored(plan, shown)) out.heights.push({ ...h, end: [id(h.end[0]), h.end[1]], z: h.z + z });
-    for (const s of plan.sections) out.sections.push({ ...s, id: id(s.id), name: prefix ? `${p.label || part.name}: ${s.name}` : s.name });
+    for (const s of plan.sections) out.sections.push({ ...s, id: id(s.id), name: prefix ? `${p.label || part.name}: ${blockTitle(s)}` : s.name, ...(prefix ? { block: '' } : {}) });
     for (const c of D.COLLECTIONS) for (const o of plan[c]) if (D.isVisible(plan, o)) out[c].push({ ...D.moveObject(c, o, mv), id: id(o.id), layer: p.layer, of: p.id, ...(c === 'tableTops' || c === 'shapes' ? { z: (o.z || 0) + z } : {}) });
   }
   for (const j of doc.joints) {

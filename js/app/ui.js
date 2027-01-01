@@ -1,4 +1,5 @@
 // Dialogs and lists that belong to the whole plan rather than to the selection.
+import { MAX_ID, blockTitle, blockWith, freeIds } from '../core/blocks.js';
 import * as D from '../core/doc.js';
 import * as H from '../core/heights.js';
 import { joinEnds } from '../core/join.js';
@@ -158,19 +159,24 @@ export class UI {
     box.querySelector('.scroll').scrollTop = kept;
   }
   async sections() {
-    const { app } = this, area = h('div', { class: 'scroll' });
+    const { app } = this, area = h('div', { class: 'scroll' }), note = h('p', { class: 'info warn', role: 'status', hidden: true }), ro = app.readOnly || !!this.doc.setup, tell = (t = '') => { note.textContent = t; note.hidden = !t; };
     let d;
+    // A set-up lists the blocks of its modules; they are changed in the module itself.
+    const all = () => (this.doc.setup ? app.flat : this.doc), inSetup = !!this.doc.setup, home = (q) => { const p = D.pieceOf(this.doc, all().pieces.find((x) => q.ids.has(x.id))?.of); return p ? p.label || D.partOf(this.doc, p).name : ''; };
     const show = () => {
       const len = new Map();
-      for (const p of this.doc.pieces) for (const r of D.geomOf(this.doc, p).routes) { const s = p.sections?.[r.id]; if (s) { const q = len.get(s) || { n: 0, ids: new Set() }; q.n += r.len; q.ids.add(p.id); len.set(s, q); } }
+      for (const p of all().pieces) for (const r of D.geomOf(all(), p).routes) { const s = p.sections?.[r.id]; if (s) { const q = len.get(s) || { n: 0, ids: new Set() }; q.n += r.len; q.ids.add(p.id); len.set(s, q); } }
       const set = (id, c, label) => { app.commit(label, { ...this.doc, sections: this.doc.sections.map((s) => (s.id === id ? { ...s, ...c } : s)) }); show(); };
-      area.replaceChildren(this.doc.sections.length ? h('table', { class: 'list' }, h('thead', null, h('tr', null, ['', 'Name', 'Purpose', 'Pieces', 'Length', ''].map((t) => h('th', null, t)))), h('tbody', null, this.doc.sections.map((s) => {
-        const q = len.get(s.id) || { n: 0, ids: new Set() }, c = h('input', { type: 'color', value: s.color, 'aria-label': `Colour of ${s.name}`, onchange: () => set(s.id, { color: c.value }, 'Section colour') }), n = h('input', { type: 'text', value: s.name, maxLength: 80, 'aria-label': 'Name', onchange: () => set(s.id, { name: n.value.trim() || s.name }, 'Rename section') }), p = h('input', { type: 'text', value: s.purpose || '', maxLength: 200, 'aria-label': 'Purpose', onchange: () => set(s.id, { purpose: p.value.trim() }, 'Section purpose') });
-        return h('tr', null, h('td', null, c), h('td', null, n), h('td', null, p), h('td', { class: 'num' }, q.ids.size), h('td', { class: 'num' }, this.len(q.n)), h('td', null, button({ label: 'Show', cls: 'flat', onclick: () => { d.finish(null); app.select([...q.ids].map((id) => ({ kind: 'piece', id }))); } }), button({ label: 'Delete', cls: 'flat', onclick: () => { const drop = (o) => { const { [Object.keys(o).find((k) => o[k] === s.id)]: _, ...rest } = o; return Object.values(rest).includes(s.id) ? drop(rest) : rest; }; app.commit('Delete section', { ...this.doc, sections: this.doc.sections.filter((x) => x !== s), pieces: this.doc.pieces.map((x) => (x.sections && Object.values(x.sections).includes(s.id) ? { ...x, sections: drop(x.sections) } : x)) }); show(); } })));
-      }))) : h('p', { class: 'empty' }, 'No sections yet. Select track, then choose New section on the Track tab.'));
+      area.replaceChildren(all().sections.length ? h('table', { class: 'list' }, h('thead', null, h('tr', null, ['', 'Block ID', ...(inSetup ? ['Module'] : []), 'Name', 'Purpose', 'Pieces', 'Length', ''].map((t) => h('th', null, t)))), h('tbody', null, all().sections.map((s) => {
+        const b = h('input', { type: 'text', class: 'block-id', value: s.block || '', maxLength: MAX_ID, disabled: ro, 'aria-label': `Block ID of ${blockTitle(s)}`, onchange: () => { const v = b.value.trim(), used = v && blockWith(this.doc, v, s.id); if (!v || used) { b.value = s.block || ''; tell(used ? `Block ${used.block} already exists.` : 'A block needs an ID.'); return; } tell(); set(s.id, { block: v }, 'Block ID'); } });
+        const q = len.get(s.id) || { n: 0, ids: new Set() }, c = h('input', { type: 'color', value: s.color, disabled: ro, 'aria-label': `Colour of ${blockTitle(s)}`, onchange: () => set(s.id, { color: c.value }, 'Block colour') }), n = h('input', { type: 'text', value: s.name, maxLength: 80, disabled: ro, 'aria-label': 'Name', onchange: () => set(s.id, { name: n.value.trim() }, 'Rename block') }), p = h('input', { type: 'text', value: s.purpose || '', maxLength: 200, disabled: ro, 'aria-label': 'Purpose', onchange: () => set(s.id, { purpose: p.value.trim() }, 'Block purpose') });
+        return h('tr', null, h('td', null, c), h('td', null, b), inSetup ? h('td', null, home(q)) : null, h('td', null, n), h('td', null, p), h('td', { class: 'num' }, q.ids.size), h('td', { class: 'num' }, this.len(q.n)), h('td', null, button({ label: 'Show', cls: 'flat', onclick: () => { d.finish(null); app.select([...new Set([...q.ids].map((id) => (inSetup ? D.pieceOf(all(), id).of : id)))].map((id) => ({ kind: 'piece', id }))); } }), button({ label: 'Delete', cls: 'flat', disabled: ro, onclick: () => { const drop = (o) => { const { [Object.keys(o).find((k) => o[k] === s.id)]: _, ...rest } = o; return Object.values(rest).includes(s.id) ? drop(rest) : rest; }; app.commit('Delete block', { ...this.doc, sections: this.doc.sections.filter((x) => x !== s), pieces: this.doc.pieces.map((x) => (x.sections && Object.values(x.sections).includes(s.id) ? { ...x, sections: drop(x.sections) } : x)) }); show(); } })));
+      }))) : h('p', { class: 'empty' }, 'No blocks yet. Select track and choose New block on the Track tab, or put in insulated joints and choose Number blocks on the Home tab.'));
     };
     show();
-    await dialog({ title: 'Electrical sections', cls: 'wide', onopen: (q) => { d = q; }, body: [area] });
+    const bare = () => this.doc.sections.filter((s) => !s.block), number = button({ label: 'Give the others an ID', onclick: () => { const ids = freeIds(this.doc, bare().length), by = new Map(bare().map((s, i) => [s.id, ids[i]])); app.commit('Number blocks', { ...this.doc, sections: this.doc.sections.map((s) => (by.has(s.id) ? { ...s, block: by.get(s.id) } : s)) }); number.hidden = true; show(); } });
+    number.hidden = ro || !bare().length;
+    await dialog({ title: 'Blocks', cls: 'wide', onopen: (q) => { d = q; }, body: [area, note, number] });
   }
   layerMenu(e) {
     const r = e.currentTarget.getBoundingClientRect(), l = this.doc.layers;
@@ -274,7 +280,7 @@ export class UI {
   // ---- export ----
   async exportOmrif() {
     const { exportOmrif, lossesOf } = await import('../export/omrif.js'), nums = checkBox('Part numbers in names', false), { app } = this;
-    const doc = this.app.flat, kind = app.planKind, names = checkBox('Module names in section names', false);
+    const doc = this.app.flat, kind = app.planKind, names = checkBox('Module names in block names', false);
     const extra = { module: ['module outline, ends and rule checks'], setup: ['modules: outlines, ends and rule checks', ...(results(this.doc).bridgeRails ? ['rail cut-backs: rails run through every joint'] : [])], plan: [] }[kind];
     const list = h('ul', null, [...lossesOf(doc), ...extra].map((t) => h('li', null, t)));
     const ok = await dialog({ title: 'Export OMRIF', body: [h('p', null, 'For train control and simulation programs. The format is new, so check that yours can read it.'), h('p', null, 'Not included:'), list, h('p', null, 'This file cannot be opened here again. Save your plan too.'), nums, kind === 'setup' && doc.sections.length ? names : null], buttons: [{ label: 'Cancel', value: false }, { label: 'Export', primary: true }] });

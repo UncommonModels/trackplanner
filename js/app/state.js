@@ -6,7 +6,7 @@ import { flatten, isLane, laneId } from '../modules/convert.js';
 import { UNITS, formatLength, isImperial, unitForLocale } from '../core/units.js';
 
 export const SHOW_DEFAULTS = {
-  trackStyle: 'detailed', roadbed: true, ends: true, joints: true, labels: 'none', heights: false, grades: false, clearance: true, sections: true,
+  trackStyle: 'detailed', roadbed: true, ends: true, joints: true, labels: 'none', heights: false, grades: false, clearance: true, sections: true, blockIds: true,
   rulers: true, grid: true, warnings: true, advice: false, misfits: false, hidden: true, tables: true, objects: true, terrain: true, contours: true, wheelZoom: false,
 };
 const UNIT = 'track-planner-unit';
